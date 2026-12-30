@@ -4,8 +4,24 @@ import AVFoundation
 /// Plays adhan and Quran recitation from public CDN links.
 @MainActor
 final class AudioPlayerManager: NSObject, ObservableObject {
+    /// true seulement quand le son sort réellement (false en pause).
     @Published var isPlaying = false
+    /// true quand une lecture est en pause et peut reprendre.
+    @Published var isPaused = false
     @Published var nowPlayingTitle: String = ""
+    /// Sourate en cours de lecture complète (onglet التلاوة), sinon nil.
+    @Published var currentSurahNumber: Int? = nil
+    /// Récitateur de la lecture Coran en cours, sinon nil.
+    @Published var currentReciterId: String? = nil
+
+    /// true si une lecture existe, en cours ou en pause.
+    var hasActivePlayback: Bool { isPlaying || isPaused }
+
+    /// Appelé uniquement quand une lecture se termine naturellement
+    /// (jamais sur stop()), avec le numéro de sourate si c'était une
+    /// sourate complète. L'onglet التلاوة s'en sert pour enchaîner
+    /// la sourate suivante ; l'adhan et la lecture de page passent nil.
+    var onPlaybackEnded: ((Int?) -> Void)?
 
     private var queuePlayer: AVQueuePlayer?
     private var endObserver: NSObjectProtocol?
@@ -95,20 +111,64 @@ final class AudioPlayerManager: NSObject, ObservableObject {
 
     func playAyah(_ ayah: Ayah, surahName: String, reciter: Reciter) {
         guard let url = reciter.ayahAudioURL(globalAyahNumber: ayah.number) else { return }
-        play(urls: [url], title: L.t("\(surahName) - الآية \(ayah.numberInSurah) - \(reciter.name)", "\(surahName) - verset \(ayah.numberInSurah) - \(reciter.name)"))
+        play(urls: [url],
+             title: L.t("\(surahName) - الآية \(ayah.numberInSurah) - \(reciter.name)", "\(surahName) - verset \(ayah.numberInSurah) - \(reciter.name)"),
+             reciterId: reciter.id)
     }
 
-    func playSurah(_ ayahs: [Ayah], surahName: String, reciter: Reciter) {
+    /// Sourate complète lue verset par verset (file d'attente).
+    /// Utilisée pour les récitateurs sans fichier sourate unique.
+    func playSurah(_ ayahs: [Ayah], surahName: String, reciter: Reciter, surahNumber: Int? = nil) {
         let urls = ayahs.compactMap { reciter.ayahAudioURL(globalAyahNumber: $0.number) }
         guard !urls.isEmpty else { return }
-        play(urls: urls, title: "\(surahName) - \(reciter.name)")
+        play(urls: urls, title: "\(surahName) - \(reciter.name)",
+             surahNumber: surahNumber, reciterId: reciter.id)
+    }
+
+    /// Sourate complète en un seul fichier MP3 (CDN audio-surah,
+    /// disponible pour 3 récitateurs, voir Reciter.surahAudioBitrate).
+    func playSurahFile(surah: SurahInfo, reciter: Reciter) {
+        guard let url = reciter.surahAudioURL(surahNumber: surah.number) else { return }
+        play(urls: [url], title: "\(surah.name) - \(reciter.name)",
+             surahNumber: surah.number, reciterId: reciter.id)
+    }
+
+    /// Lit les versets d'une page du mushaf, dans l'ordre.
+    func playPageAyahs(_ ayahs: [PageAyah], page: Int, reciter: Reciter) {
+        let urls = ayahs.compactMap { reciter.ayahAudioURL(globalAyahNumber: $0.globalNumber) }
+        guard !urls.isEmpty else { return }
+        play(urls: urls,
+             title: L.t("الصفحة \(page) - \(reciter.name)", "Page \(page) - \(reciter.name)"),
+             reciterId: reciter.id)
+    }
+
+    func pause() {
+        guard isPlaying else { return }
+        queuePlayer?.pause()
+        isPlaying = false
+        isPaused = true
+    }
+
+    func resume() {
+        guard isPaused, queuePlayer != nil else { return }
+        configureAudioSession()
+        queuePlayer?.play()
+        isPaused = false
+        isPlaying = true
+    }
+
+    func togglePause() {
+        if isPlaying { pause() } else if isPaused { resume() }
     }
 
     func stop() {
         queuePlayer?.pause()
         queuePlayer = nil
         isPlaying = false
+        isPaused = false
         nowPlayingTitle = ""
+        currentSurahNumber = nil
+        currentReciterId = nil
         if let endObserver {
             NotificationCenter.default.removeObserver(endObserver)
             self.endObserver = nil
@@ -128,13 +188,16 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         #endif
     }
 
-    private func play(urls: [URL], title: String) {
+    private func play(urls: [URL], title: String, surahNumber: Int? = nil, reciterId: String? = nil) {
         stop()
         configureAudioSession()
         let items = urls.map { AVPlayerItem(url: $0) }
         let player = AVQueuePlayer(items: items)
         queuePlayer = player
         nowPlayingTitle = title
+        currentSurahNumber = surahNumber
+        currentReciterId = reciterId
+        isPaused = false
         isPlaying = true
         if let last = items.last {
             endObserver = NotificationCenter.default.addObserver(
@@ -142,7 +205,12 @@ final class AudioPlayerManager: NSObject, ObservableObject {
                 object: last,
                 queue: .main
             ) { [weak self] _ in
-                Task { @MainActor in self?.stop() }
+                Task { @MainActor in
+                    guard let self else { return }
+                    let endedSurah = self.currentSurahNumber
+                    self.stop()
+                    self.onPlaybackEnded?(endedSurah)
+                }
             }
         }
         player.play()

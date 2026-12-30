@@ -43,6 +43,11 @@ struct SurahInfo: Identifiable, Codable, Hashable {
     let englishName: String
     let numberOfAyahs: Int
     let revelationType: String
+    /// Pages du mushaf Madani (604 pages) où la sourate commence/finit.
+    /// Renseignées par QuranService via api.quran.com (chapters.pages,
+    /// vérifié le 2026-12-30) ; nil si la source de repli est utilisée.
+    var startPage: Int? = nil
+    var endPage: Int? = nil
     var id: Int { number }
 }
 
@@ -51,6 +56,78 @@ struct Ayah: Identifiable, Codable, Hashable {
     let text: String
     let numberInSurah: Int
     var id: Int { number }
+}
+
+/// Un verset tel qu'il apparaît sur une page du mushaf, avec sa
+/// traduction française (api.quran.com, resource 31 : Muhammad
+/// Hamidullah, vérifié le 2026-12-30).
+struct PageAyah: Identifiable, Hashable {
+    let globalNumber: Int    // 1...6236, pour l'audio CDN verset par verset
+    let surahNumber: Int
+    let numberInSurah: Int
+    let text: String         // texte uthmani
+    let juz: Int
+    let page: Int
+    let translationFr: String?
+    var id: Int { globalNumber }
+    var reference: String { "\(surahNumber):\(numberInSurah)" }
+}
+
+/// Métadonnées d'une page du mushaf (versets, juz, sourates présentes).
+struct MushafPageInfo: Identifiable, Hashable {
+    let number: Int
+    let ayahs: [PageAyah]
+    var id: Int { number }
+    var juz: Int { ayahs.first?.juz ?? 1 }
+    var surahNumbers: [Int] {
+        var seen: [Int] = []
+        for ayah in ayahs where !seen.contains(ayah.surahNumber) {
+            seen.append(ayah.surahNumber)
+        }
+        return seen
+    }
+}
+
+/// Signet de lecture sauvegardé localement (JSON dans UserDefaults).
+struct QuranBookmark: Identifiable, Codable, Hashable {
+    let page: Int
+    let surahName: String
+    let juz: Int
+    let date: Date
+    var id: Int { page }
+}
+
+/// Le mushaf Madani en 604 pages, images tajwid KFGQPC V4.
+/// Source testée le 2026-12-30 (pages 1, 4, 604 en clair et sombre,
+/// HTTP 200, PNG 1080x2160) :
+/// https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/{light|dark}/p{page}.png
+/// Miroir de repli testé le même jour (page 4, HTTP 200) :
+/// https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/{light|dark}/p{page}.png
+enum Mushaf {
+    static let totalPages = 604
+
+    /// Page de début de chaque juz (1...30) dans le mushaf Madani.
+    /// Vérifié le 2026-12-30 via api.quran.com verses/by_page :
+    /// chaque page listée contient le premier verset du juz
+    /// (pour les juz 4, 7, 11 et 26, le juz commence en cours de page).
+    static let juzStartPages: [Int] = [
+        1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
+        201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+        402, 422, 442, 462, 482, 502, 522, 542, 562, 582
+    ]
+
+    static func clampPage(_ page: Int) -> Int {
+        min(max(page, 1), totalPages)
+    }
+
+    static func pageImageURL(page: Int, dark: Bool, mirror: Bool = false) -> URL? {
+        let mode = dark ? "dark" : "light"
+        let p = clampPage(page)
+        if mirror {
+            return URL(string: "https://raw.githubusercontent.com/SakinaDevGroup/mushaf-tajweed-cdn/main/\(mode)/p\(p).png")
+        }
+        return URL(string: "https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-tajweed-cdn@main/\(mode)/p\(p).png")
+    }
 }
 
 struct Reciter: Identifiable, Hashable {
@@ -73,6 +150,29 @@ struct Reciter: Identifiable, Hashable {
 
     func ayahAudioURL(globalAyahNumber: Int) -> URL? {
         URL(string: "https://cdn.islamic.network/quran/audio/\(bitrate)/\(id)/\(globalAyahNumber).mp3")
+    }
+
+    /// Débit du fichier « sourate complète » sur le CDN Islamic Network,
+    /// quand il existe. Testé le 2026-12-30 (HEAD, sourates 1, 2, 36, 114) :
+    /// seuls Alafasy, Abdul Basit (murattal) et Abdullah Basfar ont un
+    /// fichier audio-surah, en 128 kbps uniquement (192 et 64 refusés).
+    /// Les 7 autres récitateurs renvoient 403 en audio-surah : pour eux,
+    /// la sourate complète est lue verset par verset (file d'attente),
+    /// ce qui a aussi été testé (HTTP 200 pour les 10 récitateurs).
+    var surahAudioBitrate: Int? {
+        switch id {
+        case "ar.alafasy", "ar.abdulbasitmurattal", "ar.abdullahbasfar":
+            return 128
+        default:
+            return nil
+        }
+    }
+
+    /// URL du fichier audio de la sourate complète, nil si le CDN ne
+    /// propose pas ce récitateur en fichier unique.
+    func surahAudioURL(surahNumber: Int) -> URL? {
+        guard let surahAudioBitrate else { return nil }
+        return URL(string: "https://cdn.islamic.network/quran/audio-surah/\(surahAudioBitrate)/\(id)/\(surahNumber).mp3")
     }
 }
 

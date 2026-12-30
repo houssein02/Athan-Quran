@@ -10,21 +10,25 @@ struct ContentView: View {
                 .tabItem { Label(L.t("الرئيسية", "Accueil"), systemImage: "house.fill") }
                 .tag(0)
             PrayerView()
-                .tabItem { Label(L.t("الصلاة", "Prière"), systemImage: "moon.stars.fill") }
+                .tabItem { Label(L.t("المواقيت", "Horaires"), systemImage: "moon.stars.fill") }
                 .tag(1)
             QuranView()
                 .tabItem { Label(L.t("القرآن", "Coran"), systemImage: "book.fill") }
                 .tag(2)
+            RecitationView()
+                .tabItem { Label(L.t("التلاوة", "Écoute"), systemImage: "waveform") }
+                .tag(3)
             HadithView()
                 .tabItem { Label(L.t("الأحاديث", "Hadiths"), systemImage: "text.book.closed.fill") }
-                .tag(3)
+                .tag(4)
             AdhkarView()
                 .tabItem { Label(L.t("الأذكار", "Adhkar"), systemImage: "hands.sparkles.fill") }
-                .tag(4)
+                .tag(5)
             SettingsView()
                 .tabItem { Label(L.t("الإعدادات", "Réglages"), systemImage: "gearshape.fill") }
-                .tag(5)
+                .tag(6)
         }
         .tint(Theme.gold)
+        .buttonStyle(TVFocusButtonStyle())
     }
 }

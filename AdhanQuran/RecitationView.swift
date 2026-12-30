@@ -1,0 +1,266 @@
+import SwiftUI
+
+/// Onglet التلاوة / Écoute : lecture audio des sourates complètes,
+/// séparé du lecteur mushaf (QuranView, lecture seulement).
+/// 10 récitateurs, 114 sourates avec recherche.
+/// Audio : cdn.islamic.network. Testé le 2026-12-30 : fichier
+/// sourate unique (audio-surah/128) pour Alafasy, Abdul Basit
+/// (murattal) et Abdullah Basfar ; pour les 7 autres récitateurs,
+/// la sourate est lue verset par verset en file d'attente.
+/// En fin de sourate, la suivante démarre automatiquement.
+struct RecitationView: View {
+    @StateObject private var service = QuranService()
+    @EnvironmentObject private var audio: AudioPlayerManager
+    @AppStorage("appLanguage") private var appLanguage = "ar"
+    @AppStorage("reciterId") private var reciterId = Reciter.all[0].id
+    @State private var searchText = ""
+    @State private var loadingSurahNumber: Int?
+    @State private var message: String?
+
+    private var reciter: Reciter {
+        Reciter.all.first { $0.id == reciterId } ?? Reciter.all[0]
+    }
+
+    private var filteredSurahs: [SurahInfo] {
+        guard !searchText.isEmpty else { return service.surahs }
+        return service.surahs.filter {
+            $0.name.contains(searchText)
+                || $0.englishName.localizedCaseInsensitiveContains(searchText)
+                || String($0.number) == searchText
+        }
+    }
+
+    private var currentSurah: SurahInfo? {
+        guard let number = audio.currentSurahNumber else { return nil }
+        return service.surah(number: number)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                reciterPicker
+                if let message {
+                    Text(message)
+                        .font(Theme.isTV ? .system(size: 27) : .footnote)
+                        .foregroundStyle(.red)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+                }
+                content
+                if audio.hasActivePlayback {
+                    nowPlayingBar
+                }
+            }
+            .islamicScreen()
+            .navigationTitle(L.t("التلاوة", "Écoute"))
+            .searchable(text: $searchText, prompt: L.t("ابحث عن سورة", "Rechercher une sourate"))
+        }
+        .task {
+            await service.loadSurahList()
+            // Enchaînement automatique de la sourate suivante.
+            // Ne réagit qu'à la fin naturelle d'une sourate complète
+            // (l'adhan et la lecture de page passent nil).
+            audio.onPlaybackEnded = { endedSurah in
+                guard let endedSurah, endedSurah < 114 else { return }
+                Task { @MainActor in
+                    if service.surahs.isEmpty { await service.loadSurahList() }
+                    if let next = service.surah(number: endedSurah + 1) {
+                        play(next)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Choix du récitateur
+
+    private var reciterPicker: some View {
+        HStack(spacing: 14) {
+            Label(L.t("المقرئ", "Récitateur"), systemImage: "person.wave.2.fill")
+                .font(Theme.bodyFont.bold())
+                .foregroundStyle(Theme.accent)
+            Picker(L.t("المقرئ", "Récitateur"), selection: $reciterId) {
+                ForEach(Reciter.all) { item in
+                    Text(item.name).tag(item.id)
+                }
+            }
+            .font(Theme.bodyFont)
+            Spacer()
+        }
+        .padding(Theme.isTV ? 32 : 16)
+        .background(Theme.card)
+        .foregroundStyle(Theme.inkOnCream)
+    }
+
+    // MARK: - Liste des sourates
+
+    @ViewBuilder
+    private var content: some View {
+        if service.isLoading && service.surahs.isEmpty {
+            Spacer()
+            ProgressView(L.t("جارٍ جلب السور…", "Chargement des sourates…")).font(Theme.bodyFont)
+            Spacer()
+        } else if let error = service.errorMessage, service.surahs.isEmpty {
+            Spacer()
+            VStack(spacing: 16) {
+                Text(error).font(Theme.bodyFont).foregroundStyle(.red)
+                Button(L.t("إعادة المحاولة", "Réessayer")) {
+                    Task { await service.loadSurahList() }
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+            }
+            Spacer()
+        } else {
+            List(filteredSurahs) { surah in
+                surahRow(surah)
+            }
+            .listStyle(.plain)
+            .hiddenScrollContentBackground()
+        }
+    }
+
+    private func surahRow(_ surah: SurahInfo) -> some View {
+        let isCurrent = audio.currentSurahNumber == surah.number
+            && audio.currentReciterId == reciter.id
+            && audio.hasActivePlayback
+        return Button {
+            play(surah)
+        } label: {
+            HStack(spacing: 16) {
+                Text("\(surah.number)")
+                    .font(Theme.bodyFont.bold())
+                    .foregroundStyle(.white)
+                    .frame(width: Theme.isTV ? 64 : 40, height: Theme.isTV ? 64 : 40)
+                    .background(isCurrent ? Theme.gold : Theme.accent)
+                    .clipShape(Circle())
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L.isFrench ? "\(surah.englishName) - \(surah.name)" : surah.name)
+                        .font(Theme.isTV ? .system(size: 38, weight: .semibold) : .title3.bold())
+                    Text(surahSubtitle(surah))
+                        .font(Theme.isTV ? .system(size: 28) : .subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if loadingSurahNumber == surah.number {
+                    ProgressView()
+                } else {
+                    Image(systemName: isCurrent && audio.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.system(size: Theme.isTV ? 56 : 34))
+                        .foregroundStyle(Theme.accent)
+                }
+            }
+            .padding(.vertical, Theme.isTV ? 14 : 6)
+        }
+        .accessibilityLabel(L.t("استماع \(surah.name)", "Écouter \(surah.englishName)"))
+    }
+
+    private func surahSubtitle(_ surah: SurahInfo) -> String {
+        let place = surah.revelationType == "Meccan"
+            ? L.t("مكية", "mecquoise") : L.t("مدنية", "médinoise")
+        var text = L.t("\(surah.numberOfAyahs) آية - \(place)",
+                       "\(surah.numberOfAyahs) versets - \(place)")
+        if let startPage = surah.startPage {
+            text += L.t(" - صفحة \(startPage)", " - page \(startPage)")
+        }
+        return text
+    }
+
+    // MARK: - Barre de lecture en cours
+
+    private var nowPlayingBar: some View {
+        HStack(spacing: Theme.isTV ? 36 : 20) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(audio.nowPlayingTitle)
+                    .font(Theme.isTV ? .system(size: 34, weight: .semibold) : .headline)
+                    .lineLimit(1)
+                if let currentSurah {
+                    Text(L.t("سورة \(currentSurah.number) من 114",
+                             "Sourate \(currentSurah.number) sur 114"))
+                        .font(Theme.isTV ? .system(size: 26) : .footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            controlButton(systemImage: "backward.fill",
+                          label: L.t("السورة السابقة", "Sourate précédente")) {
+                stepSurah(by: -1)
+            }
+            .disabled((audio.currentSurahNumber ?? 1) <= 1)
+
+            controlButton(systemImage: audio.isPlaying ? "pause.circle.fill" : "play.circle.fill",
+                          label: audio.isPlaying ? L.t("إيقاف مؤقت", "Pause") : L.t("استئناف", "Reprendre"),
+                          big: true) {
+                audio.togglePause()
+            }
+
+            controlButton(systemImage: "forward.fill",
+                          label: L.t("السورة التالية", "Sourate suivante")) {
+                stepSurah(by: 1)
+            }
+            .disabled((audio.currentSurahNumber ?? 114) >= 114)
+
+            controlButton(systemImage: "stop.fill",
+                          label: L.t("إيقاف", "Arrêter")) {
+                audio.stop()
+            }
+        }
+        .foregroundStyle(Theme.accent)
+        .padding(.horizontal, Theme.isTV ? 48 : 18)
+        .padding(.vertical, Theme.isTV ? 26 : 12)
+        .background(Theme.card)
+        .overlay(alignment: .top) {
+            Rectangle().fill(Theme.gold.opacity(0.55)).frame(height: 1.5)
+        }
+    }
+
+    private func controlButton(systemImage: String, label: String,
+                               big: Bool = false,
+                               action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: Theme.isTV ? (big ? 76 : 48) : (big ? 46 : 28)))
+        }
+        .accessibilityLabel(label)
+    }
+
+    // MARK: - Lecture
+
+    /// Toucher la sourate en cours = pause/reprise. Sinon, démarrage :
+    /// fichier sourate unique si le CDN le propose pour ce récitateur,
+    /// sinon file d'attente verset par verset.
+    private func play(_ surah: SurahInfo) {
+        message = nil
+        if audio.currentSurahNumber == surah.number,
+           audio.currentReciterId == reciter.id,
+           audio.hasActivePlayback {
+            audio.togglePause()
+            return
+        }
+        if reciter.surahAudioURL(surahNumber: surah.number) != nil {
+            audio.playSurahFile(surah: surah, reciter: reciter)
+            return
+        }
+        loadingSurahNumber = surah.number
+        Task {
+            let ayahs = await service.loadAyahs(surahNumber: surah.number)
+            loadingSurahNumber = nil
+            guard !ayahs.isEmpty else {
+                message = L.t("تعذر تحميل صوت السورة. تحقق من اتصال الإنترنت.",
+                              "Impossible de charger l'audio de la sourate. Vérifie ta connexion internet.")
+                return
+            }
+            audio.playSurah(ayahs, surahName: surah.name, reciter: reciter, surahNumber: surah.number)
+        }
+    }
+
+    private func stepSurah(by delta: Int) {
+        guard let current = audio.currentSurahNumber else { return }
+        let target = current + delta
+        guard (1...114).contains(target),
+              let surah = service.surah(number: target) else { return }
+        // Forcer un nouveau démarrage même si la cible semble "en cours".
+        audio.stop()
+        play(surah)
+    }
+}

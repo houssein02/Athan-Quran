@@ -41,7 +41,7 @@ struct HadithView: View {
                             .padding(Theme.isTV ? 32 : 18)
                             .creamCard(cornerRadius: 20)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(TVFocusButtonStyle())
                     }
                     Text(L.t("الأحاديث تُجلب عند أول فتح لكل كتاب ثم تُحفظ في الجهاز. مسند أحمد غير كامل في هذا المصدر.", "Les hadiths sont téléchargés à la première ouverture de chaque livre, puis gardés dans l'appareil. Le Musnad Ahmad est incomplet dans cette source."))
                         .font(Theme.isTV ? .system(size: 26) : .footnote)
@@ -241,6 +241,7 @@ struct HadithDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Theme.isTV ? 44 : 22)
                 .creamCard(cornerRadius: 24)
+                .tvFocusable()
             }
             .padding(Theme.isTV ? 60 : 20)
         }

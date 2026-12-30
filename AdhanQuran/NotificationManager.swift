@@ -6,10 +6,15 @@ import UserNotifications
 /// Local notifications for prayer times.
 ///
 /// Honest limit: no app can launch itself, interrupt a film or another
-/// app, or play the adhan in the background at prayer time.
-/// On iPhone the system allows a local notification banner; tapping it
-/// opens the app, which then shows the full-screen adhan and plays the
-/// sound. On Apple TV, tvOS does not expose the notification content
+/// app, or play the full adhan in the background at prayer time.
+/// On iPhone the prayer notification itself plays the beginning of the
+/// chosen muezzin's adhan (bundled excerpt adhan-notif-<index>.caf,
+/// 28.5 s: iOS caps notification sounds at 30 s), even when the app is
+/// closed, unless the user picked the system sound in Réglages
+/// ("notificationSoundChoice" = "system", default "adhan"). Reminder
+/// and iqama notifications keep the default system sound. Tapping the
+/// notification opens the app, which then shows the full-screen adhan
+/// and plays the complete adhan. On Apple TV, tvOS does not expose the notification content
 /// API at all (title, body, sound, userInfo and UNNotificationResponse
 /// are unavailable in tvOS, GitHub Actions run #22), so notifications
 /// are iPhone-only and every method below is a no-op on tvOS.
@@ -59,7 +64,10 @@ final class NotificationManager: NSObject, ObservableObject {
 
     /// Réglages notifications lus dans UserDefaults (onglet Réglages) :
     /// notificationsEnabled, notifFajr/Dhuhr/Asr/Maghrib/Isha (défaut oui),
-    /// reminderMinutes (0, 5, 10, 15, 30), iqamaNotificationsEnabled.
+    /// reminderMinutes (0, 5, 10, 15, 30), iqamaNotificationsEnabled,
+    /// notificationSoundChoice ("adhan" par défaut, ou "system") et
+    /// adhanIndex (muezzin choisi, index aligné sur
+    /// AudioPlayerManager.muezzins et sur adhan-notif-<index>.caf).
     #if os(iOS)
     private func boolSetting(_ key: String, defaultValue: Bool) -> Bool {
         UserDefaults.standard.object(forKey: key) == nil
@@ -81,6 +89,9 @@ final class NotificationManager: NSObject, ObservableObject {
         #if os(iOS)
         let reminderMinutes = UserDefaults.standard.integer(forKey: "reminderMinutes")
         let iqamaEnabled = boolSetting("iqamaNotificationsEnabled", defaultValue: false)
+        // Son de la notification d'adhan (extrait du muezzin choisi ou
+        // son système selon Réglages) ; rappel et iqama restent .default.
+        let adhanSound = adhanNotificationSound()
         let perPrayer: [String: Bool] = Dictionary(uniqueKeysWithValues:
             ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].map {
                 ($0, boolSetting("notif\($0)", defaultValue: true))
@@ -113,6 +124,7 @@ final class NotificationManager: NSObject, ObservableObject {
                     title: L.t("حان وقت صلاة \(prayer.name)", "C'est l'heure de la prière \(prayer.name)"),
                     body: L.t("أذان \(prayer.name) الساعة \(prayer.timeString) — مسجد Guyancourt UMG", "Adhan \(prayer.name) à \(prayer.timeString) — mosquée Guyancourt UMG"),
                     date: date,
+                    sound: adhanSound,
                     userInfo: [
                         "kind": "adhan",
                         "prayerId": prayer.id,
@@ -152,15 +164,35 @@ final class NotificationManager: NSObject, ObservableObject {
     }
 
     #if os(iOS)
+    /// Son de la notification à l'heure de la prière : début de l'adhan
+    /// du muezzin choisi (adhanIndex), fichier adhan-notif-<index>.caf
+    /// inclus dans le bundle de l'app (28,5 s, format CAF IMA4, sous la
+    /// limite iOS de 30 s pour les sons de notification), lu par le
+    /// système même application fermée. Si l'utilisateur a choisi le
+    /// son système dans Réglages, ou si le fichier est absent du
+    /// bundle, repli honnête sur le son système par défaut.
+    private func adhanNotificationSound() -> UNNotificationSound {
+        let choice = UserDefaults.standard.string(forKey: "notificationSoundChoice") ?? "adhan"
+        guard choice == "adhan" else { return .default }
+        let index = min(max(UserDefaults.standard.integer(forKey: "adhanIndex"), 0),
+                        AudioPlayerManager.muezzins.count - 1)
+        let fileName = "adhan-notif-\(index).caf"
+        guard Bundle.main.url(forResource: "adhan-notif-\(index)",
+                              withExtension: "caf") != nil else {
+            return .default
+        }
+        return UNNotificationSound(named: UNNotificationSoundName(fileName))
+    }
+
     private func addNotification(identifier: String, title: String, body: String,
-                                 date: Date, userInfo: [String: String]) {
+                                 date: Date, sound: UNNotificationSound = .default,
+                                 userInfo: [String: String]) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        // Default system sound only: a custom adhan sound in a
-        // notification must be a file bundled in the app, under
-        // 30 seconds. The full adhan plays when the app opens.
-        content.sound = .default
+        // Adhan : extrait bundlé du muezzin choisi (voir ci-dessus).
+        // Rappel et iqama : son système par défaut.
+        content.sound = sound
         content.userInfo = userInfo
         let components = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute], from: date)

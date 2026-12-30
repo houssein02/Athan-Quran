@@ -57,6 +57,17 @@ enum Theme {
 
     // Palettes par thème, chacune en clair et en sombre, contraste soigné :
     // texte foncé sur cartes claires, texte crème sur fond sombre.
+    //
+    // IMPORTANT (photo choisie par Hosit, v1.3.2) : le thème par défaut
+    // emeraldGold donne le rendu de la photo DÈS L'OUVERTURE, même si le
+    // téléphone est en mode clair et appearanceMode vaut encore "auto"
+    // (valeur déjà sauvegardée chez Hosit : changer le défaut AppStorage
+    // ne la réécrirait pas). Donc pour emeraldGold, fond, encre principale
+    // et cartes sont quasi indépendants du clair/sombre : fond toujours
+    // vert émeraude très foncé (variante claire à peine moins foncée),
+    // cartes toujours crème, texte crème sur le fond et vert foncé sur
+    // les cartes. Le choix clair/sombre reste fonctionnel pour les
+    // autres thèmes, et ne fait que nuancer emeraldGold.
     private static func palette(
         _ emerald: (Color, Color), _ blue: (Color, Color),
         _ creamTheme: (Color, Color), _ black: (Color, Color)) -> Color {
@@ -71,50 +82,90 @@ enum Theme {
         Color(red: r, green: g, blue: b)
     }
 
+    /// Vert émeraude profond de la photo (fond, boîtes compte à rebours).
+    static let emeraldDeep = Color(red: 0.00, green: 0.16, blue: 0.12)
+    static let emeraldRow = Color(red: 0.01, green: 0.22, blue: 0.17)
+    static let goldBright = Color(red: 0.90, green: 0.72, blue: 0.34)
+    static let goldPale = Color(red: 0.97, green: 0.87, blue: 0.58)
+    static let creamCardTop = Color(red: 1.00, green: 0.98, blue: 0.91)
+    static let creamCardBottom = Color(red: 0.96, green: 0.90, blue: 0.76)
+    static let inkDeep = Color(red: 0.01, green: 0.19, blue: 0.14)
+
     static var emerald: Color { palette(
-        (c(0.02, 0.35, 0.27), c(0.30, 0.78, 0.62)),
+        (c(0.02, 0.38, 0.28), c(0.35, 0.85, 0.65)),
         (c(0.05, 0.22, 0.45), c(0.45, 0.68, 0.95)),
         (c(0.45, 0.32, 0.12), c(0.85, 0.70, 0.45)),
         (c(0.25, 0.20, 0.08), c(0.90, 0.74, 0.38))) }
     static var accent: Color { emerald }
     static var gold: Color { palette(
-        (c(0.58, 0.42, 0.10), c(0.83, 0.64, 0.28)),
+        (c(0.62, 0.45, 0.12), c(0.85, 0.66, 0.30)),
         (c(0.58, 0.42, 0.10), c(0.85, 0.68, 0.32)),
         (c(0.62, 0.45, 0.18), c(0.88, 0.72, 0.42)),
         (c(0.55, 0.40, 0.08), c(0.90, 0.72, 0.30))) }
     static var goldLight: Color { palette(
-        (c(0.82, 0.65, 0.30), c(0.95, 0.84, 0.55)),
+        (c(0.88, 0.70, 0.34), c(0.96, 0.85, 0.56)),
         (c(0.82, 0.65, 0.30), c(0.96, 0.86, 0.58)),
         (c(0.85, 0.70, 0.42), c(0.95, 0.86, 0.62)),
         (c(0.80, 0.62, 0.25), c(0.97, 0.88, 0.58))) }
+    /// Cartes : crème dans les deux modes pour emeraldGold (photo),
+    /// clair/sombre classique pour les autres thèmes.
     static var card: Color { palette(
-        (c(1.00, 0.99, 0.95), c(0.04, 0.26, 0.21)),
+        (creamCardTop, c(0.98, 0.94, 0.84)),
         (c(0.97, 0.98, 1.00), c(0.05, 0.12, 0.28)),
         (c(1.00, 0.98, 0.92), c(0.20, 0.16, 0.10)),
         (c(0.98, 0.96, 0.90), c(0.10, 0.09, 0.07))) }
+    static var cardAlt: Color { palette(
+        (creamCardBottom, c(0.93, 0.86, 0.70)),
+        (c(0.90, 0.93, 0.99), c(0.03, 0.08, 0.20)),
+        (c(0.96, 0.91, 0.80), c(0.14, 0.11, 0.07)),
+        (c(0.93, 0.90, 0.82), c(0.06, 0.05, 0.04))) }
+    /// Fond : vert émeraude très foncé dans les deux modes pour
+    /// emeraldGold (clair = à peine moins foncé), jamais crème.
     static var background: Color { palette(
-        (c(0.97, 0.95, 0.88), deepGreen),
+        (c(0.01, 0.20, 0.15), c(0.00, 0.11, 0.09)),
         (c(0.92, 0.94, 0.98), c(0.02, 0.05, 0.16)),
         (c(0.98, 0.95, 0.87), c(0.14, 0.11, 0.07)),
         (c(0.94, 0.92, 0.86), c(0.03, 0.03, 0.03))) }
     static var backgroundAlt: Color { palette(
-        (c(0.91, 0.89, 0.79), c(0.01, 0.28, 0.22)),
+        (c(0.02, 0.30, 0.23), c(0.01, 0.22, 0.17)),
         (c(0.85, 0.89, 0.96), c(0.04, 0.10, 0.24)),
         (c(0.93, 0.88, 0.75), c(0.22, 0.18, 0.11)),
         (c(0.88, 0.85, 0.78), c(0.09, 0.08, 0.06))) }
+    /// Texte sur carte crème : vert très foncé dans les deux modes
+    /// pour emeraldGold (la carte reste crème).
     static var inkOnCream: Color { palette(
-        (c(0.05, 0.18, 0.14), cream),
+        (inkDeep, inkDeep),
         (c(0.04, 0.10, 0.24), c(0.95, 0.96, 1.00)),
         (c(0.25, 0.18, 0.08), c(0.97, 0.94, 0.86)),
         (c(0.10, 0.09, 0.06), c(0.97, 0.94, 0.86))) }
-    static var inkOnGreen: Color { inkOnCream }
+    /// Texte sur le fond : crème dans les deux modes pour emeraldGold
+    /// (le fond reste vert foncé), adapté clair/sombre sinon.
+    static var inkOnGreen: Color { palette(
+        (cream, cream),
+        (c(0.04, 0.10, 0.24), c(0.95, 0.96, 1.00)),
+        (c(0.25, 0.18, 0.08), c(0.97, 0.94, 0.86)),
+        (c(0.10, 0.09, 0.06), c(0.97, 0.94, 0.86))) }
+    /// Lignes de prière : fond foncé bord doré fin dans les deux modes
+    /// (vert émeraude pour le thème par défaut, comme la photo).
+    static var rowBackground: Color { palette(
+        (emeraldRow, c(0.01, 0.19, 0.15)),
+        (c(0.04, 0.12, 0.30), c(0.04, 0.12, 0.30)),
+        (c(0.36, 0.27, 0.15), c(0.24, 0.18, 0.10)),
+        (c(0.08, 0.07, 0.05), c(0.08, 0.07, 0.05))) }
+    static var rowBackgroundAlt: Color { palette(
+        (c(0.02, 0.30, 0.23), c(0.02, 0.26, 0.20)),
+        (c(0.07, 0.18, 0.40), c(0.07, 0.18, 0.40)),
+        (c(0.46, 0.35, 0.20), c(0.32, 0.24, 0.14)),
+        (c(0.14, 0.12, 0.09), c(0.14, 0.12, 0.09))) }
+    /// Texte sur ligne foncée / boîte compte à rebours : toujours crème.
+    static var inkOnRow: Color { cream }
 
     /// Couleurs d'aperçu d'un thème dans les réglages :
     /// fond, carte, accent, doré (version sombre, la plus parlante).
     static func previewColors(_ theme: ThemeChoice) -> [Color] {
         switch theme {
         case .emeraldGold:
-            return [deepGreen, c(0.04, 0.26, 0.21), c(0.30, 0.78, 0.62), c(0.83, 0.64, 0.28)]
+            return [emeraldDeep, creamCardTop, emeraldRow, goldBright]
         case .nightBlueGold:
             return [c(0.02, 0.05, 0.16), c(0.05, 0.12, 0.28), c(0.45, 0.68, 0.95), c(0.85, 0.68, 0.32)]
         case .creamLight:
@@ -142,10 +193,28 @@ enum Theme {
 struct IslamicBackground: View {
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Theme.background,
-                                    Theme.backgroundAlt,
+            LinearGradient(colors: [Theme.backgroundAlt,
+                                    Theme.background,
                                     Theme.background],
                            startPoint: .top, endPoint: .bottom)
+            // Grands arcs dorés fins dans les coins, comme la photo.
+            GeometryReader { geo in
+                Circle()
+                    .stroke(Theme.gold.opacity(0.20), lineWidth: 1.2)
+                    .frame(width: geo.size.width * 0.85,
+                           height: geo.size.width * 0.85)
+                    .position(x: geo.size.width * 1.02, y: -geo.size.width * 0.18)
+                Circle()
+                    .stroke(Theme.gold.opacity(0.14), lineWidth: 1)
+                    .frame(width: geo.size.width * 0.95,
+                           height: geo.size.width * 0.95)
+                    .position(x: -geo.size.width * 0.25, y: geo.size.height * 0.42)
+                Circle()
+                    .stroke(Theme.gold.opacity(0.10), lineWidth: 1)
+                    .frame(width: geo.size.width * 1.05,
+                           height: geo.size.width * 1.05)
+                    .position(x: geo.size.width * 0.55, y: geo.size.height * 1.08)
+            }
             GeometryReader { geo in
                 let step: CGFloat = Theme.isTV ? 180 : 110
                 let cols = Int(geo.size.width / step) + 2
@@ -189,11 +258,16 @@ struct CreamCard: ViewModifier {
     func body(content: Content) -> some View {
         content
             .foregroundStyle(Theme.inkOnCream)
-            .background(Theme.card)
+            .background(
+                LinearGradient(colors: [Theme.card, Theme.cardAlt],
+                               startPoint: .top, endPoint: .bottom))
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
             .overlay(RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(Theme.gold.opacity(0.55), lineWidth: 1.5))
-            .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+                .stroke(Theme.gold.opacity(0.75), lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: cornerRadius - 5)
+                .stroke(Theme.gold.opacity(0.30), lineWidth: 0.8)
+                .padding(5))
+            .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
     }
 }
 
@@ -243,6 +317,58 @@ extension View {
             .foregroundStyle(Theme.inkOnGreen)
             .background(IslamicBackground())
     }
+
+    /// Titre de navigation petit et centré sur iPhone (l'en-tête dessiné
+    /// porte le grand titre) ; navigationBarTitleDisplayMode n'existe
+    /// pas sur tvOS, donc conditionné.
+    @ViewBuilder
+    func inlineNavTitle() -> some View {
+        #if os(iOS)
+        self.navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
+    }
+}
+
+
+/// Style de bouton pilotable à la télécommande Apple TV : focus
+/// visible et clair (agrandissement, anneau doré, ombre), sans effet
+/// visuel sur iPhone où isFocused reste faux.
+struct TVFocusButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        TVFocusButtonBody(configuration: configuration)
+    }
+    private struct TVFocusButtonBody: View {
+        let configuration: ButtonStyle.Configuration
+        @Environment(\.isFocused) private var isFocused
+        var body: some View {
+            configuration.label
+                .scaleEffect(isFocused ? 1.06 : 1.0)
+                .opacity(configuration.isPressed ? 0.75 : 1.0)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20)
+                        .stroke(Theme.gold, lineWidth: isFocused ? 4 : 0)
+                )
+                .shadow(color: isFocused ? Theme.gold.opacity(0.55) : .clear,
+                        radius: isFocused ? 18 : 0)
+                .animation(.easeInOut(duration: 0.15), value: isFocused)
+        }
+    }
+}
+
+extension View {
+    /// Rend un bloc de texte focusable sur Apple TV pour que le
+    /// défilement à la télécommande fonctionne dans les écrans
+    /// sans bouton (traduction, détail hadith). Aucun effet iPhone.
+    @ViewBuilder
+    func tvFocusable() -> some View {
+        #if os(tvOS)
+        self.focusable(true)
+        #else
+        self
+        #endif
+    }
 }
 
 /// En-tête coupole et croissant, doré, comme la الواجهة 1.
@@ -279,6 +405,441 @@ struct DomeShape: Shape {
                       control2: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.55))
         path.closeSubpath()
         return path
+    }
+}
+
+/// Croissant doré dessiné (deux cercles, aucun asset externe).
+struct CrescentShape: View {
+    var size: CGFloat = 44
+    var body: some View {
+        ZStack {
+            Circle().fill(Theme.goldBright)
+            Circle().fill(Theme.background)
+                .offset(x: size * 0.34, y: -size * 0.16)
+                .blendMode(.destinationOut)
+        }
+        .compositingGroup()
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Minaret fin : fût, balcon, petit dôme pointu.
+struct MinaretShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let w = rect.width, h = rect.height
+        // Fût
+        path.addRect(CGRect(x: rect.midX - w * 0.16, y: rect.minY + h * 0.30,
+                            width: w * 0.32, height: h * 0.70))
+        // Balcon
+        path.addRect(CGRect(x: rect.minX, y: rect.minY + h * 0.30,
+                            width: w, height: h * 0.07))
+        // Dôme pointu
+        path.move(to: CGPoint(x: rect.midX - w * 0.34, y: rect.minY + h * 0.30))
+        path.addCurve(to: CGPoint(x: rect.midX, y: rect.minY),
+                      control1: CGPoint(x: rect.midX - w * 0.30, y: rect.minY + h * 0.14),
+                      control2: CGPoint(x: rect.midX - w * 0.08, y: rect.minY + h * 0.06))
+        path.addCurve(to: CGPoint(x: rect.midX + w * 0.34, y: rect.minY + h * 0.30),
+                      control1: CGPoint(x: rect.midX + w * 0.08, y: rect.minY + h * 0.06),
+                      control2: CGPoint(x: rect.midX + w * 0.30, y: rect.minY + h * 0.14))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Mosquée dorée soignée en en-tête : grande coupole centrale, coupoles
+/// latérales, deux minarets, croissant et étoiles (Shapes + SF Symbols,
+/// pas d'image externe), comme la photo choisie par Hosit.
+struct MosqueSkyline: View {
+    var height: CGFloat = 92
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            // Étoiles dorées
+            Image(systemName: "sparkle")
+                .font(.system(size: height * 0.13))
+                .foregroundStyle(Theme.goldPale)
+                .offset(x: -height * 1.55, y: -height * 0.78)
+            Image(systemName: "sparkle")
+                .font(.system(size: height * 0.10))
+                .foregroundStyle(Theme.goldBright.opacity(0.8))
+                .offset(x: height * 1.05, y: -height * 0.92)
+            Image(systemName: "sparkle")
+                .font(.system(size: height * 0.08))
+                .foregroundStyle(Theme.goldPale.opacity(0.7))
+                .offset(x: -height * 0.85, y: -height * 0.95)
+            CrescentShape(size: height * 0.52)
+                .offset(x: height * 1.62, y: -height * 0.62)
+            HStack(alignment: .bottom, spacing: height * 0.10) {
+                MinaretShape().fill(Theme.goldBright.opacity(0.95))
+                    .frame(width: height * 0.30, height: height * 0.92)
+                VStack(spacing: 0) {
+                    DomeShape().fill(Theme.goldBright.opacity(0.85))
+                        .frame(width: height * 0.72, height: height * 0.44)
+                    Rectangle().fill(Theme.goldBright.opacity(0.85))
+                        .frame(width: height * 0.72, height: height * 0.20)
+                }
+                VStack(spacing: 0) {
+                    // Flèche + croissant de la grande coupole
+                    Rectangle().fill(Theme.goldPale)
+                        .frame(width: 2.5, height: height * 0.16)
+                    DomeShape()
+                        .fill(LinearGradient(
+                            colors: [Theme.goldPale, Theme.goldBright],
+                            startPoint: .top, endPoint: .bottom))
+                        .frame(width: height * 1.25, height: height * 0.62)
+                    Rectangle().fill(Theme.goldBright)
+                        .frame(width: height * 1.25, height: height * 0.22)
+                }
+                VStack(spacing: 0) {
+                    DomeShape().fill(Theme.goldBright.opacity(0.85))
+                        .frame(width: height * 0.72, height: height * 0.44)
+                    Rectangle().fill(Theme.goldBright.opacity(0.85))
+                        .frame(width: height * 0.72, height: height * 0.20)
+                }
+                MinaretShape().fill(Theme.goldBright.opacity(0.95))
+                    .frame(width: height * 0.30, height: height * 0.92)
+            }
+            // Fenêtres éclairées crème
+            HStack(spacing: height * 0.34) {
+                ForEach(0..<5, id: \.self) { _ in
+                    Capsule().fill(Theme.cream)
+                        .frame(width: height * 0.07, height: height * 0.13)
+                }
+            }
+            .offset(y: -height * 0.045)
+            // Socle doré fin
+            Rectangle().fill(Theme.goldBright.opacity(0.9))
+                .frame(width: height * 3.85, height: 2.5)
+        }
+        .frame(height: height * 1.18)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Séparateur ornemental doré : ligne, losange, ligne.
+struct GoldOrnamentDivider: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            Rectangle().fill(Theme.gold.opacity(0.65)).frame(height: 1)
+            EightPointStar()
+                .stroke(Theme.gold, lineWidth: 1.2)
+                .frame(width: Theme.isTV ? 26 : 18, height: Theme.isTV ? 26 : 18)
+            Rectangle().fill(Theme.gold.opacity(0.65)).frame(height: 1)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// En-tête de la photo : titre arabe crème/doré, mosquée dorée dessous.
+/// Français seulement si la langue d'interface est le français (L.t).
+struct IslamicHeader: View {
+    let titleAr: String
+    let titleFr: String
+    var body: some View {
+        VStack(spacing: Theme.isTV ? 14 : 8) {
+            Text(L.t(titleAr, titleFr))
+                .font(Theme.isTV ? .system(size: 64, weight: .bold)
+                                 : .system(size: 34, weight: .bold))
+                .foregroundStyle(Theme.inkOnGreen)
+                .multilineTextAlignment(.center)
+                .shadow(color: Theme.goldBright.opacity(0.35), radius: 8)
+            MosqueSkyline(height: Theme.isTV ? 150 : 86)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Icône dorée d'une prière dans un cercle bord doré (photo).
+struct PrayerIconCircle: View {
+    let prayerId: String
+    var size: CGFloat = 54
+    static func symbol(for id: String) -> String {
+        switch id {
+        case "Fajr": return "moon.stars.fill"
+        case "Sunrise": return "sunrise.fill"
+        case "Dhuhr": return "sun.max.fill"
+        case "Asr": return "sun.min.fill"
+        case "Maghrib": return "sunset.fill"
+        case "Isha": return "moon.stars.fill"
+        default: return "moon.fill"
+        }
+    }
+    static func transliteration(for id: String) -> String {
+        switch id {
+        case "Sunrise": return "Shurouq"
+        default: return id
+        }
+    }
+    var body: some View {
+        ZStack {
+            Circle().fill(Theme.rowBackgroundAlt)
+            Circle().stroke(Theme.goldBright, lineWidth: 1.6)
+            Image(systemName: Self.symbol(for: prayerId))
+                .font(.system(size: size * 0.46, weight: .semibold))
+                .foregroundStyle(Theme.goldPale)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Compte à rebours en 3 boîtes vertes, chiffres crème (photo) :
+/// heure à droite, minute au centre, seconde à gauche (RTL forcé).
+struct CountdownBoxes: View {
+    let seconds: Int
+    var body: some View {
+        HStack(spacing: Theme.isTV ? 18 : 10) {
+            box(value: seconds / 3600, label: L.t("ساعة", "Heure"))
+            colon
+            box(value: (seconds % 3600) / 60, label: L.t("دقيقة", "Minute"))
+            colon
+            box(value: seconds % 60, label: L.t("ثانية", "Seconde"))
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+    private var colon: some View {
+        Text(":")
+            .font(.system(size: Theme.isTV ? 56 : 34, weight: .bold))
+            .foregroundStyle(Theme.gold)
+            .padding(.bottom, Theme.isTV ? 44 : 28)
+    }
+    private func box(value: Int, label: String) -> some View {
+        VStack(spacing: Theme.isTV ? 10 : 6) {
+            Text(String(format: "%02d", value))
+                .font(.system(size: Theme.isTV ? 72 : 36, weight: .bold,
+                              design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(Theme.cream)
+                .frame(width: Theme.isTV ? 150 : 76,
+                       height: Theme.isTV ? 110 : 60)
+                .background(LinearGradient(
+                    colors: [Theme.rowBackgroundAlt, Theme.emeraldDeep],
+                    startPoint: .top, endPoint: .bottom))
+                .clipShape(RoundedRectangle(cornerRadius: Theme.isTV ? 22 : 16))
+                .overlay(RoundedRectangle(cornerRadius: Theme.isTV ? 22 : 16)
+                    .stroke(Theme.gold.opacity(0.55), lineWidth: 1.2))
+            Text(label)
+                .font(Theme.isTV ? .system(size: 30, weight: .semibold)
+                                 : .subheadline.weight(.semibold))
+                .foregroundStyle(Theme.inkOnCream)
+        }
+    }
+}
+
+/// Grande carte crème de la photo : lieu + date grégorienne en haut,
+/// date hijri, prochaine prière énorme vert foncé, compte à rebours.
+/// Partagée Accueil / Prière pour un rendu identique.
+struct NextPrayerHeroCard: View {
+    let placeName: String
+    let hijriDate: String
+    let gregorianDate: String
+    let next: PrayerTime?
+    let now: Date
+    var isLoading: Bool = false
+    var errorMessage: String? = nil
+
+    private var remainingSeconds: Int {
+        guard let next else { return 0 }
+        var target = next.date
+        if target <= now {
+            target = Calendar.current.date(byAdding: .day, value: 1, to: target) ?? target
+        }
+        return max(0, Int(target.timeIntervalSince(now)))
+    }
+
+    var body: some View {
+        VStack(spacing: Theme.isTV ? 22 : 14) {
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "mappin.circle.fill")
+                        .foregroundStyle(Theme.gold)
+                    Text(placeName)
+                        .font(Theme.isTV ? .system(size: 36, weight: .bold)
+                                         : .headline)
+                        .foregroundStyle(Theme.inkOnCream)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                Spacer()
+                HStack(spacing: 6) {
+                    Image(systemName: "calendar")
+                        .foregroundStyle(Theme.gold)
+                    Text(gregorianDate)
+                        .font(Theme.isTV ? .system(size: 28) : .footnote.weight(.semibold))
+                        .foregroundStyle(Theme.inkOnCream)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, Theme.isTV ? 20 : 12)
+                .padding(.vertical, Theme.isTV ? 10 : 6)
+                .overlay(Capsule().stroke(Theme.gold.opacity(0.65), lineWidth: 1.2))
+            }
+            if !hijriDate.isEmpty {
+                GoldOrnamentDivider()
+                Text(hijriDate)
+                    .font(Theme.isTV ? .system(size: 58, weight: .bold)
+                                     : .system(size: 32, weight: .bold))
+                    .foregroundStyle(Theme.inkOnCream)
+                    .multilineTextAlignment(.center)
+            }
+            GoldOrnamentDivider()
+            if isLoading && next == nil {
+                ProgressView(L.t("جارٍ جلب المواقيت…", "Chargement des horaires…"))
+                    .font(Theme.bodyFont)
+                    .tint(Theme.gold)
+                    .padding(.vertical, Theme.isTV ? 30 : 16)
+            } else if let next {
+                Text(L.t("الصلاة القادمة", "Prochaine prière"))
+                    .font(Theme.isTV ? .system(size: 36, weight: .semibold)
+                                     : .title3.weight(.semibold))
+                    .foregroundStyle(Theme.gold)
+                HStack(spacing: Theme.isTV ? 26 : 16) {
+                    PrayerIconCircle(prayerId: next.id,
+                                     size: Theme.isTV ? 96 : 54)
+                    Text(next.nameAr)
+                        .font(Theme.isTV ? .system(size: 84, weight: .bold)
+                                         : .system(size: 42, weight: .bold))
+                        .foregroundStyle(Theme.inkOnCream)
+                    Text(next.timeString)
+                        .font(.system(size: Theme.isTV ? 84 : 42, weight: .bold,
+                                      design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.inkOnCream)
+                }
+                .environment(\.layoutDirection, .rightToLeft)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+                CountdownBoxes(seconds: remainingSeconds)
+                if let iqama = next.iqamaString {
+                    HStack(spacing: 8) {
+                        Image(systemName: "clock.fill")
+                        Text(L.t("الإقامة \(iqama)", "Iqama \(iqama)"))
+                            .monospacedDigit()
+                    }
+                    .font(Theme.isTV ? .system(size: 34, weight: .bold)
+                                     : .headline)
+                    .foregroundStyle(Theme.inkDeep)
+                    .padding(.horizontal, Theme.isTV ? 28 : 18)
+                    .padding(.vertical, Theme.isTV ? 12 : 8)
+                    .background(LinearGradient(
+                        colors: [Theme.goldPale, Theme.goldBright],
+                        startPoint: .top, endPoint: .bottom))
+                    .clipShape(Capsule())
+                }
+            } else if let errorMessage {
+                Text(errorMessage)
+                    .font(Theme.bodyFont)
+                    .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(Theme.isTV ? 44 : 22)
+        .creamCard(cornerRadius: Theme.isTV ? 36 : 28)
+    }
+}
+
+/// Ligne de prière de la photo : fond vert foncé bord doré fin, icône
+/// dorée en cercle à droite (RTL forcé), nom arabe + translittération,
+/// iqama en pastille bord doré, heure à gauche ; prochaine prière
+/// surlignée doré lumineux avec pastille الأذان.
+struct PrayerRowView: View {
+    let prayer: PrayerTime
+    let isNext: Bool
+    var body: some View {
+        HStack(spacing: Theme.isTV ? 24 : 14) {
+            PrayerIconCircle(prayerId: prayer.id, size: Theme.isTV ? 88 : 54)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(prayer.nameAr)
+                    .font(Theme.isTV ? .system(size: 44, weight: .bold)
+                                     : .title3.bold())
+                    .foregroundStyle(Theme.inkOnRow)
+                Text(PrayerIconCircle.transliteration(for: prayer.id))
+                    .font(Theme.isTV ? .system(size: 28) : .subheadline)
+                    .foregroundStyle(Theme.inkOnRow.opacity(0.75))
+            }
+            Spacer(minLength: 4)
+            iqamaPill
+            VStack(spacing: Theme.isTV ? 10 : 6) {
+                Text(prayer.timeString)
+                    .font(.system(size: Theme.isTV ? 56 : 28, weight: .bold,
+                                  design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(isNext ? Theme.goldPale : Theme.inkOnRow)
+                if isNext {
+                    HStack(spacing: 6) {
+                        Image(systemName: "speaker.wave.2.fill")
+                        Text(L.t("الأذان", "Adhan"))
+                    }
+                    .font(Theme.isTV ? .system(size: 28, weight: .bold)
+                                     : .footnote.weight(.bold))
+                    .foregroundStyle(Theme.goldPale)
+                    .padding(.horizontal, Theme.isTV ? 18 : 10)
+                    .padding(.vertical, Theme.isTV ? 10 : 5)
+                    .overlay(Capsule().stroke(Theme.goldBright, lineWidth: 1.4))
+                }
+            }
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.horizontal, Theme.isTV ? 30 : 16)
+        .padding(.vertical, Theme.isTV ? 22 : 12)
+        .background(LinearGradient(
+            colors: isNext
+                ? [Theme.rowBackgroundAlt, Theme.rowBackground]
+                : [Theme.rowBackground, Theme.rowBackground.opacity(0.92)],
+            startPoint: .top, endPoint: .bottom))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18))
+        .overlay(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18)
+            .stroke(isNext ? Theme.goldBright : Theme.gold.opacity(0.55),
+                    lineWidth: isNext ? 2.4 : 1.2))
+        .shadow(color: isNext ? Theme.goldBright.opacity(0.55) : .black.opacity(0.25),
+                radius: isNext ? 14 : 6, y: 3)
+    }
+
+    private var iqamaPill: some View {
+        VStack(spacing: 1) {
+            HStack(spacing: 5) {
+                Image(systemName: "clock")
+                Text(L.t("الإقامة", "Iqama"))
+            }
+            .font(Theme.isTV ? .system(size: 26, weight: .semibold)
+                             : .caption.weight(.semibold))
+            Text(prayer.iqamaString ?? "--:--")
+                .font(.system(size: Theme.isTV ? 34 : 17, weight: .bold,
+                              design: .rounded))
+                .monospacedDigit()
+        }
+        .foregroundStyle(isNext && prayer.iqamaString != nil
+                         ? Theme.inkDeep : Theme.inkOnRow)
+        .padding(.horizontal, Theme.isTV ? 22 : 12)
+        .padding(.vertical, Theme.isTV ? 12 : 7)
+        .background(
+            isNext && prayer.iqamaString != nil
+                ? LinearGradient(colors: [Theme.goldPale, Theme.goldBright],
+                                 startPoint: .top, endPoint: .bottom)
+                : LinearGradient(colors: [Color.clear, Color.clear],
+                                 startPoint: .top, endPoint: .bottom))
+        .clipShape(RoundedRectangle(cornerRadius: Theme.isTV ? 18 : 12))
+        .overlay(RoundedRectangle(cornerRadius: Theme.isTV ? 18 : 12)
+            .stroke(Theme.gold.opacity(0.7), lineWidth: 1.2))
+    }
+}
+
+/// Titre de section doré sur fond vert, comme « مواقيت الصلاة » (photo).
+struct GoldSectionTitle: View {
+    let titleAr: String
+    let titleFr: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.t(titleAr, titleFr))
+                .font(Theme.isTV ? .system(size: 46, weight: .bold)
+                                 : .title2.bold())
+                .foregroundStyle(Theme.inkOnGreen)
+            Rectangle().fill(Theme.goldBright)
+                .frame(width: Theme.isTV ? 120 : 72, height: 2.5)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

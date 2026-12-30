@@ -1,10 +1,14 @@
 import SwiftUI
 import Combine
 
-/// Onglet الرئيسية / Accueil, premier onglet : nom de l'application,
-/// dates hijri et grégorienne, mosquée Guyancourt, prochaine prière
-/// avec compte à rebours, horaires du jour en résumé, accès rapides
-/// aux sections, hadith du jour. Réutilise PrayerService et LocalData.
+/// Onglet الرئيسية / Accueil, premier onglet, dans le style de la photo
+/// choisie par Hosit : fond vert émeraude très foncé, titre arabe
+/// crème/doré, mosquée dorée, grande carte crème (date hijri,
+/// Guyancourt, prochaine prière énorme, compte à rebours en 3 boîtes
+/// vertes), lignes de prière vert foncé bord doré, accès rapides,
+/// hadith du jour. Réutilise PrayerService et LocalData.
+/// Indices onglets : 0 Accueil, 1 Prière, 2 Coran, 3 التلاوة Écoute,
+/// 4 Hadiths, 5 Adhkar, 6 Réglages.
 struct HomeView: View {
     @Binding var selectedTab: Int
     @StateObject private var service = PrayerService()
@@ -24,7 +28,7 @@ struct HomeView: View {
     private var gregorianDate: String {
         let formatter = DateFormatter()
         formatter.locale = L.language.locale
-        formatter.dateStyle = .full
+        formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMMyyyy")
         return formatter.string(from: now)
     }
 
@@ -32,16 +36,28 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Theme.isTV ? 36 : 20) {
-                    headerCard
-                    nextPrayerCard
-                    todayCard
+                    IslamicHeader(titleAr: "الأذان والقرآن الكريم",
+                                  titleFr: "L'Adhan et le Saint Coran")
+                    NextPrayerHeroCard(
+                        placeName: service.placeName.isEmpty
+                            ? L.t("مسجد Guyancourt UMG", "Mosquée Guyancourt UMG")
+                            : service.placeName,
+                        hijriDate: service.hijriDate,
+                        gregorianDate: gregorianDate,
+                        next: service.nextPrayer(from: now),
+                        now: now,
+                        isLoading: service.isLoading && service.prayers.isEmpty,
+                        errorMessage: service.errorMessage)
+                    todaySection
                     quickAccess
                     dailyHadithCard
                 }
-                .padding(Theme.isTV ? 60 : 20)
+                .padding(.horizontal, Theme.isTV ? 60 : 16)
+                .padding(.vertical, Theme.isTV ? 40 : 16)
             }
             .islamicScreen()
             .navigationTitle(L.t("الرئيسية", "Accueil"))
+            .inlineNavTitle()
         }
         .task {
             if service.prayers.isEmpty {
@@ -58,170 +74,124 @@ struct HomeView: View {
         }
     }
 
-    private var headerCard: some View {
-        VStack(spacing: 10) {
-            DomeHeader()
-            Text(L.t("الأذان والقرآن الكريم", "L'Adhan et le Saint Coran"))
-                .font(Theme.titleFont)
-                .foregroundStyle(Theme.accent)
-                .multilineTextAlignment(.center)
-            Text(service.placeName.isEmpty
-                 ? L.t("مسجد Guyancourt UMG", "Mosquée Guyancourt UMG")
-                 : service.placeName)
-                .font(Theme.bodyFont.bold())
-            if !service.hijriDate.isEmpty {
-                Text(service.hijriDate)
-                    .font(Theme.bodyFont)
-                    .foregroundStyle(Theme.gold)
-            }
-            Text(gregorianDate)
-                .font(Theme.bodyFont)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(Theme.isTV ? 40 : 20)
-        .creamCard(cornerRadius: 24)
-    }
-
-    private var nextPrayerCard: some View {
-        VStack(spacing: 10) {
-            if service.isLoading && service.prayers.isEmpty {
-                ProgressView(L.t("جارٍ جلب المواقيت…", "Chargement des horaires…"))
-                    .font(Theme.bodyFont)
-            } else if let next = service.nextPrayer(from: now) {
-                Text(L.t("الصلاة القادمة", "Prochaine prière"))
-                    .font(Theme.bodyFont.bold())
-                    .foregroundStyle(Theme.gold)
-                Text("\(next.name)  \(next.timeString)")
-                    .font(Theme.isTV ? .system(size: 56, weight: .bold) : .largeTitle.bold())
-                    .monospacedDigit()
-                Text(L.t("متبقٍ \(countdown(to: next))",
-                         "Dans \(countdown(to: next))"))
-                    .font(Theme.isTV ? .system(size: 64, weight: .bold, design: .rounded)
-                                     : .system(size: 40, weight: .bold, design: .rounded))
-                    .foregroundStyle(Theme.accent)
-                    .monospacedDigit()
-                if let iqama = next.iqamaString {
-                    Text(L.t("الإقامة \(iqama)", "Iqama \(iqama)"))
-                        .font(Theme.bodyFont)
-                        .foregroundStyle(Theme.emerald)
-                        .monospacedDigit()
+    /// مواقيت الصلاة : lignes vert foncé bord doré comme la photo,
+    /// prochaine prière surlignée, vendredi, source Mawaqit.
+    private var todaySection: some View {
+        VStack(spacing: Theme.isTV ? 20 : 12) {
+            HStack(alignment: .bottom) {
+                GoldSectionTitle(titleAr: "مواقيت الصلاة", titleFr: "Horaires de prière")
+                Button {
+                    selectedTab = 1
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "calendar")
+                        Text(L.t("كل المواقيت", "Tous les horaires"))
+                    }
+                    .font(Theme.isTV ? .system(size: 30, weight: .semibold)
+                                     : .subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.goldPale)
+                    .padding(.horizontal, Theme.isTV ? 24 : 14)
+                    .padding(.vertical, Theme.isTV ? 12 : 8)
+                    .overlay(Capsule().stroke(Theme.gold.opacity(0.7), lineWidth: 1.2))
                 }
-            } else if let error = service.errorMessage {
-                Text(error)
-                    .font(Theme.bodyFont)
-                    .foregroundStyle(.red)
+                .buttonStyle(TVFocusButtonStyle())
+            }
+            ForEach(service.prayers) { prayer in
+                PrayerRowView(
+                    prayer: prayer,
+                    isNext: service.nextPrayer(from: now)?.id == prayer.id)
+            }
+            if !service.jumuaTimes.isEmpty {
+                HStack(spacing: Theme.isTV ? 24 : 14) {
+                    PrayerIconCircle(prayerId: "Dhuhr", size: Theme.isTV ? 88 : 54)
+                    Text(L.t("صلاة الجمعة", "Prière du vendredi"))
+                        .font(Theme.isTV ? .system(size: 44, weight: .bold)
+                                         : .title3.bold())
+                        .foregroundStyle(Theme.goldPale)
+                    Spacer()
+                    Text(service.jumuaTimes.joined(separator: "  •  "))
+                        .font(.system(size: Theme.isTV ? 48 : 24, weight: .bold,
+                                      design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.inkOnRow)
+                }
+                .environment(\.layoutDirection, .rightToLeft)
+                .padding(.horizontal, Theme.isTV ? 30 : 16)
+                .padding(.vertical, Theme.isTV ? 22 : 12)
+                .background(Theme.rowBackgroundAlt)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18))
+                .overlay(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18)
+                    .stroke(Theme.goldBright, lineWidth: 1.8))
+            }
+            if !service.sourceLabel.isEmpty {
+                Text(service.sourceLabel)
+                    .font(Theme.isTV ? .system(size: 28) : .footnote)
+                    .foregroundStyle(Theme.inkOnGreen.opacity(0.8))
                     .multilineTextAlignment(.center)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(Theme.isTV ? 40 : 20)
-        .creamCard(cornerRadius: 24)
-    }
-
-    private var todayCard: some View {
-        VStack(spacing: 12) {
-            Label(L.t("مواقيت اليوم", "Horaires du jour"), systemImage: "clock.fill")
-                .font(Theme.bodyFont.bold())
-                .foregroundStyle(Theme.accent)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ForEach(service.prayers) { prayer in
-                let isNext = service.nextPrayer(from: now)?.id == prayer.id
-                HStack {
-                    Text(prayer.name)
-                        .fontWeight(isNext ? .bold : .regular)
-                    Spacer()
-                    if let iqama = prayer.iqamaString {
-                        Text(L.t("الإقامة \(iqama)", "Iqama \(iqama)"))
-                            .foregroundStyle(Theme.emerald)
-                            .monospacedDigit()
-                    }
-                    Text(prayer.timeString)
-                        .fontWeight(.bold)
-                        .monospacedDigit()
-                }
-                .font(Theme.isTV ? .system(size: 36) : .title3)
-                .padding(.vertical, 4)
-                .foregroundStyle(isNext ? Theme.accent : Theme.inkOnCream)
-            }
-            if !service.jumuaTimes.isEmpty {
-                HStack {
-                    Text(L.t("صلاة الجمعة", "Prière du vendredi"))
-                        .fontWeight(.bold)
-                    Spacer()
-                    Text(service.jumuaTimes.joined(separator: "  •  "))
-                        .fontWeight(.bold)
-                        .monospacedDigit()
-                }
-                .font(Theme.isTV ? .system(size: 36) : .title3)
-                .foregroundStyle(Theme.gold)
-            }
-            Button {
-                selectedTab = 1
-            } label: {
-                Label(L.t("كل المواقيت", "Tous les horaires"),
-                      systemImage: "moon.stars.fill")
-                    .font(Theme.bodyFont)
-            }
-            .buttonStyle(.bordered)
-            .tint(Theme.accent)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Theme.isTV ? 40 : 20)
-        .creamCard(cornerRadius: 24)
     }
 
     private var quickAccess: some View {
-        VStack(spacing: 14) {
-            Label(L.t("أقسام التطبيق", "Sections de l'application"),
-                  systemImage: "square.grid.2x2.fill")
-                .font(Theme.bodyFont.bold())
-                .foregroundStyle(Theme.accent)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
-                      spacing: 14) {
+        VStack(spacing: Theme.isTV ? 22 : 14) {
+            GoldSectionTitle(titleAr: "أقسام التطبيق", titleFr: "Sections de l'application")
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()),
+                                GridItem(.flexible())],
+                      spacing: Theme.isTV ? 22 : 12) {
+                quickButton(tab: 1, icon: "moon.stars.fill",
+                            title: L.t("المواقيت", "Prière"))
                 quickButton(tab: 2, icon: "book.fill",
-                            title: L.t("القرآن والتلاوة", "Coran et récitations"))
-                quickButton(tab: 3, icon: "text.book.closed.fill",
+                            title: L.t("القرآن", "Coran"))
+                quickButton(tab: 3, icon: "waveform",
+                            title: L.t("التلاوة", "Écoute"))
+                quickButton(tab: 4, icon: "text.book.closed.fill",
                             title: L.t("الأحاديث", "Hadiths"))
-                quickButton(tab: 4, icon: "hands.sparkles.fill",
+                quickButton(tab: 5, icon: "hands.sparkles.fill",
                             title: L.t("الأذكار", "Adhkar"))
-                quickButton(tab: 5, icon: "gearshape.fill",
+                quickButton(tab: 6, icon: "gearshape.fill",
                             title: L.t("الإعدادات", "Réglages"))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Theme.isTV ? 40 : 20)
-        .creamCard(cornerRadius: 24)
     }
 
     private func quickButton(tab: Int, icon: String, title: String) -> some View {
         Button {
             selectedTab = tab
         } label: {
-            VStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.system(size: Theme.isTV ? 52 : 32))
-                    .foregroundStyle(Theme.gold)
+            VStack(spacing: Theme.isTV ? 16 : 10) {
+                ZStack {
+                    Circle().fill(Theme.rowBackgroundAlt)
+                    Circle().stroke(Theme.goldBright, lineWidth: 1.6)
+                    Image(systemName: icon)
+                        .font(.system(size: Theme.isTV ? 48 : 28, weight: .semibold))
+                        .foregroundStyle(Theme.goldPale)
+                }
+                .frame(width: Theme.isTV ? 110 : 64, height: Theme.isTV ? 110 : 64)
                 Text(title)
-                    .font(Theme.bodyFont.bold())
+                    .font(Theme.isTV ? .system(size: 34, weight: .bold)
+                                     : .headline)
+                    .foregroundStyle(Theme.inkOnRow)
                     .multilineTextAlignment(.center)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, Theme.isTV ? 32 : 18)
-            .background(Theme.accent.opacity(0.12))
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18)
-                .stroke(Theme.gold.opacity(0.5), lineWidth: 1.5))
+            .padding(.vertical, Theme.isTV ? 30 : 16)
+            .background(Theme.rowBackground)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18))
+            .overlay(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18)
+                .stroke(Theme.gold.opacity(0.55), lineWidth: 1.2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TVFocusButtonStyle())
     }
 
     private var dailyHadithCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Theme.isTV ? 20 : 12) {
             Label(L.t("حديث اليوم", "Hadith du jour"), systemImage: "sun.max.fill")
-                .font(Theme.bodyFont.bold())
+                .font(Theme.isTV ? .system(size: 38, weight: .bold)
+                                 : .title3.bold())
                 .foregroundStyle(Theme.gold)
+            GoldOrnamentDivider()
             Text("«\(dailyHadith.text)»")
                 .font(Theme.isTV ? .system(size: 40, weight: .medium)
                                  : .title3.weight(.medium))
@@ -235,16 +205,6 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(Theme.isTV ? 44 : 22)
-        .creamCard(cornerRadius: 24)
-    }
-
-    private func countdown(to prayer: PrayerTime) -> String {
-        var target = prayer.date
-        if target <= now {
-            target = Calendar.current.date(byAdding: .day, value: 1, to: target) ?? target
-        }
-        let seconds = max(0, Int(target.timeIntervalSince(now)))
-        return String(format: "%02d:%02d:%02d",
-                      seconds / 3600, (seconds % 3600) / 60, seconds % 60)
+        .creamCard(cornerRadius: Theme.isTV ? 36 : 28)
     }
 }

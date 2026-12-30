@@ -23,6 +23,9 @@ struct SettingsView: View {
     @AppStorage("notifIsha") private var notifIsha = true
     @AppStorage("reminderMinutes") private var reminderMinutes = 0
     @AppStorage("iqamaNotificationsEnabled") private var iqamaNotificationsEnabled = false
+    // Son de la notification d'adhan : "adhan" (début de l'adhan du
+    // muezzin choisi, extrait bundlé de 28,5 s) ou "system".
+    @AppStorage("notificationSoundChoice") private var notificationSoundChoice = "adhan"
     @AppStorage("adhanEnabled") private var adhanEnabled = true
 
     // Langue et affichage
@@ -134,6 +137,18 @@ struct SettingsView: View {
                 .disabled(!notificationsEnabled)
                 .onChange(of: iqamaNotificationsEnabled) { _ in settingsChanged() }
 
+            Picker(L.t("صوت إشعار الأذان", "Son de la notification d'adhan"), selection: $notificationSoundChoice) {
+                Text(L.t("أذان المؤذن المختار", "Adhan du muezzin choisi")).tag("adhan")
+                Text(L.t("صوت النظام", "Son système")).tag("system")
+            }
+            .font(Theme.bodyFont)
+            .disabled(!notificationsEnabled)
+            .onChange(of: notificationSoundChoice) { _ in settingsChanged() }
+
+            Text(L.t("على الآيفون فقط: عند دخول وقت الصلاة، حتى والتطبيق مغلق، يُسمع بداية أذان المؤذن المختار (نحو 28 ثانية، لأن نظام iOS يحدد صوت الإشعار بـ30 ثانية كحد أقصى). لسماع الأذان كاملًا افتح التطبيق بالضغط على الإشعار، أو اترك التطبيق مفتوحًا فيظهر الأذان كاملًا عند دخول الوقت. إشعارا التذكير والإقامة يبقيان بصوت النظام.", "Sur iPhone uniquement : à l'heure de la prière, même application fermée, tu entends le début de l'adhan du muezzin choisi (environ 28 secondes, car iOS limite le son d'une notification à 30 secondes maximum). Pour l'adhan complet, ouvre l'application en touchant la notification, ou laisse l'application ouverte : l'adhan complet se lance à l'heure. Les notifications de rappel et d'iqama gardent le son système."))
+                .font(Theme.isTV ? .system(size: 28) : .footnote)
+                .foregroundStyle(.secondary)
+
             Toggle(L.t("تشغيل الأذان عند دخول الوقت (أثناء فتح التطبيق)", "Lancer l'adhan à l'heure de la prière (application ouverte)"), isOn: $adhanEnabled)
                 .font(Theme.bodyFont)
                 .tint(Theme.accent)
@@ -239,20 +254,25 @@ struct SettingsView: View {
                 .stroke(selected ? Theme.gold : Theme.gold.opacity(0.35),
                         lineWidth: selected ? 2.5 : 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(TVFocusButtonStyle())
     }
 
     private var muezzinCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             cardTitle(L.t("اختيار المؤذن", "Choix du muezzin"), icon: "speaker.wave.2.fill")
-            Text(L.t("اختر صوت الأذان من المؤذنين المعروفين. يُحفظ اختيارك ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة. اضغط زر التشغيل لسماع المؤذن قبل الاختيار.", "Choisis la voix de l'adhan parmi les muezzins connus. Ton choix est sauvegardé et utilisé pour l'adhan manuel, automatique et plein écran. Appuie sur le bouton pour écouter avant de choisir."))
+            Text(L.t("اختر صوت الأذان من المؤذنين المعروفين. يُحفظ اختيارك ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة، وكذلك في صوت إشعار الصلاة على الآيفون (بداية الأذان). اضغط زر التشغيل لسماع المؤذن قبل الاختيار.", "Choisis la voix de l'adhan parmi les muezzins connus. Ton choix est sauvegardé et utilisé pour l'adhan manuel, automatique et plein écran, ainsi que pour le son de la notification de prière sur iPhone (début de l'adhan). Appuie sur le bouton pour écouter avant de choisir."))
                 .font(Theme.isTV ? .system(size: 26) : .footnote)
                 .foregroundStyle(.secondary)
 
             ForEach(Array(AudioPlayerManager.muezzins.enumerated()), id: \.offset) { index, muezzin in
                 HStack(spacing: 14) {
                     Button {
-                        adhanIndex = index
+                        if adhanIndex != index {
+                            adhanIndex = index
+                            // Reprogramme les notifications pour que le
+                            // son d'adhan suive le nouveau muezzin.
+                            settingsChanged()
+                        }
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: adhanIndex == index ? "checkmark.circle.fill" : "circle")
@@ -267,7 +287,7 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TVFocusButtonStyle())
 
                     Spacer()
 

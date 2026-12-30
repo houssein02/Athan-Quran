@@ -2,6 +2,16 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.5.1 — Apple TV : télécommande et icône corrigées
+
+- **Défilement à la télécommande réparé (Accueil et Horaires)** : sur Apple TV, un écran ne défile qu'en déplaçant le focus d'un élément focusable au suivant. La grande carte, l'en-tête, chaque ligne de prière, la ligne du vendredi et la carte hadith du jour sont maintenant focusables avec un anneau doré visible ; le focus de départ est sur la grande carte (Accueil) et le bouton adhan (Horaires). On peut descendre jusqu'en bas et remonter. Même vérification sur Hadiths et Réglages.
+- **Icône Apple TV avec photo** : vraie icône tvOS en couches (brand assets « App Icon & Top Shelf Image ») : fond vert émeraude, arche dorée, مئذنة وهلال dorés, tailles 400×240 et 1280×768 en 1x et 2x, plus images Top Shelf 1920×720 et 2320×720. L'icône iPhone ne change pas.
+
+## الإصدار 1.5.1 — Apple TV: إصلاح الريموت والأيقونة
+
+- **إصلاح التمرير بالريموت (الرئيسية والمواقيت)**: على Apple TV لا تتحرك الشاشة إلا بنقل التركيز من عنصر قابل للتركيز إلى الذي بعده. البطاقة الكبيرة والعنوان وكل سطر صلاة وسطر الجمعة وبطاقة حديث اليوم أصبحت قابلة للتركيز بإطار ذهبي واضح، والتركيز يبدأ على البطاقة الكبيرة في الرئيسية وزر الأذان في المواقيت. يمكن النزول حتى الأسفل والصعود. نفس التحقق في الأحاديث والإعدادات.
+- **أيقونة Apple TV بصورة**: أيقونة tvOS حقيقية بطبقات: خلفية خضراء زمردية وقوس ذهبي ومئذنة وهلال ذهبيان، بمقاسات 400×240 و1280×768، مع صور Top Shelf. أيقونة الآيفون لا تتغير.
+
 ## Version 1.5 — Athan Pro, lecture en arrière-plan, écran verrouillé
 
 - **Nouveau nom : Athan Pro**, sur l'écran d'accueil iPhone et Apple TV et dans l'application. Le Bundle ID ne change pas : réglages, signets et dernière page sont gardés.

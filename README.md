@@ -2,6 +2,22 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.5.2 — Apple TV uniquement : page du Coran, recherche, lecteurs
+
+Corrections Apple TV seulement, à la télécommande. L'iPhone ne change pas.
+
+- **Page du Coran qui défile pour lire les lignes** : la page beige est plus grande (environ 2 fois l'ancien affichage pleine hauteur) et découpée en 8 bandes focusables. Haut/bas de la télécommande descend bande par bande jusqu'en bas de la page, cadre doré sur la partie en cours, puis retour en haut. Le focus commence en haut de la page. Bas après la dernière bande atteint Lire/Signets/Défilement auto/Partager/Traduction/Hifz/Plus, haut avant la première atteint la barre Juz/Sourate, gauche/droite atteint les chevrons page précédente/suivante, boutons zoom toujours là.
+- **Bouton pour valider la recherche** : vraie barre de recherche Apple TV avec bouton **بحث / Rechercher** focusable, bouton Effacer, validation aussi par Entrée du clavier. Les résultats s'affichent après validation. Partout : index des sourates du Coran, onglet Écoute, hadiths (3 lettres minimum, message affiché), adhkar. Ville/pays des Réglages : Entrée valide, bouton Mettre à jour les horaires déjà présent.
+- **Liste déroulante des lecteurs** : dans l'onglet Écoute, bouton avec le nom du lecteur actuel en entier et flèche bas ; la liste s'ouvre dessous avec les 10 lecteurs, noms arabes en entier et lisibles, chaque nom focusable à la télécommande, coche sur le lecteur choisi, choix sauvegardé. Les muezzins des Réglages étaient déjà une liste de lignes complètes avec bouton Écouter, inchangée.
+
+## الإصدار 1.5.2 — Apple TV فقط: صفحة القرآن والبحث والمقرئون
+
+إصلاحات لApple TV فقط بالريموت. الآيفون لا يتغير.
+
+- **صفحة القرآن تتحرك لقراءة الأسطر**: الصفحة البيج أكبر (نحو ضعف العرض السابق) ومقسمة إلى 8 أجزاء قابلة للتركيز. أعلى وأسفل في الريموت ينزل جزءًا بعد جزء حتى أسفل الصفحة مع إطار ذهبي، ثم العودة للأعلى. التركيز يبدأ أعلى الصفحة.
+- **زر لتأكيد البحث**: شريط بحث حقيقي في Apple TV مع زر **بحث** قابل للتركيز وزر مسح، والتأكيد أيضًا بزر الإدخال. النتائج تظهر بعد التأكيد. في فهرس السور وتبويب التلاوة والأحاديث والأذكار.
+- **قائمة منسدلة للمقرئين**: في تبويب التلاوة زر فيه اسم المقرئ الحالي كاملًا وسهم لأسفل، وتفتح القائمة تحته بالمقرئين العشرة، أسماء عربية كاملة وواضحة، كل اسم قابل للتركيز بالريموت، وعلامة على المختار، والاختيار محفوظ.
+
 ## Version 1.5.1 — Apple TV : télécommande et icône corrigées
 
 - **Défilement à la télécommande réparé (Accueil et Horaires)** : sur Apple TV, un écran ne défile qu'en déplaçant le focus d'un élément focusable au suivant. La grande carte, l'en-tête, chaque ligne de prière, la ligne du vendredi et la carte hadith du jour sont maintenant focusables avec un anneau doré visible ; le focus de départ est sur la grande carte (Accueil) et le bouton adhan (Horaires). On peut descendre jusqu'en bas et remonter. Même vérification sur Hadiths et Réglages.

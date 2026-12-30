@@ -5,7 +5,11 @@ import MediaPlayer
 import UIKit
 #endif
 
-/// Plays adhan and Quran recitation from public CDN links.
+/// Lecture adhan et récitation. iPhone : fichiers locaux d'abord
+/// (adhans complets embarqués, Al-Fatiha + Juz Amma العفاسي
+/// embarqués, sourates téléchargées une fois), en ligne seulement
+/// pour ce qui n'est pas encore sur l'appareil. Apple TV inchangée :
+/// liens CDN publics comme avant.
 @MainActor
 final class AudioPlayerManager: NSObject, ObservableObject {
     /// true seulement quand le son sort réellement (false en pause).
@@ -120,6 +124,14 @@ final class AudioPlayerManager: NSObject, ObservableObject {
 
     func playAdhan(index: Int = 0) {
         let muezzin = Self.muezzin(at: index)
+        #if os(iOS)
+        // Adhan complet embarqué : aucun internet nécessaire.
+        let safeIndex = min(max(index, 0), Self.muezzins.count - 1)
+        if let local = OfflineData.url("adhan/adhan\(safeIndex).m4a") {
+            play(urls: [local], title: L.t("أذان \(muezzin.name)", "Adhan - \(muezzin.name)"), artist: muezzin.nameAr)
+            return
+        }
+        #endif
         guard let url = URL(string: muezzin.url) else { return }
         play(urls: [url], title: L.t("أذان \(muezzin.name)", "Adhan - \(muezzin.name)"), artist: muezzin.nameAr)
     }
@@ -134,7 +146,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     }
 
     func playAyah(_ ayah: Ayah, surahName: String, reciter: Reciter) {
-        guard let url = reciter.ayahAudioURL(globalAyahNumber: ayah.number) else { return }
+        guard let url = OfflineAudio.playbackURL(reciter: reciter, globalAyah: ayah.number) else { return }
         play(urls: [url],
              title: L.t("\(surahName) - الآية \(ayah.numberInSurah) - \(reciter.name)", "\(surahName) - verset \(ayah.numberInSurah) - \(reciter.name)"),
              artist: reciter.name, reciterId: reciter.id)
@@ -143,7 +155,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     /// Sourate complète lue verset par verset (file d'attente).
     /// Utilisée pour les récitateurs sans fichier sourate unique.
     func playSurah(_ ayahs: [Ayah], surahName: String, reciter: Reciter, surahNumber: Int? = nil) {
-        let urls = ayahs.compactMap { reciter.ayahAudioURL(globalAyahNumber: $0.number) }
+        let urls = ayahs.compactMap { OfflineAudio.playbackURL(reciter: reciter, globalAyah: $0.number) }
         guard !urls.isEmpty else { return }
         play(urls: urls, title: "\(surahName) - \(reciter.name)",
              artist: reciter.name, lockTitle: surahName,
@@ -153,6 +165,16 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     /// Sourate complète en un seul fichier MP3 (CDN audio-surah,
     /// disponible pour 3 récitateurs, voir Reciter.surahAudioBitrate).
     func playSurahFile(surah: SurahInfo, reciter: Reciter) {
+        #if os(iOS)
+        // Sourate complète hors ligne (embarquée ou téléchargée) :
+        // lecture verset par verset depuis les fichiers locaux.
+        if let localURLs = OfflineAudio.localSurahURLs(reciter: reciter, surah: surah.number) {
+            play(urls: localURLs, title: "\(surah.name) - \(reciter.name)",
+                 artist: reciter.name, lockTitle: surah.name,
+                 surahNumber: surah.number, reciterId: reciter.id)
+            return
+        }
+        #endif
         guard let url = reciter.surahAudioURL(surahNumber: surah.number) else { return }
         play(urls: [url], title: "\(surah.name) - \(reciter.name)",
              artist: reciter.name, lockTitle: surah.name,
@@ -161,7 +183,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
 
     /// Lit les versets d'une page du mushaf, dans l'ordre.
     func playPageAyahs(_ ayahs: [PageAyah], page: Int, reciter: Reciter) {
-        let urls = ayahs.compactMap { reciter.ayahAudioURL(globalAyahNumber: $0.globalNumber) }
+        let urls = ayahs.compactMap { OfflineAudio.playbackURL(reciter: reciter, globalAyah: $0.globalNumber) }
         guard !urls.isEmpty else { return }
         play(urls: urls,
              title: L.t("الصفحة \(page) - \(reciter.name)", "Page \(page) - \(reciter.name)"),

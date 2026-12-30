@@ -3,13 +3,17 @@ import SwiftUI
 /// Onglet التلاوة / Écoute : lecture audio des sourates complètes,
 /// séparé du lecteur mushaf (QuranView, lecture seulement).
 /// 19 récitateurs, 114 sourates avec recherche.
-/// Audio : cdn.islamic.network. Testé le 2026-12-30 : fichier
+/// iPhone hors ligne : Al-Fatiha + Juz Amma العفاسي embarqués,
+/// reste des 19 lecteurs téléchargeable une fois (OfflineAudio),
+/// état ✓ visible, suppression par sourate/lecteur. Apple TV
+/// inchangée : audio cdn.islamic.network. Testé le 2026-12-30 : fichier
 /// sourate unique (audio-surah/128) pour Alafasy, Abdul Basit
 /// (murattal) et Abdullah Basfar ; pour les 7 autres récitateurs,
 /// la sourate est lue verset par verset en file d'attente.
 /// En fin de sourate, la suivante démarre automatiquement.
 struct RecitationView: View {
     @StateObject private var service = QuranService()
+    @ObservedObject private var offlineAudio = OfflineAudio.shared
     @EnvironmentObject private var audio: AudioPlayerManager
     @AppStorage("appLanguage") private var appLanguage = "ar"
     @AppStorage("reciterId") private var reciterId = Reciter.all[0].id
@@ -41,6 +45,9 @@ struct RecitationView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 reciterPicker
+                #if os(iOS)
+                offlineCard
+                #endif
                 #if os(tvOS)
                 TVSearchBar(prompt: L.t("ابحث عن سورة", "Rechercher une sourate")) {
                     searchText = $0
@@ -81,6 +88,79 @@ struct RecitationView: View {
             }
         }
     }
+
+    #if os(iOS)
+    /// Carte hors ligne iPhone, dite honnêtement : embarqué dès
+    /// l'installation, reste à télécharger une fois.
+    private var offlineCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "wifi.slash")
+                    .foregroundStyle(Theme.gold)
+                Text(L.t("بدون إنترنت: \(offlineAudio.offlineSurahCount(reciter: reciter))/114 سورة لهذا المقرئ",
+                         "Sans internet : \(offlineAudio.offlineSurahCount(reciter: reciter))/114 sourates pour ce lecteur"))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.inkOnCream)
+                Spacer()
+            }
+            Text(L.t("الفاتحة وجزء عم بصوت العفاسي داخل التطبيق من أول تثبيت. بقية المقرئين تُنزّل مرة واحدة بالإنترنت، سورة سورة بزر التنزيل أو المقرئ كاملًا، ثم تعمل بدون إنترنت. علامة ✓ تعني أن السورة جاهزة بدون إنترنت.",
+                     "Al-Fatiha et Juz Amma, voix العفاسي, sont dans l'application dès l'installation. Le reste des lecteurs se télécharge une fois avec internet, sourate par sourate avec le bouton de téléchargement ou lecteur entier, puis marche sans internet. La coche ✓ veut dire sourate prête sans internet."))
+                .font(.footnote)
+                .foregroundStyle(Theme.inkOnCream.opacity(0.75))
+            if let downloadingKey = offlineAudio.downloadingKey {
+                VStack(alignment: .leading, spacing: 6) {
+                    ProgressView(value: offlineAudio.progress)
+                        .tint(Theme.accent)
+                    HStack {
+                        Text(L.t("جارٍ التنزيل… \(Int(offlineAudio.progress * 100))٪",
+                                 "Téléchargement… \(Int(offlineAudio.progress * 100)) %"))
+                            .font(.footnote)
+                            .foregroundStyle(Theme.inkOnCream.opacity(0.8))
+                        Spacer()
+                        Button(L.t("إلغاء", "Annuler")) {
+                            offlineAudio.cancelDownload()
+                        }
+                        .font(.footnote.bold())
+                        .foregroundStyle(.red)
+                    }
+                    .id(downloadingKey)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    Button {
+                        offlineAudio.downloadWholeReciter(reciter: reciter)
+                    } label: {
+                        Label(L.t("تنزيل المقرئ كاملًا", "Télécharger le lecteur entier"),
+                              systemImage: "arrow.down.circle.fill")
+                            .font(.subheadline.bold())
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+                    .disabled(offlineAudio.offlineSurahCount(reciter: reciter) >= 114)
+                    Button(role: .destructive) {
+                        offlineAudio.deleteReciter(reciter: reciter)
+                    } label: {
+                        Label(L.t("حذف المنزّل", "Supprimer téléchargé"),
+                              systemImage: "trash")
+                            .font(.subheadline)
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+            if let error = offlineAudio.errorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(Theme.card)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Theme.gold.opacity(0.45)).frame(height: 1)
+        }
+    }
+    #endif
 
     // MARK: - Choix du récitateur
 
@@ -216,7 +296,8 @@ struct RecitationView: View {
         let isCurrent = audio.currentSurahNumber == surah.number
             && audio.currentReciterId == reciter.id
             && audio.hasActivePlayback
-        return Button {
+        return HStack(spacing: 4) {
+        Button {
             play(surah)
         } label: {
             HStack(spacing: 16) {
@@ -245,7 +326,61 @@ struct RecitationView: View {
             .padding(.vertical, Theme.isTV ? 14 : 6)
         }
         .accessibilityLabel(L.t("استماع \(surah.name)", "Écouter \(surah.englishName)"))
+        #if os(iOS)
+        downloadControl(surah)
+        #endif
+        }
     }
+
+    #if os(iOS)
+    /// Bouton téléchargement / coche hors ligne / suppression,
+    /// à côté de chaque sourate sur iPhone.
+    @ViewBuilder
+    private func downloadControl(_ surah: SurahInfo) -> some View {
+        let key = "\(reciter.id)|\(surah.number)"
+        if offlineAudio.downloadingKey == key {
+            VStack(spacing: 2) {
+                ProgressView()
+                Text("\(Int(offlineAudio.progress * 100))٪")
+                    .font(.caption2)
+                    .foregroundStyle(Theme.listSecondary)
+            }
+            .frame(width: 44)
+        } else if offlineAudio.isSurahOffline(reciter: reciter, surah: surah.number) {
+            Menu {
+                if offlineAudio.isSurahEmbedded(reciter: reciter, surah: surah.number) {
+                    Text(L.t("داخل التطبيق من أول تثبيت", "Dans l'application dès l'installation"))
+                } else {
+                    Button(role: .destructive) {
+                        offlineAudio.deleteSurah(reciter: reciter, surah: surah.number)
+                    } label: {
+                        Label(L.t("حذف التنزيل", "Supprimer le téléchargement"),
+                              systemImage: "trash")
+                    }
+                }
+            } label: {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 24))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(L.t("جاهزة بدون إنترنت", "Prête sans internet"))
+        } else {
+            Button {
+                offlineAudio.downloadSurah(reciter: reciter, surah: surah.number)
+            } label: {
+                Image(systemName: "arrow.down.circle")
+                    .font(.system(size: 24))
+                    .foregroundStyle(Theme.gold)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.borderless)
+            .disabled(offlineAudio.downloadingKey != nil)
+            .accessibilityLabel(L.t("تنزيل \(surah.name) للاستماع بدون إنترنت",
+                                    "Télécharger \(surah.englishName) pour écouter sans internet"))
+        }
+    }
+    #endif
 
     private func surahSubtitle(_ surah: SurahInfo) -> String {
         let place = surah.revelationType == "Meccan"
@@ -338,8 +473,13 @@ struct RecitationView: View {
             let ayahs = await service.loadAyahs(surahNumber: surah.number)
             loadingSurahNumber = nil
             guard !ayahs.isEmpty else {
+                #if os(iOS)
+                message = L.t("تعذر قراءة آيات السورة من التطبيق.",
+                              "Impossible de lire les versets de la sourate dans l'application.")
+                #else
                 message = L.t("تعذر تحميل صوت السورة. تحقق من اتصال الإنترنت.",
                               "Impossible de charger l'audio de la sourate. Vérifie ta connexion internet.")
+                #endif
                 return
             }
             audio.playSurah(ayahs, surahName: surah.name, reciter: reciter, surahNumber: surah.number)

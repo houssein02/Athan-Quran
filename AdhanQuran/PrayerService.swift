@@ -1,7 +1,11 @@
 import Foundation
 import CoreLocation
 
-/// Prayer times from the public Aladhan API (https://api.aladhan.com). No API key needed.
+/// Horaires de prière. iPhone : calculés dans l'application sans
+/// internet (PrayerCalculator + villes embarquées), Guyancourt UMG
+/// selon les réglages de la mosquée, Mawaqit en bonus seulement si
+/// internet, jamais obligatoire ni bloquant. Apple TV inchangée :
+/// Aladhan en ligne comme avant, repli réglages Guyancourt.
 @MainActor
 final class PrayerService: NSObject, ObservableObject {
     @Published var prayers: [PrayerTime] = []
@@ -28,6 +32,10 @@ final class PrayerService: NSObject, ObservableObject {
     /// Chargement par défaut : horaires exacts de la mosquée de
     /// Guyancourt comme sur Mawaqit (iOS), sinon calcul étiqueté.
     func loadDefault(city: String, country: String, methodId: Int) async {
+        #if os(iOS)
+        loadOffline(city: city, country: country, methodId: methodId)
+        return
+        #else
         let isGuyancourt = city.trimmingCharacters(in: .whitespaces)
             .localizedCaseInsensitiveCompare("Guyancourt") == .orderedSame
         if isGuyancourt {
@@ -50,7 +58,95 @@ final class PrayerService: NSObject, ObservableObject {
             return
         }
         await loadByCity(city: city, country: country, methodId: methodId)
+        #endif
     }
+
+    #if os(iOS)
+    /// iPhone hors ligne : calcul immédiat dans l'application.
+    /// Guyancourt : réglages de la mosquée comme Mawaqit, puis
+    /// vérification Mawaqit en bonus si internet (jamais bloquant,
+    /// les horaires calculés sont déjà affichés et programmés).
+    private func loadOffline(city: String, country: String, methodId: Int) {
+        self.methodId = methodId
+        hijriDate = PrayerCalculator.hijriDateString()
+        errorMessage = nil
+        isLoading = false
+        let isGuyancourt = city.trimmingCharacters(in: .whitespaces)
+            .localizedCaseInsensitiveCompare("Guyancourt") == .orderedSame
+        if isGuyancourt {
+            let times = PrayerCalculator.times(
+                date: Date(), latitude: 48.7719, longitude: 2.0737,
+                timeZone: TimeZone(identifier: "Europe/Paris") ?? .current,
+                methodId: 12)
+            setPrayers(from: times,
+                       timeZone: TimeZone(identifier: "Europe/Paris") ?? .current)
+            applyGuyancourtUMGAdjustments()
+            sourceLabel = L.t("مواقيت حسب إعدادات مسجد Guyancourt في Mawaqit، محسوبة في التطبيق بدون إنترنت",
+                              "Horaires selon les réglages de la mosquée Guyancourt (Mawaqit), calculés dans l'application sans internet")
+            // Bonus Mawaqit si internet : remplace par les horaires
+            // exacts de la mosquée quand la lecture réussit.
+            Task { @MainActor in
+                if let mosque = await MawaqitService.fetch() {
+                    // Seulement si Guyancourt est toujours la ville.
+                    let currentCity = UserDefaults.standard.string(forKey: "city") ?? "Guyancourt"
+                    if currentCity.localizedCaseInsensitiveCompare("Guyancourt") == .orderedSame {
+                        applyMosqueTimes(mosque)
+                    }
+                }
+            }
+            return
+        }
+        // Ville choisie dans la liste embarquée (coordonnées gardées),
+        // sinon recherche exacte dans les 19 661 villes.
+        let defaults = UserDefaults.standard
+        var latitude = defaults.double(forKey: "offlineLatitude")
+        var longitude = defaults.double(forKey: "offlineLongitude")
+        var timeZoneId = defaults.string(forKey: "offlineTimeZone") ?? ""
+        let storedCity = defaults.string(forKey: "offlineCityName") ?? ""
+        if storedCity.localizedCaseInsensitiveCompare(city) != .orderedSame
+            || (latitude == 0 && longitude == 0) {
+            if let found = OfflineData.city(name: city, country: country) {
+                latitude = found.latitude
+                longitude = found.longitude
+                timeZoneId = found.timeZoneId
+            } else {
+                prayers = []
+                placeName = "\(city), \(country)"
+                isMosqueTimes = false
+                jumuaTimes = []
+                sourceLabel = ""
+                errorMessage = L.t("لم يتم العثور على هذه المدينة في القائمة. اختر مدينة من البحث في الإعدادات أو استعمل موقعك.",
+                                   "Ville introuvable dans la liste embarquée. Choisis une ville dans la recherche des Réglages ou utilise ta position.")
+                return
+            }
+        }
+        let timeZone = TimeZone(identifier: timeZoneId) ?? .current
+        let times = PrayerCalculator.times(
+            date: Date(), latitude: latitude, longitude: longitude,
+            timeZone: timeZone, methodId: methodId)
+        // Les heures sont celles de la ville ; les dates servent au
+        // compte à rebours et aux notifications sur cet iPhone.
+        setPrayers(from: times, timeZone: timeZone)
+        placeName = "\(city), \(country)"
+        isMosqueTimes = false
+        jumuaTimes = []
+        sourceLabel = L.t("مواقيت محسوبة في التطبيق بدون إنترنت، ليست مواقيت مسجد.",
+                          "Horaires calculés dans l'application sans internet, pas ceux d'une mosquée.")
+    }
+
+    private func setPrayers(from times: [String: String], timeZone: TimeZone = .current) {
+        let names: [(String, String)] = [
+            ("Fajr", "الفجر"), ("Sunrise", "الشروق"), ("Dhuhr", "الظهر"),
+            ("Asr", "العصر"), ("Maghrib", "المغرب"), ("Isha", "العشاء")
+        ]
+        prayers = names.compactMap { id, nameAr in
+            guard let raw = times[id],
+                  let date = Self.dateToday(from: raw, timeZone: timeZone)
+            else { return nil }
+            return PrayerTime(id: id, nameAr: nameAr, timeString: raw, date: date)
+        }
+    }
+    #endif
 
     private func applyMosqueTimes(_ mosque: MosqueTimes) {
         placeName = L.t("مسجد Guyancourt UMG", "Mosquée Guyancourt UMG")
@@ -92,12 +188,15 @@ final class PrayerService: NSObject, ObservableObject {
     private func applyGuyancourtUMGAdjustments() {
         let offsets = ["Fajr": -4, "Sunrise": 0, "Dhuhr": 5, "Asr": 0, "Maghrib": 3]
         let iqamaOffsets = ["Fajr": 7, "Dhuhr": 5, "Asr": 5, "Maghrib": 5, "Isha": 5]
-        let month = Calendar.current.component(.month, from: Date())
+        // Heures de la mosquée : fuseau de Guyancourt.
+        var paris = Calendar(identifier: .gregorian)
+        paris.timeZone = TimeZone(identifier: "Europe/Paris") ?? .current
+        let month = paris.component(.month, from: Date())
         let isWinter = month >= 11 || month <= 2
         prayers = prayers.map { prayer in
             var date = prayer.date
             if prayer.id == "Isha", isWinter,
-               let fixed = Self.dateToday(from: "19:30"), date < fixed {
+               let fixed = Self.dateToday(from: "19:30", timeZone: paris.timeZone), date < fixed {
                 date = fixed
             } else if let offset = offsets[prayer.id], offset != 0,
                       let shifted = Calendar.current.date(byAdding: .minute, value: offset, to: date) {
@@ -106,10 +205,10 @@ final class PrayerService: NSObject, ObservableObject {
             var iqama: String? = nil
             if let extra = iqamaOffsets[prayer.id],
                let iqamaDate = Calendar.current.date(byAdding: .minute, value: extra, to: date) {
-                let c = Calendar.current.dateComponents([.hour, .minute], from: iqamaDate)
+                let c = paris.dateComponents([.hour, .minute], from: iqamaDate)
                 iqama = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
             }
-            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            let c = paris.dateComponents([.hour, .minute], from: date)
             return PrayerTime(id: prayer.id, nameAr: prayer.nameAr,
                               timeString: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0),
                               date: date, iqamaString: iqama)
@@ -153,6 +252,10 @@ final class PrayerService: NSObject, ObservableObject {
     }
 
     func loadByCity(city: String, country: String, methodId: Int) async {
+        #if os(iOS)
+        loadOffline(city: city, country: country, methodId: methodId)
+        return
+        #else
         self.methodId = methodId
         var components = URLComponents(string: "https://api.aladhan.com/v1/timingsByCity")!
         components.queryItems = [
@@ -162,6 +265,7 @@ final class PrayerService: NSObject, ObservableObject {
         ]
         placeName = "\(city), \(country)"
         await fetch(url: components.url)
+        #endif
     }
 
     /// tvOS ne connaît que l'autorisation « pendant l'utilisation » :
@@ -196,6 +300,21 @@ final class PrayerService: NSObject, ObservableObject {
     // MARK: Private
 
     private func loadByCoordinates(latitude: Double, longitude: Double) async {
+        #if os(iOS)
+        hijriDate = PrayerCalculator.hijriDateString()
+        errorMessage = nil
+        isLoading = false
+        let times = PrayerCalculator.times(
+            date: Date(), latitude: latitude, longitude: longitude,
+            timeZone: .current, methodId: methodId)
+        setPrayers(from: times)
+        placeName = L.t("موقعي الحالي", "Ma position actuelle")
+        isMosqueTimes = false
+        jumuaTimes = []
+        sourceLabel = L.t("مواقيت محسوبة في التطبيق بدون إنترنت، ليست مواقيت مسجد.",
+                          "Horaires calculés dans l'application sans internet, pas ceux d'une mosquée.")
+        return
+        #else
         let timestamp = Int(Date().timeIntervalSince1970)
         var components = URLComponents(string: "https://api.aladhan.com/v1/timings/\(timestamp)")!
         components.queryItems = [
@@ -205,6 +324,7 @@ final class PrayerService: NSObject, ObservableObject {
         ]
         placeName = L.t("موقعي الحالي", "Ma position actuelle")
         await fetch(url: components.url)
+        #endif
     }
 
     private func fetch(url: URL?) async {
@@ -243,16 +363,21 @@ final class PrayerService: NSObject, ObservableObject {
         }
     }
 
-    private static func dateToday(from raw: String) -> Date? {
-        // Aladhan returns "05:12" or "05:12 (CET)".
+    private static func dateToday(from raw: String, timeZone: TimeZone = .current) -> Date? {
+        // "05:12" ou "05:12 (CET)". L'heure est celle de la ville
+        // (fuseau donné), convertie en date absolue pour le compte
+        // à rebours et les notifications.
         let timePart = String(raw.prefix(5))
         let parts = timePart.split(separator: ":")
         guard parts.count == 2, let hour = Int(parts[0]), let minute = Int(parts[1]) else { return nil }
-        var components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        var components = calendar.dateComponents([.year, .month, .day], from: Date())
         components.hour = hour
         components.minute = minute
         components.second = 0
-        return Calendar.current.date(from: components)
+        components.timeZone = timeZone
+        return calendar.date(from: components)
     }
 }
 

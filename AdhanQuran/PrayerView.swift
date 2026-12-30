@@ -177,7 +177,7 @@ struct PrayerView: View {
                 .monospacedDigit()
                 .foregroundStyle(Theme.inkOnRow)
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .timeLayoutDirection()
         .padding(.horizontal, Theme.isTV ? 30 : 16)
         .padding(.vertical, Theme.isTV ? 22 : 12)
         .background(Theme.rowBackgroundAlt)

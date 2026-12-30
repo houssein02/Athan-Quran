@@ -1,6 +1,9 @@
 import Foundation
 
-/// Données du Coran, sans clé API. Sources testées le 2026-12-30 :
+/// Données du Coran. iPhone : tout est embarqué sans internet
+/// (OfflineData : 114 sourates, 604 pages de versets uthmani +
+/// traduction française Muhammad Hamidullah, recherche hors ligne).
+/// Apple TV inchangée : sources en ligne testées le 2026-12-30 :
 /// - Liste des sourates + pages de début/fin du mushaf :
 ///   https://api.quran.com/api/v4/chapters?language=fr
 ///   (114 sourates, champ pages [début, fin], nom arabe et translittéré)
@@ -26,6 +29,16 @@ final class QuranService: ObservableObject {
     // MARK: - Liste des sourates
 
     func loadSurahList() async {
+        #if os(iOS)
+        if surahs.isEmpty {
+            surahs = OfflineData.surahs()
+            if surahs.isEmpty {
+                errorMessage = L.t("تعذر قراءة قائمة السور من التطبيق.",
+                                   "Impossible de lire la liste des sourates dans l'application.")
+            }
+        }
+        return
+        #else
         // Déjà chargé avec les pages : rien à faire. Chargé via le
         // repli sans pages : on retente quran.com.
         if !surahs.isEmpty, surahs.first?.startPage != nil { return }
@@ -45,6 +58,17 @@ final class QuranService: ObservableObject {
         } catch {
             errorMessage = L.t("تعذر جلب قائمة السور. تحقق من اتصال الإنترنت.", "Impossible de charger la liste des sourates. Vérifie ta connexion internet.")
         }
+        #endif
+    }
+
+    /// Recherche hors ligne dans le texte arabe et la traduction
+    /// française (iPhone, données embarquées).
+    func searchVerses(_ query: String) -> [PageAyah] {
+        #if os(iOS)
+        return OfflineData.searchVerses(query)
+        #else
+        return []
+        #endif
     }
 
     private func fetchChapters() async -> [SurahInfo]? {
@@ -73,6 +97,11 @@ final class QuranService: ObservableObject {
 
     func loadAyahs(surahNumber: Int) async -> [Ayah] {
         if let cached = ayahCache[surahNumber] { return cached }
+        #if os(iOS)
+        let ayahs = OfflineData.ayahs(surah: surahNumber)
+        ayahCache[surahNumber] = ayahs
+        return ayahs
+        #else
         do {
             let url = URL(string: "https://api.alquran.cloud/v1/surah/\(surahNumber)")!
             let (data, _) = try await URLSession.shared.data(from: url)
@@ -84,6 +113,7 @@ final class QuranService: ObservableObject {
             errorMessage = L.t("تعذر جلب آيات السورة. تحقق من اتصال الإنترنت.", "Impossible de charger les versets de la sourate. Vérifie ta connexion internet.")
             return []
         }
+        #endif
     }
 
     // MARK: - Page du mushaf (métadonnées + traduction française)
@@ -94,6 +124,11 @@ final class QuranService: ObservableObject {
     func loadPage(_ page: Int) async -> MushafPageInfo? {
         let page = Mushaf.clampPage(page)
         if let cached = pageCache[page] { return cached }
+        #if os(iOS)
+        let info = OfflineData.pageInfo(page)
+        if let info { pageCache[page] = info }
+        return info
+        #else
         guard let url = URL(string: "https://api.quran.com/api/v4/verses/by_page/\(page)?translations=31&fields=text_uthmani&per_page=50") else { return nil }
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
@@ -120,17 +155,23 @@ final class QuranService: ObservableObject {
         } catch {
             return nil
         }
+        #endif
     }
 
     /// Précharge les images des pages voisines dans le cache URL pour
     /// que le swipe soit fluide. Silencieux en cas d'échec.
     func prefetchPageImages(around page: Int, dark: Bool) {
+        #if os(iOS)
+        // Pages embarquées : rien à précharger.
+        return
+        #else
         for neighbor in [page - 1, page + 1] where (1...Mushaf.totalPages).contains(neighbor) {
             guard let url = Mushaf.pageImageURL(page: neighbor, dark: dark) else { continue }
             Task.detached(priority: .utility) {
                 _ = try? await URLSession.shared.data(from: url)
             }
         }
+        #endif
     }
 
     /// La traduction quran.com contient parfois des notes en HTML

@@ -299,6 +299,22 @@ struct QuranView: View {
             pageImage
             if hifzOn && hifzReveal < 1 { hifzVeil }
             HStack {
+                #if os(iOS)
+                // iPhone, demandé par Hosit : flèches < à gauche et
+                // > à droite. Sens livre arabe : < (gauche) = page
+                // suivante, > (droite) = page précédente.
+                pageTurnButton(systemImage: "chevron.left",
+                               label: L.t("الصفحة التالية", "Page suivante")) {
+                    goTo(page: page + 1)
+                }
+                .disabled(page >= Mushaf.totalPages)
+                Spacer()
+                pageTurnButton(systemImage: "chevron.right",
+                               label: L.t("الصفحة السابقة", "Page précédente")) {
+                    goTo(page: page - 1)
+                }
+                .disabled(page <= 1)
+                #else
                 pageTurnButton(systemImage: "chevron.left",
                                label: L.t("الصفحة السابقة", "Page précédente")) {
                     goTo(page: page - 1)
@@ -311,7 +327,11 @@ struct QuranView: View {
                     goTo(page: page + 1)
                 }
                 .disabled(page >= Mushaf.totalPages)
+                #endif
             }
+            #if os(iOS)
+            .environment(\.layoutDirection, .leftToRight)
+            #endif
             .padding(.horizontal, Theme.isTV ? 28 : 6)
             #if os(iOS)
             // Flèches masquables au clic sur la page (iPhone) :
@@ -380,8 +400,7 @@ struct QuranView: View {
                 Image(systemName: "wifi.slash")
                     .font(.system(size: Theme.isTV ? 60 : 40))
                     .foregroundStyle(Theme.gold)
-                Text(L.t("تعذر تحميل الصفحة \(page). تحقق من اتصال الإنترنت.",
-                         "Impossible de charger la page \(page). Vérifie ta connexion internet."))
+                Text(pageLoadErrorText)
                     .font(Theme.bodyFont)
                     .multilineTextAlignment(.center)
                 Button(L.t("إعادة المحاولة", "Réessayer")) {
@@ -395,8 +414,9 @@ struct QuranView: View {
             .padding(24)
         } else {
             MushafPageImageView(
-                url: Mushaf.pageImageURL(page: page, dark: isDark, mirror: useMirror),
+                url: pageImageURL(useMirror: useMirror),
                 tintRGB: pageBackgroundKind.tintRGB,
+                invertForDark: invertPageForDark,
                 backgroundColor: pageBackground,
                 tvZoom: tvZoom,
                 onFailure: {
@@ -418,6 +438,35 @@ struct QuranView: View {
             )
             .id("\(page)-\(pageBackgroundKind.rawValue)-\(useMirror)-\(imageReloadToken)")
         }
+    }
+
+    private var pageLoadErrorText: String {
+        #if os(iOS)
+        return L.t("تعذر قراءة الصفحة \(page) من التطبيق.",
+                   "Impossible de lire la page \(page) dans l'application.")
+        #else
+        return L.t("تعذر تحميل الصفحة \(page). تحقق من اتصال الإنترنت.",
+                   "Impossible de charger la page \(page). Vérifie ta connexion internet.")
+        #endif
+    }
+
+    /// Image de page : iPhone, page embarquée sans internet
+    /// (Offline/pages, fond sombre par inversion) ; Apple TV
+    /// inchangée, image en ligne clair/sombre avec miroir.
+    private func pageImageURL(useMirror: Bool) -> URL? {
+        #if os(iOS)
+        return OfflineData.url("pages/p\(page).webp")
+        #else
+        return Mushaf.pageImageURL(page: page, dark: isDark, mirror: useMirror)
+        #endif
+    }
+
+    private var invertPageForDark: Bool {
+        #if os(iOS)
+        return isDark
+        #else
+        return false
+        #endif
     }
 
     /// Voile Hifz : masque le bas de la page, révélé ligne par ligne.
@@ -592,9 +641,14 @@ struct QuranView: View {
     private var shareText: String {
         let surahName = currentSurah.map { L.isFrench ? $0.englishName : $0.name } ?? ""
         let juz = pageInfo?.juz ?? 1
+        #if os(iOS)
+        return L.t("القرآن الكريم - الصفحة \(page) - \(surahName) - الجزء \(juz)",
+                   "Le Saint Coran - page \(page) - \(surahName) - Juz \(juz)")
+        #else
         let imageURL = Mushaf.pageImageURL(page: page, dark: false)?.absoluteString ?? ""
         return L.t("القرآن الكريم - الصفحة \(page) - \(surahName) - الجزء \(juz)\n\(imageURL)",
                    "Le Saint Coran - page \(page) - \(surahName) - Juz \(juz)\n\(imageURL)")
+        #endif
     }
 
     // MARK: - Actions
@@ -731,6 +785,8 @@ private struct QuranIndexSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage = "ar"
     @State private var searchText = ""
+    @State private var verseSearchText = ""
+    @State private var verseResults: [PageAyah] = []
 
     private var filteredSurahs: [SurahInfo] {
         guard !searchText.isEmpty else { return service.surahs }
@@ -747,6 +803,9 @@ private struct QuranIndexSheet: View {
                 Picker(L.t("الفهرس", "Index"), selection: $tab) {
                     Text(L.t("السور", "Sourates")).tag(0)
                     Text(L.t("الأجزاء", "Juz")).tag(1)
+                    #if os(iOS)
+                    Text(L.t("بحث", "Recherche")).tag(2)
+                    #endif
                 }
                 .adaptiveSegmentedPickerStyle()
                 .padding(Theme.isTV ? 32 : 16)
@@ -760,8 +819,10 @@ private struct QuranIndexSheet: View {
                 #endif
                 if tab == 0 {
                     surahList
-                } else {
+                } else if tab == 1 {
                     juzList
+                } else {
+                    verseSearchList
                 }
             }
             .islamicScreen()
@@ -836,6 +897,72 @@ private struct QuranIndexSheet: View {
             ? L.t("مكية", "mecquoise") : L.t("مدنية", "médinoise")
         return L.t("\(surah.numberOfAyahs) آية - \(place)",
                    "\(surah.numberOfAyahs) versets - \(place)")
+    }
+
+    /// Recherche hors ligne dans le texte arabe et la traduction
+    /// française (iPhone, données embarquées). Toucher un résultat
+    /// ouvre sa page du mushaf.
+    private var verseSearchList: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                TextField(L.t("ابحث في القرآن أو الترجمة", "Chercher dans le Coran ou la traduction"),
+                          text: $verseSearchText)
+                    .adaptiveTextFieldStyle()
+                    .font(Theme.bodyFont)
+                    .onSubmit { verseResults = service.searchVerses(verseSearchText) }
+                Button(L.t("بحث", "Chercher")) {
+                    verseResults = service.searchVerses(verseSearchText)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+            }
+            .padding(16)
+            if verseResults.isEmpty {
+                Spacer()
+                Text(L.t("اكتب 3 أحرف على الأقل ثم اضغط بحث. البحث يعمل بدون إنترنت.",
+                         "Écris au moins 3 lettres puis touche Chercher. La recherche marche sans internet."))
+                    .font(Theme.bodyFont)
+                    .foregroundStyle(Theme.listSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(24)
+                Spacer()
+            } else {
+                List(verseResults) { ayah in
+                    Button {
+                        onSelect(ayah.page)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 10) {
+                                Text(ayah.reference)
+                                    .font(.subheadline.bold())
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 3)
+                                    .background(Theme.accent)
+                                    .clipShape(Capsule())
+                                Text(L.t("صفحة \(ayah.page)", "Page \(ayah.page)"))
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.gold)
+                                Spacer()
+                            }
+                            Text(ayah.text)
+                                .font(Theme.quranFont)
+                                .multilineTextAlignment(.trailing)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            if let translation = ayah.translationFr {
+                                Text(translation)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Theme.listSecondary)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                    }
+                    .iosReadableListRow()
+                }
+                .listStyle(.plain)
+                .hiddenScrollContentBackground()
+            }
+        }
     }
 
     private var juzList: some View {
@@ -1299,8 +1426,13 @@ private struct QuranPlusSheet: View {
                     }
                 }
                 Section(L.t("المصادر", "Sources")) {
+                    #if os(iOS)
+                    Text(L.t("كل شيء داخل التطبيق ويعمل بدون إنترنت: صفحات المصحف المدني (604 صفحة) بالتجويد الملون، نص القرآن والترجمة الفرنسية (محمد حميد الله)، البحث، الفاتحة وجزء عم بصوت العفاسي، والأذان الكامل للمؤذنين. بقية المقرئين تُنزّل مرة واحدة بالإنترنت من تبويب التلاوة ثم تعمل بدون إنترنت.",
+                             "Tout est dans l'application et marche sans internet : pages du mushaf Madani (604 pages) en tajwid coloré, texte du Coran et traduction française (Muhammad Hamidullah), recherche, Al-Fatiha et Juz Amma voix العفاسي, adhan complet des muezzins. Le reste des lecteurs se télécharge une fois avec internet dans l'onglet Écoute, puis marche sans internet."))
+                    #else
                     Text(L.t("صفحات المصحف المدني (604 صفحة) بالتجويد الملون: صور KFGQPC V4 عبر jsDelivr (SakinaDevGroup/mushaf-tajweed-cdn)، مع مرآة GitHub عند الحاجة. أسماء السور وصفحاتها والترجمة الفرنسية (محمد حميد الله): quran.com. الصوت: cdn.islamic.network. كل ذلك يحتاج اتصال إنترنت.",
                              "Pages du mushaf Madani (604 pages) en tajwid coloré : images KFGQPC V4 via jsDelivr (SakinaDevGroup/mushaf-tajweed-cdn), miroir GitHub en repli. Noms et pages des sourates, traduction française (Muhammad Hamidullah) : quran.com. Audio : cdn.islamic.network. Connexion internet nécessaire."))
+                    #endif
                         .font(Theme.isTV ? .system(size: 27) : .footnote)
                         .foregroundStyle(Theme.listSecondary)
                         .iosReadableListRow()
@@ -1379,6 +1511,8 @@ private struct MushafPageImageView: View {
     /// Teinte du fond de page (iPhone, choix dans المزيد) ;
     /// nil = image telle quelle.
     let tintRGB: (Double, Double, Double)?
+    /// iPhone fond sombre : page claire embarquée inversée.
+    var invertForDark: Bool = false
     let backgroundColor: Color
     let tvZoom: Double
     let onFailure: () -> Void
@@ -1459,10 +1593,17 @@ private struct MushafPageImageView: View {
     private func load() async {
         guard let url else { onFailure(); return }
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+            let data: Data
+            if url.isFileURL {
+                data = try Data(contentsOf: url)
+            } else {
+                data = try await URLSession.shared.data(from: url).0
+            }
             guard let raw = UIImage(data: data) else { onFailure(); return }
             let cropped = Self.cropMargins(raw)
-            if let tintRGB {
+            if invertForDark {
+                image = Self.invert(cropped)
+            } else if let tintRGB {
                 image = Self.tint(cropped, rgb: tintRGB)
             } else {
                 image = cropped
@@ -1516,6 +1657,21 @@ private struct MushafPageImageView: View {
             height: min(height, maxY + padY) - max(0, minY - padY))
         guard let cropped = cg.cropping(to: rect) else { return image }
         return UIImage(cgImage: cropped, scale: image.scale, orientation: image.imageOrientation)
+    }
+
+    /// Page claire inversée pour le fond sombre (iPhone, page
+    /// embarquée unique) : fond noir, texte clair, tajwid inversé.
+    static func invert(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
+        return renderer.image { context in
+            image.draw(in: CGRect(origin: .zero, size: image.size))
+            UIColor.white.setFill()
+            context.cgContext.setBlendMode(.difference)
+            context.fill(CGRect(origin: .zero, size: image.size))
+        }
     }
 
     /// Fond blanc teinté par multiplication (beige clair par défaut,

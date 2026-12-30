@@ -768,8 +768,21 @@ struct PrayerIconCircle: View {
     }
 }
 
+extension View {
+    /// Heures bien horizontales, 24 h, de gauche vers la droite
+    /// sur iPhone (arabe et français, demandé par Hosit) :
+    /// Heure : Minute : Seconde. Apple TV inchangée (RTL).
+    func timeLayoutDirection() -> some View {
+        #if os(iOS)
+        return environment(\.layoutDirection, .leftToRight)
+        #else
+        return environment(\.layoutDirection, .rightToLeft)
+        #endif
+    }
+}
+
 /// Compte à rebours en 3 boîtes vertes, chiffres crème (photo) :
-/// heure à droite, minute au centre, seconde à gauche (RTL forcé).
+/// iPhone : Heure : Minute : Seconde de gauche vers la droite.
 struct CountdownBoxes: View {
     let seconds: Int
     var body: some View {
@@ -780,7 +793,7 @@ struct CountdownBoxes: View {
             colon
             box(value: seconds % 60, label: L.t("ثانية", "Seconde"))
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .timeLayoutDirection()
     }
     private var colon: some View {
         Text(":")
@@ -807,6 +820,9 @@ struct CountdownBoxes: View {
                 .font(Theme.isTV ? .system(size: 30, weight: .semibold)
                                  : .subheadline.weight(.semibold))
                 .foregroundStyle(Theme.inkOnCream)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: true, vertical: false)
         }
     }
 }
@@ -891,7 +907,7 @@ struct NextPrayerHeroCard: View {
                         .monospacedDigit()
                         .foregroundStyle(Theme.inkOnCream)
                 }
-                .environment(\.layoutDirection, .rightToLeft)
+                .timeLayoutDirection()
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
                 CountdownBoxes(seconds: remainingSeconds)
@@ -951,6 +967,8 @@ struct PrayerRowView: View {
                     .font(.system(size: Theme.isTV ? 56 : 28, weight: .bold,
                                   design: .rounded))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .foregroundStyle(isNext ? Theme.goldPale : Theme.inkOnRow)
                 if isNext {
                     HStack(spacing: 6) {
@@ -959,6 +977,8 @@ struct PrayerRowView: View {
                     }
                     .font(Theme.isTV ? .system(size: 28, weight: .bold)
                                      : .footnote.weight(.bold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .foregroundStyle(Theme.goldPale)
                     .padding(.horizontal, Theme.isTV ? 18 : 10)
                     .padding(.vertical, Theme.isTV ? 10 : 5)
@@ -966,7 +986,7 @@ struct PrayerRowView: View {
                 }
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .timeLayoutDirection()
         .padding(.horizontal, Theme.isTV ? 30 : 16)
         .padding(.vertical, Theme.isTV ? 22 : 12)
         .background(LinearGradient(
@@ -995,6 +1015,8 @@ struct PrayerRowView: View {
                 .font(.system(size: Theme.isTV ? 34 : 17, weight: .bold,
                               design: .rounded))
                 .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
         .foregroundStyle(isNext && prayer.iqamaString != nil
                          ? Theme.inkDeep : Theme.inkOnRow)

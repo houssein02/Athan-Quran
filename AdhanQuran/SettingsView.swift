@@ -15,6 +15,9 @@ struct SettingsView: View {
     var embedded = false
     @EnvironmentObject private var audio: AudioPlayerManager
     @EnvironmentObject private var notifications: NotificationManager
+    @ObservedObject private var offlineAudio = OfflineAudio.shared
+    @State private var citySearchText = ""
+    @State private var cityResults: [OfflineData.City] = []
 
     // Notifications
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
@@ -61,6 +64,9 @@ struct SettingsView: View {
                     themeCard
                     muezzinCard
                     cityCard
+                    #if os(iOS)
+                    offlineCard
+                    #endif
                     mosqueCard
                 }
                 .padding(Theme.isTV ? 60 : 20)
@@ -269,7 +275,7 @@ struct SettingsView: View {
     private var muezzinCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             cardTitle(L.t("اختيار المؤذن", "Choix du muezzin"), icon: "speaker.wave.2.fill")
-            Text(L.t("اختر صوت الأذان من المؤذنين المعروفين. يُحفظ اختيارك ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة، وكذلك في صوت إشعار الصلاة على الآيفون (بداية الأذان). اضغط زر التشغيل لسماع المؤذن قبل الاختيار.", "Choisis la voix de l'adhan parmi les muezzins connus. Ton choix est sauvegardé et utilisé pour l'adhan manuel, automatique et plein écran, ainsi que pour le son de la notification de prière sur iPhone (début de l'adhan). Appuie sur le bouton pour écouter avant de choisir."))
+            Text(muezzinCardText)
                 .font(Theme.isTV ? .system(size: 26) : .footnote)
                 .foregroundStyle(.secondary)
 
@@ -326,6 +332,15 @@ struct SettingsView: View {
         .creamCard(cornerRadius: 24)
     }
 
+    private var muezzinCardText: String {
+        #if os(iOS)
+        return L.t("اختر صوت الأذان من المؤذنين المعروفين. الأذان الكامل لكل مؤذن داخل التطبيق ويعمل بدون إنترنت. يُحفظ اختيارك ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة، وكذلك في صوت إشعار الصلاة على الآيفون (بداية الأذان). اضغط زر التشغيل لسماع المؤذن قبل الاختيار.",
+                   "Choisis la voix de l'adhan parmi les muezzins connus. L'adhan complet de chaque muezzin est dans l'application et marche sans internet. Ton choix est sauvegardé et utilisé pour l'adhan manuel, automatique et plein écran, ainsi que pour le son de la notification de prière sur iPhone (début de l'adhan). Appuie sur le bouton pour écouter avant de choisir.")
+        #else
+        return L.t("اختر صوت الأذان من المؤذنين المعروفين. يُحفظ اختيارك ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة، وكذلك في صوت إشعار الصلاة على الآيفون (بداية الأذان). اضغط زر التشغيل لسماع المؤذن قبل الاختيار.", "Choisis la voix de l'adhan parmi les muezzins connus. Ton choix est sauvegardé et utilisé pour l'adhan manuel, automatique et plein écran, ainsi que pour le son de la notification de prière sur iPhone (début de l'adhan). Appuie sur le bouton pour écouter avant de choisir.")
+        #endif
+    }
+
     private var cityCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             cardTitle(L.t("المدينة وطريقة الحساب", "Ville et méthode de calcul"), icon: "location.fill")
@@ -340,6 +355,55 @@ struct SettingsView: View {
                     .font(Theme.bodyFont)
                     .tvOnSubmit { settingsChanged() }
             }
+
+            #if os(iOS)
+            // Recherche de ville hors ligne : 19 661 villes embarquées
+            // avec coordonnées et fuseau, aucun internet.
+            HStack(spacing: 10) {
+                TextField(L.t("ابحث عن مدينة في العالم", "Chercher une ville du monde"),
+                          text: $citySearchText)
+                    .adaptiveTextFieldStyle()
+                    .font(Theme.bodyFont)
+                    .onSubmit { cityResults = OfflineData.searchCities(citySearchText) }
+                Button(L.t("بحث", "Chercher")) {
+                    cityResults = OfflineData.searchCities(citySearchText)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+            }
+            ForEach(cityResults) { found in
+                Button {
+                    city = found.name
+                    country = found.country
+                    let defaults = UserDefaults.standard
+                    defaults.set(found.name, forKey: "offlineCityName")
+                    defaults.set(found.latitude, forKey: "offlineLatitude")
+                    defaults.set(found.longitude, forKey: "offlineLongitude")
+                    defaults.set(found.timeZoneId, forKey: "offlineTimeZone")
+                    cityResults = []
+                    citySearchText = ""
+                    settingsChanged()
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "mappin.circle.fill")
+                            .foregroundStyle(Theme.gold)
+                        Text("\(found.name), \(found.country)")
+                            .font(Theme.bodyFont)
+                            .foregroundStyle(Theme.inkOnCream)
+                        Spacer()
+                        Text(found.timeZoneId)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 6)
+                }
+                .buttonStyle(TVFocusButtonStyle())
+            }
+            Text(L.t("المواقيت تُحسب في التطبيق بدون إنترنت لأي مدينة في العالم، مع توقيت المدينة نفسها.",
+                     "Les horaires sont calculés dans l'application sans internet, pour toute ville du monde, à l'heure de la ville elle-même."))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            #endif
 
             Picker(L.t("طريقة الحساب", "Méthode de calcul"), selection: $methodId) {
                 ForEach(CalculationMethod.all) { method in
@@ -366,10 +430,56 @@ struct SettingsView: View {
         .creamCard(cornerRadius: 24)
     }
 
+    #if os(iOS)
+    /// Carte hors ligne iPhone : ce qui marche sans internet dès
+    /// l'installation, ce qui se télécharge une fois, suppression.
+    private var offlineCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            cardTitle(L.t("بدون إنترنت", "Sans internet"), icon: "wifi.slash")
+            Text(L.t("من أول تثبيت وبدون إنترنت: مواقيت الصلاة محسوبة في التطبيق لأي مدينة في العالم وGuyancourt كما في Mawaqit، صفحات القرآن الـ604، نص القرآن والترجمة الفرنسية والبحث، جميع الأحاديث والأذكار، التقويم الهجري، الأذان الكامل للمؤذنين، والفاتحة وجزء عم بصوت العفاسي.",
+                     "Dès l'installation et sans internet : horaires calculés dans l'application pour toute ville du monde et Guyancourt comme Mawaqit, 604 pages du Coran, texte du Coran, traduction française et recherche, tous les hadiths et adhkar, calendrier hijri, adhan complet des muezzins, Al-Fatiha et Juz Amma voix العفاسي."))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Text(L.t("يُنزّل مرة واحدة بالإنترنت: بقية المقرئين الـ19، سورة سورة أو مقرئ كامل، من تبويب التلاوة. بعد التنزيل تعمل التلاوة بدون إنترنت وفي الخلفية وعلى شاشة القفل. مقرئ كامل داخل التطبيق من الأول غير ممكن: أكثر من 1 غيغابايت.",
+                     "À télécharger une fois avec internet : le reste des 19 lecteurs, sourate par sourate ou lecteur entier, dans l'onglet Écoute. Après téléchargement, la lecture marche sans internet, en arrière-plan et sur l'écran verrouillé. Un lecteur complet embarqué dès l'installation est impossible : plus d'1 Go."))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                Text(L.t("الصوت المنزّل: \(offlineAudio.downloadedSizeLabel())",
+                         "Audio téléchargé : \(offlineAudio.downloadedSizeLabel())"))
+                    .font(Theme.bodyFont)
+                    .foregroundStyle(Theme.inkOnCream)
+                Spacer()
+                Button(role: .destructive) {
+                    offlineAudio.deleteAllDownloaded()
+                } label: {
+                    Label(L.t("حذف كل الصوت المنزّل", "Supprimer tout l'audio téléchargé"),
+                          systemImage: "trash")
+                        .font(.subheadline)
+                }
+                .buttonStyle(.bordered)
+                .disabled(offlineAudio.downloadedBytes() == 0)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .creamCard(cornerRadius: 24)
+    }
+    #endif
+
+    private var mosqueCardText: String {
+        #if os(iOS)
+        return L.t("إذا كانت المدينة Guyancourt، تُحسب المواقيت في التطبيق بدون إنترنت حسب إعدادات مسجد Guyancourt UMG في Mawaqit، مع الإقامة وصلاة الجمعة. ومع الإنترنت يتحقق التطبيق من Mawaqit أيضًا ويعرض مواقيت المسجد الدقيقة إن نجحت القراءة.",
+                   "Si la ville est Guyancourt, les horaires sont calculés dans l'application sans internet selon les réglages de la mosquée Guyancourt UMG sur Mawaqit, avec l'iqama et la prière du vendredi. Avec internet, l'application vérifie aussi Mawaqit et affiche les horaires exacts de la mosquée si la lecture réussit.")
+        #else
+        return L.t("إذا كانت المدينة Guyancourt، يعرض التطبيق مواقيت مسجد Guyancourt UMG كما في Mawaqit مع الإقامة وصلاة الجمعة. على Apple TV، وعلى الآيفون إن تعذرت قراءة Mawaqit، تُحسب المواقيت حسب إعدادات المسجد في Mawaqit ويُكتب ذلك في شاشة المواقيت.", "Si la ville est Guyancourt, l'application affiche les horaires de la mosquée Guyancourt UMG comme sur Mawaqit, avec l'iqama et la prière du vendredi. Sur Apple TV, et sur iPhone si la lecture Mawaqit échoue, les horaires sont calculés selon les réglages de la mosquée sur Mawaqit, et c'est écrit sur l'écran des horaires.")
+        #endif
+    }
+
     private var mosqueCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             cardTitle(L.t("مواقيت مسجد Guyancourt", "Horaires de la mosquée Guyancourt"), icon: "moon.stars.fill")
-            Text(L.t("إذا كانت المدينة Guyancourt، يعرض التطبيق مواقيت مسجد Guyancourt UMG كما في Mawaqit مع الإقامة وصلاة الجمعة. على Apple TV، وعلى الآيفون إن تعذرت قراءة Mawaqit، تُحسب المواقيت حسب إعدادات المسجد في Mawaqit ويُكتب ذلك في شاشة المواقيت.", "Si la ville est Guyancourt, l'application affiche les horaires de la mosquée Guyancourt UMG comme sur Mawaqit, avec l'iqama et la prière du vendredi. Sur Apple TV, et sur iPhone si la lecture Mawaqit échoue, les horaires sont calculés selon les réglages de la mosquée sur Mawaqit, et c'est écrit sur l'écran des horaires."))
+            Text(mosqueCardText)
                 .font(Theme.isTV ? .system(size: 28) : .footnote)
                 .foregroundStyle(.secondary)
             Link(L.t("صفحة المسجد على Mawaqit", "Page de la mosquée sur Mawaqit"), destination: MawaqitService.mosquePageURL)

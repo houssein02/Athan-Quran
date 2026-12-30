@@ -4,8 +4,11 @@ import Foundation
 /// puis les autres grandes collections.
 /// Source : AhmedBaset/hadith-json @v1.2.0 via jsDelivr, sans clé.
 /// Couverture mesurée le 30 décembre 2026 : Bukhari 7 277 hadiths /
-/// 97 chapitres, Muslim 7 459 / 57, 17 collections, 50 884 hadiths.
-/// Téléchargement par collection au premier accès, cache local ensuite.
+/// 97 chapitres, Muslim 7 459 / 57, 17 collections, 50 759 hadiths
+/// embarqués sur iPhone (même source que Android 1.2).
+/// iPhone : les 17 collections sont embarquées, lecture et
+/// recherche sans internet dès l'installation. Apple TV inchangée :
+/// téléchargement par collection au premier accès, cache ensuite.
 /// Limites : مسند أحمد incomplet dans cette source (1 374 hadiths),
 /// navigation au niveau كتاب (pas les أبواب fins), recherche côté
 /// application dans la collection ouverte, aucun grade séparé
@@ -43,7 +46,7 @@ struct HadithCollection: Identifiable, Hashable {
                          path: "the_9_books/ibnmajah", expectedCount: 4345, isSahih: false),
         HadithCollection(id: "malik", titleAr: "موطأ مالك",
                          authorAr: "الإمام مالك بن أنس",
-                         path: "the_9_books/malik", expectedCount: 1985, isSahih: false),
+                         path: "the_9_books/malik", expectedCount: 1860, isSahih: false),
         HadithCollection(id: "ahmed", titleAr: "مسند أحمد",
                          authorAr: "الإمام أحمد بن حنبل",
                          path: "the_9_books/ahmed", expectedCount: 1374, isSahih: false),
@@ -118,6 +121,16 @@ final class HadithService: ObservableObject {
         errorMessage = nil
         defer { isLoading = false }
 
+        #if os(iOS)
+        // Embarqué : aucun téléchargement, aucun internet.
+        if let loaded = OfflineData.hadithCollection(id: collection.id) {
+            memoryCache[collection.id] = loaded
+            return loaded
+        }
+        errorMessage = L.t("تعذر قراءة أحاديث \(collection.title) من التطبيق.",
+                           "Impossible de lire les hadiths de \(collection.title) dans l'application.")
+        return nil
+        #else
         let cacheFile = Self.cacheFile(for: collection.id)
         if let data = try? Data(contentsOf: cacheFile),
            let loaded = Self.decode(data) {
@@ -137,6 +150,7 @@ final class HadithService: ObservableObject {
             errorMessage = L.t("تعذر جلب أحاديث \(collection.title). تحقق من اتصال الإنترنت وحاول مرة أخرى.", "Impossible de télécharger les hadiths de \(collection.title). Vérifie ta connexion internet et réessaie.")
             return nil
         }
+        #endif
     }
 
     private static func decode(_ data: Data) -> LoadedCollection? {

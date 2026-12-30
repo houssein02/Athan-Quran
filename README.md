@@ -11,7 +11,8 @@
 - **التلاوة الصوتية**: اختيار المقرئ (مشاري العفاسي، عبد الباسط، الحصري، المنشاوي، ماهر المعيقلي، الشاطري، عبد الله بصفر، الحذيفي، العجمي، محمد جبريل)، تلاوة سورة كاملة أو آية واحدة.
 - **الأحاديث النبوية**: **صحيح البخاري كاملًا (7277 حديثًا، 97 كتابًا) وصحيح مسلم كاملًا (7459 حديثًا، 57 كتابًا)** أولًا، ثم أبو داود والترمذي والنسائي وابن ماجه وموطأ مالك والدارمي ورياض الصالحين وغيرها: 17 كتابًا و50884 حديثًا. تنقل بالكتاب، بحث بالعربية داخل الكتاب المفتوح، مرجع دقيق لكل حديث. تُجلب عند أول فتح ثم تُحفظ في الجهاز. تنبيه صادق: مسند أحمد غير كامل في هذا المصدر (1374 حديثًا فقط).
 - **الأذكار**: **حصن المسلم كاملًا: 133 فئة و302 ذكرًا** مع عدد التكرار والمرجع لكل ذكر، عداد وشريط تقدم وبحث، مدمج في التطبيق ويعمل دون إنترنت.
-- **الواجهة**: أخضر زمردي غامق وذهبي، قبة وهلال، بطاقات كريمية، زخارف إسلامية خفيفة، عربي RTL، خط كبير على Apple TV وتنقل بالريموت. أيقونة التطبيق: مئذنة وهلال ذهبيان على أخضر.
+- **الواجهة**: أخضر زمردي وذهبي، قبة وهلال، بطاقات كريمية، زخارف إسلامية خفيفة، عربي RTL، خط كبير على Apple TV وتنقل بالريموت. أيقونة التطبيق: مئذنة وهلال ذهبيان على أخضر.
+- **تبويب الإعدادات**: إشعارات لكل صلاة على حدة، تذكير قبل الأذان (5 أو 10 أو 15 أو 30 دقيقة)، إشعار عند الإقامة، **الوضع الفاتح / الوضع الداكن / تلقائي حسب الجهاز**، حجم النص، اختيار المؤذن، المدينة وطريقة الحساب، ومواقيت مسجد Guyancourt. تُحفظ كل اختياراتك وتُطبق فورًا.
 
 لا مفاتيح API، لا حسابات، لا تتبع. يحتاج التطبيق اتصال إنترنت للمواقيت والقرآن والتلاوة والأذان.
 
@@ -48,7 +49,8 @@ AdhanQuran.xcodeproj/     ملف المشروع (target واحد متعدد ال
 AdhanQuran/
   AdhanQuranApp.swift     نقطة البداية، عربي RTL
   ContentView.swift       التبويبات والألوان والخطوط
-  PrayerView.swift        شاشة المواقيت والأذان والإعدادات
+  PrayerView.swift        شاشة المواقيت والأذان
+  SettingsView.swift      تبويب الإعدادات: إشعارات، مظهر فاتح/داكن، مؤذن، مدينة
   NotificationManager.swift إشعارات محلية مجدولة لأوقات الصلاة
   AdhanFullScreenView.swift شاشة الأذان الكاملة
   PrayerService.swift     Aladhan API + الموقع
@@ -107,7 +109,7 @@ Alternatives pratiques pour entendre l'adhan à la maison :
 
 ## اختيار المؤذن
 
-في شاشة المواقيت، قسم **الإعدادات ← اختيار المؤذن**، تجد قائمة بأصوات أذان مؤذنين معروفين. اضغط اسم المؤذن لاختياره (تظهر علامة ✓)، واضغط زر **«سماع»** بجانبه لتشغيل أذانه تجريبيًا قبل الاختيار، و«إيقاف» لإيقافه. يُحفظ اختيارك في الجهاز (UserDefaults) ويُستعمل تلقائيًا في:
+في تبويب **الإعدادات ← اختيار المؤذن**، تجد قائمة بأصوات أذان مؤذنين معروفين. اضغط اسم المؤذن لاختياره (تظهر علامة ✓)، واضغط زر **«سماع»** بجانبه لتشغيل أذانه تجريبيًا قبل الاختيار، و«إيقاف» لإيقافه. يُحفظ اختيارك في الجهاز (UserDefaults) ويُستعمل تلقائيًا في:
 
 - زر «تشغيل الأذان» اليدوي،
 - الأذان التلقائي عند دخول الوقت أثناء فتح التطبيق،
@@ -139,7 +141,7 @@ Alternatives pratiques pour entendre l'adhan à la maison :
 
 ## Choisir le muezzin
 
-Dans l'écran des horaires, section **Réglages ← Choisir le muezzin** (اختيار المؤذن), vous trouverez une liste d'adhans de muezzins connus. Touchez le nom d'un muezzin pour le choisir (une coche ✓ apparaît), et le bouton **« سماع » (Écouter)** à côté de son nom pour entendre son adhan en aperçu avant de choisir ; « إيقاف » arrête l'écoute. Votre choix est enregistré sur l'appareil (UserDefaults) et utilisé automatiquement pour :
+Dans l'onglet **Réglages ← Choisir le muezzin** (اختيار المؤذن), vous trouverez une liste d'adhans de muezzins connus. Touchez le nom d'un muezzin pour le choisir (une coche ✓ apparaît), et le bouton **« سماع » (Écouter)** à côté de son nom pour entendre son adhan en aperçu avant de choisir ; « إيقاف » arrête l'écoute. Votre choix est enregistré sur l'appareil (UserDefaults) et utilisé automatiquement pour :
 
 - le bouton manuel « تشغيل الأذان » (Lancer l'adhan),
 - l'adhan automatique à l'heure de la prière quand l'application est ouverte,
@@ -153,6 +155,40 @@ En toute honnêteté :
 - Tous les liens ont été vérifiés le 30 décembre 2026 (réponse réussie, fichiers audio MP3), mais leur disponibilité dépend des hébergeurs (Islamic Network / AlAdhan et Internet Archive), et les droits des enregistrements appartiennent à leurs propriétaires. Usage personnel prévu ; pour une publication commerciale, vérifiez les droits de chaque enregistrement.
 - Le son de la notification elle-même reste le son par défaut du système ; la voix du muezzin choisi s'entend à l'ouverture de l'application (manuellement, depuis la notification, ou si elle est déjà ouverte), car un son de notification personnalisé doit être un fichier intégré à l'application, de moins de 30 secondes.
 
+
+## Nouveautés version 1.3 — page d'accueil et langue français/arabe
+
+- **Onglet Accueil / الرئيسية** en premier en bas de l'écran, sur iPhone et Apple TV : nom de l'application, date hijri et date grégorienne, mosquée Guyancourt, prochaine prière avec compte à rebours et iqama, horaires du jour en résumé avec le vendredi, accès rapides (Coran et récitations, hadiths, adhkar, réglages), et hadith du jour.
+- **Choix de la langue de l'interface** dans l'onglet Réglages : **العربية ou Français**, sauvegardé et appliqué tout de suite à toute l'interface (onglets, titres, boutons, réglages, notifications, sens de lecture droite-gauche ou gauche-droite).
+- **Le français concerne uniquement les menus et les textes de l'interface.** Tout le contenu religieux reste en arabe : le Coran, les hadiths, les adhkar, les noms des sourates et des livres de hadiths dans le contenu.
+- **Choix du thème** dans l'onglet Réglages, avec aperçu visuel de chaque thème : **vert émeraude et doré** (actuel), **bleu nuit et doré**, **crème clair**, **noir et doré**. Choix sauvegardé, appliqué tout de suite à toute l'application, compatible mode clair et mode sombre, sur iPhone et Apple TV.
+
+## جديد النسخة 1.3 — الصفحة الرئيسية ولغة الواجهة
+
+- **تبويب الرئيسية** أول تبويب أسفل الشاشة، على الآيفون وApple TV: اسم التطبيق، التاريخ الهجري والميلادي، مسجد Guyancourt، الصلاة القادمة مع العد التنازلي والإقامة، مواقيت اليوم مختصرة مع صلاة الجمعة، وصول سريع إلى الأقسام (القرآن والتلاوة، الأحاديث، الأذكار، الإعدادات)، وحديث اليوم.
+- **اختيار لغة الواجهة** في تبويب الإعدادات: **العربية أو Français**، يُحفظ ويُطبق فورًا على الواجهة كلها (التبويبات، العناوين، الأزرار، الإعدادات، الإشعارات، واتجاه القراءة).
+- **الفرنسية للقوائم ونصوص الواجهة فقط.** كل المحتوى الديني يبقى بالعربية: القرآن والأحاديث والأذكار وأسماء السور وكتب الحديث في المحتوى.
+- **اختيار المظهر** في تبويب الإعدادات، مع معاينة بصرية لكل مظهر: **أخضر زمردي وذهبي** (الحالي)، **أزرق ليلي وذهبي**، **كريمي فاتح**، **أسود وذهبي**. يُحفظ الاختيار ويُطبق فورًا على التطبيق كله، مع الوضع الفاتح والداكن، على الآيفون وApple TV.
+
+## Nouveautés version 1.2 — onglet Réglages
+
+Un nouvel onglet **الإعدادات (Réglages)** en bas de l'écran, sur iPhone et Apple TV :
+
+- **Notifications** : activer ou couper les notifications de prière, choisir prière par prière (الفجر، الظهر، العصر، المغرب، العشاء), rappel avant l'adhan (sans, 5, 10, 15 ou 30 minutes), notification à l'iqama, et adhan automatique quand l'application est ouverte. Chaque changement reprogramme les notifications tout de suite, pour aujourd'hui et demain.
+- **Affichage** : **mode clair, mode sombre, ou automatique selon l'appareil**. Clair : fond crème, texte vert foncé. Sombre : fond vert émeraude, texte crème. Doré et vert assortis dans les deux modes, dans toute l'application.
+- **Taille du texte** : petit, normal, grand, très grand (sur Apple TV, le texte reste grand et fixe pour la télécommande).
+- **Regroupés dans cet onglet** : choix du muezzin avec écoute, ville et méthode de calcul, bouton « استخدام موقعي », horaires de la mosquée Guyancourt comme sur Mawaqit avec lien et retour rapide à Guyancourt.
+- Tous les choix sont sauvegardés sur l'appareil et appliqués immédiatement.
+
+## جديد النسخة 1.2 — تبويب الإعدادات
+
+تبويب جديد **الإعدادات** أسفل الشاشة، على الآيفون وApple TV:
+
+- **الإشعارات**: تفعيل أو إيقاف إشعارات الصلاة، اختيار كل صلاة وحدها (الفجر، الظهر، العصر، المغرب، العشاء)، تذكير قبل الأذان (بدون، 5 أو 10 أو 15 أو 30 دقيقة)، إشعار عند الإقامة، والأذان التلقائي أثناء فتح التطبيق. كل تغيير يعيد جدولة الإشعارات فورًا لليوم والغد.
+- **العرض**: **الوضع الفاتح، الوضع الداكن، أو تلقائي حسب الجهاز**. الفاتح: خلفية كريمية ونص أخضر غامق. الداكن: خلفية خضراء زمردية ونص كريمي. في التطبيق كله.
+- **حجم النص**: صغير، عادي، كبير، كبير جدًا (على Apple TV يبقى النص كبيرًا ثابتًا للريموت).
+- **مجموعة في هذا التبويب**: اختيار المؤذن مع السماع، المدينة وطريقة الحساب، زر «استخدام موقعي»، ومواقيت مسجد Guyancourt كما في Mawaqit مع الرابط والعودة السريعة إلى Guyancourt.
+- تُحفظ كل اختياراتك في الجهاز وتُطبق فورًا.
 
 ## Nouveautés version 1.1
 

@@ -29,6 +29,20 @@
 		10A38866DFFE024E96687972 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A353BCBDB2B37F908074B04 /* SettingsView.swift */; };
 		1EFBD54BB2E4BFF6A4BC9649 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAD6EFB911D9C504A42009C5 /* Localization.swift */; };
 		11CA4DC0D8883C8CCB742A9B /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */; };
+		C0B19BF085D1D28A0AF9027B /* RecitationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F7AF60D2628A938335FB97 /* RecitationView.swift */; };
+		BF9C6E8B7CC2AC971D09B620 /* adhan-notif-0.caf in Resources */ = {isa = PBXBuildFile; fileRef = C4E22E4C4A654A4B68F48D86 /* adhan-notif-0.caf */; };
+		45543FC8FFAAD1BBF02E2D74 /* adhan-notif-1.caf in Resources */ = {isa = PBXBuildFile; fileRef = C0156F00BF4C277457736AF2 /* adhan-notif-1.caf */; };
+		DBCA2AC202560CC9BDF176D5 /* adhan-notif-2.caf in Resources */ = {isa = PBXBuildFile; fileRef = EF1440018205E91ADB2ED0C0 /* adhan-notif-2.caf */; };
+		8EB9ECAB01624D364FF10FF8 /* adhan-notif-3.caf in Resources */ = {isa = PBXBuildFile; fileRef = 1C477BEB7F25E86B9ED7CCD8 /* adhan-notif-3.caf */; };
+		5B6146245F05D095952D1CFC /* adhan-notif-4.caf in Resources */ = {isa = PBXBuildFile; fileRef = F4D2FA73EC5E183E4E4D29C9 /* adhan-notif-4.caf */; };
+		F8BC99BAB564A61DDDDC8F10 /* adhan-notif-5.caf in Resources */ = {isa = PBXBuildFile; fileRef = DC45ABFA0071212F98BCA3BB /* adhan-notif-5.caf */; };
+		9A4790AC6DA68646DBE43D36 /* adhan-notif-6.caf in Resources */ = {isa = PBXBuildFile; fileRef = DA731DF7BC51A4CEDEFB9532 /* adhan-notif-6.caf */; };
+		3F2D807A791183D346692B85 /* adhan-notif-7.caf in Resources */ = {isa = PBXBuildFile; fileRef = C0F540DAF68F5F63DFF590F2 /* adhan-notif-7.caf */; };
+		365FD6DB914FE33E8EDC3D23 /* adhan-notif-8.caf in Resources */ = {isa = PBXBuildFile; fileRef = B233D5BACC5358B3CB1563BA /* adhan-notif-8.caf */; };
+		C57BD6666C4A81CEFBA94508 /* adhan-notif-9.caf in Resources */ = {isa = PBXBuildFile; fileRef = CC16D52FF2EF535D0B611701 /* adhan-notif-9.caf */; };
+		42F592E40835C7137BDD866C /* adhan-notif-10.caf in Resources */ = {isa = PBXBuildFile; fileRef = 0BA648A7C8043E2A9B804F04 /* adhan-notif-10.caf */; };
+		7BC6C973550646847D0AF7CD /* adhan-notif-11.caf in Resources */ = {isa = PBXBuildFile; fileRef = FE8BEDD29C7CA724AA08EE50 /* adhan-notif-11.caf */; };
+		F473BE11E3BD22341E4D2465 /* adhan-notif-12.caf in Resources */ = {isa = PBXBuildFile; fileRef = B6A3D8769956015C7EB2BCCA /* adhan-notif-12.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +69,20 @@
 		9A353BCBDB2B37F908074B04 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AAD6EFB911D9C504A42009C5 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		C8F7AF60D2628A938335FB97 /* RecitationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecitationView.swift; sourceTree = "<group>"; };
+		C4E22E4C4A654A4B68F48D86 /* adhan-notif-0.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-0.caf; sourceTree = "<group>"; };
+		C0156F00BF4C277457736AF2 /* adhan-notif-1.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-1.caf; sourceTree = "<group>"; };
+		EF1440018205E91ADB2ED0C0 /* adhan-notif-2.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-2.caf; sourceTree = "<group>"; };
+		1C477BEB7F25E86B9ED7CCD8 /* adhan-notif-3.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-3.caf; sourceTree = "<group>"; };
+		F4D2FA73EC5E183E4E4D29C9 /* adhan-notif-4.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-4.caf; sourceTree = "<group>"; };
+		DC45ABFA0071212F98BCA3BB /* adhan-notif-5.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-5.caf; sourceTree = "<group>"; };
+		DA731DF7BC51A4CEDEFB9532 /* adhan-notif-6.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-6.caf; sourceTree = "<group>"; };
+		C0F540DAF68F5F63DFF590F2 /* adhan-notif-7.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-7.caf; sourceTree = "<group>"; };
+		B233D5BACC5358B3CB1563BA /* adhan-notif-8.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-8.caf; sourceTree = "<group>"; };
+		CC16D52FF2EF535D0B611701 /* adhan-notif-9.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-9.caf; sourceTree = "<group>"; };
+		0BA648A7C8043E2A9B804F04 /* adhan-notif-10.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-10.caf; sourceTree = "<group>"; };
+		FE8BEDD29C7CA724AA08EE50 /* adhan-notif-11.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-11.caf; sourceTree = "<group>"; };
+		B6A3D8769956015C7EB2BCCA /* adhan-notif-12.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-12.caf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,6 +128,20 @@
 				9A353BCBDB2B37F908074B04 /* SettingsView.swift */,
 				AAD6EFB911D9C504A42009C5 /* Localization.swift */,
 				1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */,
+				C8F7AF60D2628A938335FB97 /* RecitationView.swift */,
+				C4E22E4C4A654A4B68F48D86 /* adhan-notif-0.caf */,
+				C0156F00BF4C277457736AF2 /* adhan-notif-1.caf */,
+				EF1440018205E91ADB2ED0C0 /* adhan-notif-2.caf */,
+				1C477BEB7F25E86B9ED7CCD8 /* adhan-notif-3.caf */,
+				F4D2FA73EC5E183E4E4D29C9 /* adhan-notif-4.caf */,
+				DC45ABFA0071212F98BCA3BB /* adhan-notif-5.caf */,
+				DA731DF7BC51A4CEDEFB9532 /* adhan-notif-6.caf */,
+				C0F540DAF68F5F63DFF590F2 /* adhan-notif-7.caf */,
+				B233D5BACC5358B3CB1563BA /* adhan-notif-8.caf */,
+				CC16D52FF2EF535D0B611701 /* adhan-notif-9.caf */,
+				0BA648A7C8043E2A9B804F04 /* adhan-notif-10.caf */,
+				FE8BEDD29C7CA724AA08EE50 /* adhan-notif-11.caf */,
+				B6A3D8769956015C7EB2BCCA /* adhan-notif-12.caf */,
 				BE471734216310C4D69C4A16 /* Assets.xcassets */,
 			);
 			path = AdhanQuran;
@@ -173,6 +215,19 @@
 			files = (
 				2B4A2C08D382ED0CB67D3F18 /* Assets.xcassets in Resources */,
 				2056D49193AC94269FFB7AD9 /* hisn.json in Resources */,
+				F473BE11E3BD22341E4D2465 /* adhan-notif-12.caf in Resources */,
+				7BC6C973550646847D0AF7CD /* adhan-notif-11.caf in Resources */,
+				42F592E40835C7137BDD866C /* adhan-notif-10.caf in Resources */,
+				C57BD6666C4A81CEFBA94508 /* adhan-notif-9.caf in Resources */,
+				365FD6DB914FE33E8EDC3D23 /* adhan-notif-8.caf in Resources */,
+				3F2D807A791183D346692B85 /* adhan-notif-7.caf in Resources */,
+				9A4790AC6DA68646DBE43D36 /* adhan-notif-6.caf in Resources */,
+				F8BC99BAB564A61DDDDC8F10 /* adhan-notif-5.caf in Resources */,
+				5B6146245F05D095952D1CFC /* adhan-notif-4.caf in Resources */,
+				8EB9ECAB01624D364FF10FF8 /* adhan-notif-3.caf in Resources */,
+				DBCA2AC202560CC9BDF176D5 /* adhan-notif-2.caf in Resources */,
+				45543FC8FFAAD1BBF02E2D74 /* adhan-notif-1.caf in Resources */,
+				BF9C6E8B7CC2AC971D09B620 /* adhan-notif-0.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,6 +258,7 @@
 				10A38866DFFE024E96687972 /* SettingsView.swift in Sources */,
 				1EFBD54BB2E4BFF6A4BC9649 /* Localization.swift in Sources */,
 				11CA4DC0D8883C8CCB742A9B /* HomeView.swift in Sources */,
+				C0B19BF085D1D28A0AF9027B /* RecitationView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -267,7 +323,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -281,7 +337,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.2;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
@@ -298,7 +354,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -312,7 +368,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.2;
+				MARKETING_VERSION = 1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";

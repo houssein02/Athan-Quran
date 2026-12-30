@@ -37,7 +37,8 @@ struct QuranView: View {
     @State private var hifzOn = false
     /// Part de la page révélée en mode Hifz (0 = tout masqué, 1 = tout visible).
     @State private var hifzReveal = 0.0
-    /// Focus télécommande Apple TV : bouton page suivante au départ.
+    /// Focus télécommande Apple TV : haut de la page au départ,
+    /// pour défiler les lignes tout de suite avec haut/bas.
     @FocusState private var quranFocus: String?
 
     private enum QuranSheet: Int, Identifiable {
@@ -83,7 +84,7 @@ struct QuranView: View {
         .background(pageBackground)
         .onAppear {
             #if os(tvOS)
-            quranFocus = "nextPage"
+            quranFocus = "pageTop"
             #endif
         }
         .task {
@@ -330,7 +331,8 @@ struct QuranView: View {
                 },
                 onSwipe: { forward in
                     goTo(page: page + (forward ? 1 : -1))
-                }
+                },
+                pageFocus: $quranFocus
             )
             .id("\(page)-\(isDark)-\(useMirror)-\(imageReloadToken)")
         }
@@ -666,6 +668,13 @@ private struct QuranIndexSheet: View {
                 .adaptiveSegmentedPickerStyle()
                 .padding(Theme.isTV ? 32 : 16)
 
+                #if os(tvOS)
+                if tab == 0 {
+                    TVSearchBar(prompt: L.t("ابحث عن سورة", "Rechercher une sourate")) {
+                        searchText = $0
+                    }
+                }
+                #endif
                 if tab == 0 {
                     surahList
                 } else {
@@ -734,7 +743,7 @@ private struct QuranIndexSheet: View {
             }
             .listStyle(.plain)
             .hiddenScrollContentBackground()
-            .searchable(text: $searchText, prompt: L.t("ابحث عن سورة", "Rechercher une sourate"))
+            .adaptiveSearchable(text: $searchText, prompt: L.t("ابحث عن سورة", "Rechercher une sourate"))
         }
     }
 
@@ -1248,6 +1257,8 @@ private struct MushafPageImageView: View {
     let tvZoom: Double
     let onFailure: () -> Void
     let onSwipe: (Bool) -> Void
+    /// Focus télécommande (Apple TV) : première bande de la page.
+    var pageFocus: FocusState<String?>.Binding? = nil
 
     @State private var image: UIImage?
     @Environment(\.layoutDirection) private var layoutDirection
@@ -1264,13 +1275,41 @@ private struct MushafPageImageView: View {
                                      onSwipe(forward)
                                  })
                 #else
+                // Apple TV : page plus large que la hauteur (texte
+                // lisible, environ 2x l'ancien affichage pleine
+                // hauteur) et découpée en bandes focusables.
+                // Cause du blocage signalé par Hosit : l'image seule
+                // n'était pas focusable et tenait en hauteur, donc
+                // haut/bas de la télécommande ne déplaçait que le
+                // focus entre boutons, la page ne défilait jamais.
+                // Maintenant haut/bas passe d'une bande à l'autre et
+                // le ScrollView suit le focus jusqu'en bas, puis
+                // retour en haut ; bas après la dernière bande
+                // atteint les boutons Lire/Signets/etc., haut avant
+                // la première atteint la barre Juz/Sourate, et
+                // gauche/droite atteint les chevrons de page.
                 GeometryReader { geo in
+                    let imageWidth = min(geo.size.width * 0.86,
+                                         geo.size.height * 1.20) * tvZoom
+                    let imageHeight = imageWidth * image.size.height / image.size.width
+                    let bandCount = 8
                     ScrollView(.vertical) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: geo.size.height * image.size.width / image.size.height * tvZoom)
-                            .frame(maxWidth: .infinity)
+                        ZStack {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: imageWidth, height: imageHeight)
+                            VStack(spacing: 0) {
+                                ForEach(0..<bandCount, id: \.self) { band in
+                                    MushafFocusBand(
+                                        height: imageHeight / CGFloat(bandCount),
+                                        isFirst: band == 0,
+                                        pageFocus: pageFocus)
+                                }
+                            }
+                            .frame(width: imageWidth)
+                        }
+                        .frame(width: geo.size.width)
                     }
                 }
                 #endif
@@ -1362,6 +1401,32 @@ private struct MushafPageImageView: View {
         }
     }
 }
+
+#if os(tvOS)
+/// Bande horizontale focusable posée sur la page mushaf (Apple TV).
+/// Le focus télécommande descend bande par bande, le défilement
+/// suit, cadre doré visible sur la partie en cours de lecture.
+private struct MushafFocusBand: View {
+    let height: CGFloat
+    let isFirst: Bool
+    var pageFocus: FocusState<String?>.Binding?
+    @Environment(\.isFocused) private var isFocused
+
+    var body: some View {
+        Color.clear
+            .frame(height: height)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Theme.goldBright, lineWidth: isFocused ? 5 : 0)
+            )
+            .focusable(true)
+            .focused(pageFocus ?? FocusState<String?>().projectedValue,
+                     equals: isFirst ? "pageTop" : nil)
+            .accessibilityLabel(L.t("صفحة القرآن - استعمل أعلى وأسفل للقراءة",
+                                    "Page du Coran - haut et bas pour lire"))
+    }
+}
+#endif
 
 #if os(iOS)
 import UIKit

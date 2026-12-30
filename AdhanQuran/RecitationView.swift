@@ -16,6 +16,8 @@ struct RecitationView: View {
     @State private var searchText = ""
     @State private var loadingSurahNumber: Int?
     @State private var message: String?
+    /// Liste déroulante des lecteurs ouverte (Apple TV).
+    @State private var reciterListOpen = false
 
     private var reciter: Reciter {
         Reciter.all.first { $0.id == reciterId } ?? Reciter.all[0]
@@ -39,6 +41,11 @@ struct RecitationView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 reciterPicker
+                #if os(tvOS)
+                TVSearchBar(prompt: L.t("ابحث عن سورة", "Rechercher une sourate")) {
+                    searchText = $0
+                }
+                #endif
                 if let message {
                     Text(message)
                         .font(Theme.isTV ? .system(size: 27) : .footnote)
@@ -53,7 +60,7 @@ struct RecitationView: View {
             }
             .islamicScreen()
             .navigationTitle(L.t("التلاوة", "Écoute"))
-            .searchable(text: $searchText, prompt: L.t("ابحث عن سورة", "Rechercher une sourate"))
+            .adaptiveSearchable(text: $searchText, prompt: L.t("ابحث عن سورة", "Rechercher une sourate"))
         }
         .task {
             await service.loadSurahList()
@@ -77,7 +84,87 @@ struct RecitationView: View {
 
     // MARK: - Choix du récitateur
 
+    @ViewBuilder
     private var reciterPicker: some View {
+        #if os(tvOS)
+        // Apple TV : liste déroulante propre, noms des 10 lecteurs
+        // en entier et lisibles (le Picker système les affichait
+        // mal, retour de Hosit). Bouton focusable avec le lecteur
+        // actuel en entier, flèche bas ; la liste s'ouvre dessous,
+        // chaque nom est un bouton focusable pleine largeur,
+        // coche sur le lecteur choisi, choix sauvegardé (reciterId).
+        VStack(alignment: .leading, spacing: 16) {
+            Button {
+                reciterListOpen.toggle()
+            } label: {
+                HStack(spacing: 18) {
+                    Label(L.t("المقرئ", "Récitateur"), systemImage: "person.wave.2.fill")
+                        .font(.system(size: 34, weight: .bold))
+                        .foregroundStyle(Theme.accent)
+                    Text(reciter.name)
+                        .font(.system(size: 36, weight: .semibold))
+                        .foregroundStyle(Theme.inkOnCream)
+                        .lineLimit(1)
+                    Spacer()
+                    Image(systemName: reciterListOpen ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundStyle(Theme.gold)
+                }
+                .padding(.horizontal, 28)
+                .padding(.vertical, 20)
+                .frame(maxWidth: .infinity)
+                .background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18)
+                    .stroke(Theme.gold.opacity(0.75), lineWidth: 1.5))
+            }
+            .buttonStyle(TVFocusButtonStyle())
+            .accessibilityLabel(L.t("اختيار المقرئ - \(reciter.name)",
+                                    "Choisir le récitateur - \(reciter.name)"))
+
+            if reciterListOpen {
+                ScrollView {
+                    VStack(spacing: 10) {
+                        ForEach(Reciter.all) { item in
+                            Button {
+                                reciterId = item.id
+                                reciterListOpen = false
+                            } label: {
+                                HStack(spacing: 18) {
+                                    Image(systemName: item.id == reciterId
+                                          ? "checkmark.circle.fill" : "circle")
+                                        .font(.system(size: 36))
+                                        .foregroundStyle(item.id == reciterId
+                                                         ? Theme.accent : .secondary)
+                                    Text(item.name)
+                                        .font(.system(size: 38,
+                                                      weight: item.id == reciterId ? .bold : .regular))
+                                        .foregroundStyle(Theme.inkOnCream)
+                                        .lineLimit(1)
+                                    Spacer()
+                                }
+                                .padding(.horizontal, 28)
+                                .padding(.vertical, 18)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(item.id == reciterId
+                                            ? Theme.accent.opacity(0.14) : Theme.card)
+                                .clipShape(RoundedRectangle(cornerRadius: 16))
+                                .overlay(RoundedRectangle(cornerRadius: 16)
+                                    .stroke(Theme.gold.opacity(0.45), lineWidth: 1))
+                            }
+                            .buttonStyle(TVFocusButtonStyle())
+                        }
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 6)
+                }
+                .frame(maxHeight: 460)
+            }
+        }
+        .padding(.horizontal, 48)
+        .padding(.top, 28)
+        .padding(.bottom, 8)
+        #else
         HStack(spacing: 14) {
             Label(L.t("المقرئ", "Récitateur"), systemImage: "person.wave.2.fill")
                 .font(Theme.bodyFont.bold())
@@ -90,9 +177,10 @@ struct RecitationView: View {
             .font(Theme.bodyFont)
             Spacer()
         }
-        .padding(Theme.isTV ? 32 : 16)
+        .padding(16)
         .background(Theme.card)
         .foregroundStyle(Theme.inkOnCream)
+        #endif
     }
 
     // MARK: - Liste des sourates

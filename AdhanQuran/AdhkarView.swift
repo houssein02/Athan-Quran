@@ -11,6 +11,12 @@ struct AdhkarView: View {
 
     var body: some View {
         NavigationStack {
+            VStack(spacing: 0) {
+            #if os(tvOS)
+            TVSearchBar(prompt: L.t("ابحث في الأذكار", "Rechercher dans les adhkar")) {
+                searchText = $0
+            }
+            #endif
             List(filtered) { category in
                 NavigationLink {
                     AdhkarCategoryView(category: category)
@@ -33,9 +39,10 @@ struct AdhkarView: View {
             }
             .listStyle(.plain)
             .hiddenScrollContentBackground()
+            }
             .islamicScreen()
             .navigationTitle(L.t("الأذكار - حصن المسلم", "Adhkar - Hisn Al-Muslim"))
-            .searchable(text: $searchText, prompt: L.t("ابحث في الأذكار", "Rechercher dans les adhkar"))
+            .adaptiveSearchable(text: $searchText, prompt: L.t("ابحث في الأذكار", "Rechercher dans les adhkar"))
         }
     }
 }

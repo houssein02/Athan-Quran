@@ -99,7 +99,20 @@ struct HadithCollectionView: View {
     }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            #if os(tvOS)
+            TVSearchBar(prompt: L.t("ابحث في \(collection.title)", "Rechercher dans \(collection.title)")) {
+                searchText = $0
+            }
+            if !searchText.isEmpty && searchText.count < 3 {
+                Text(L.t("اكتب 3 أحرف على الأقل ثم اضغط بحث",
+                         "Écris au moins 3 lettres puis appuie sur Rechercher"))
+                    .font(.system(size: 28))
+                    .foregroundStyle(Theme.goldLight)
+                    .padding(.bottom, 12)
+            }
+            #endif
+            Group {
             if service.isLoading && loaded == nil {
                 VStack(spacing: 16) {
                     ProgressView().tint(Theme.gold)
@@ -162,10 +175,11 @@ struct HadithCollectionView: View {
                     .hiddenScrollContentBackground()
                 }
             }
+            }
         }
         .islamicScreen()
         .navigationTitle(collection.title)
-        .searchable(text: $searchText, prompt: L.t("ابحث في \(collection.title)", "Rechercher dans \(collection.title)"))
+        .adaptiveSearchable(text: $searchText, prompt: L.t("ابحث في \(collection.title)", "Rechercher dans \(collection.title)"))
         .task {
             if loaded == nil { loaded = await service.load(collection) }
         }

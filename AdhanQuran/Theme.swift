@@ -330,6 +330,29 @@ extension View {
             .background(IslamicBackground())
     }
 
+    /// Recherche système sur iPhone seulement. Sur Apple TV,
+    /// .searchable n'a pas de bouton pour valider (retour de Hosit) :
+    /// on utilise TVSearchBar avec un vrai bouton Rechercher.
+    @ViewBuilder
+    func adaptiveSearchable(text: Binding<String>, prompt: String) -> some View {
+        #if os(iOS)
+        self.searchable(text: text, prompt: prompt)
+        #else
+        self
+        #endif
+    }
+
+    /// Validation par Entrée du clavier Apple TV seulement ;
+    /// aucun changement de comportement sur iPhone.
+    @ViewBuilder
+    func tvOnSubmit(_ action: @escaping () -> Void) -> some View {
+        #if os(tvOS)
+        self.onSubmit(action)
+        #else
+        self
+        #endif
+    }
+
     /// Titre de navigation petit et centré sur iPhone (l'en-tête dessiné
     /// porte le grand titre) ; navigationBarTitleDisplayMode n'existe
     /// pas sur tvOS, donc conditionné.
@@ -343,6 +366,57 @@ extension View {
     }
 }
 
+
+/// Barre de recherche Apple TV avec vrai bouton de validation.
+/// Le texte tapé reste un brouillon : les résultats ne changent
+/// qu'en appuyant sur Rechercher (ou Entrée au clavier), comme
+/// demandé par Hosit. Bouton Effacer pour revenir à toute la liste.
+/// Utilisée sur Apple TV seulement ; l'iPhone garde .searchable.
+struct TVSearchBar: View {
+    let prompt: String
+    let onValidate: (String) -> Void
+    @State private var draft = ""
+
+    var body: some View {
+        HStack(spacing: 20) {
+            TextField(prompt, text: $draft)
+                .font(.system(size: 32))
+                .foregroundStyle(Theme.inkOnCream)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 18)
+                .background(Theme.card)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16)
+                    .stroke(Theme.gold.opacity(0.7), lineWidth: 1.5))
+                .onSubmit { onValidate(draft) }
+            Button {
+                onValidate(draft)
+            } label: {
+                Label(L.t("بحث", "Rechercher"), systemImage: "magnifyingglass")
+                    .font(.system(size: 32, weight: .semibold))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.accent)
+            if !draft.isEmpty {
+                Button {
+                    draft = ""
+                    onValidate("")
+                } label: {
+                    Label(L.t("مسح", "Effacer"), systemImage: "xmark.circle.fill")
+                        .font(.system(size: 32))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(.bordered)
+                .tint(Theme.gold)
+            }
+        }
+        .padding(.horizontal, 48)
+        .padding(.vertical, 18)
+    }
+}
 
 /// Style de bouton pilotable à la télécommande Apple TV : focus
 /// visible et clair (agrandissement, anneau doré, ombre), sans effet

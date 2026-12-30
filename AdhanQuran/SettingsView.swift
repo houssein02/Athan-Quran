@@ -326,9 +326,11 @@ struct SettingsView: View {
                 TextField(L.t("المدينة", "Ville"), text: $city)
                     .adaptiveTextFieldStyle()
                     .font(Theme.bodyFont)
+                    .tvOnSubmit { settingsChanged() }
                 TextField(L.t("الدولة", "Pays"), text: $country)
                     .adaptiveTextFieldStyle()
                     .font(Theme.bodyFont)
+                    .tvOnSubmit { settingsChanged() }
             }
 
             Picker(L.t("طريقة الحساب", "Méthode de calcul"), selection: $methodId) {

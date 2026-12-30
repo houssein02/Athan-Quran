@@ -11,7 +11,8 @@ import WebKit
 /// dans une WKWebView (iOS) et de lire les horaires qu'elle affiche,
 /// via window.prayer.confData, avec repli sur le DOM rendu.
 /// Aucune clé inventée, aucun décodage du payload obfusqué.
-/// tvOS n'a pas WKWebView : repli calcul, étiqueté comme tel.
+/// tvOS n'a pas WKWebView : repli calcul selon les réglages UMG
+/// observés sur Mawaqit (voir PrayerService.applyGuyancourtUMGAdjustments).
 struct MosqueTimes: Codable {
     var fajr: String
     var sunrise: String

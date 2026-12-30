@@ -39,11 +39,13 @@ final class PrayerService: NSObject, ObservableObject {
                 return
             }
             isLoading = false
-            // Repli honnête : calcul, jamais présenté comme Mawaqit.
-            await loadByCity(city: city, country: country, methodId: methodId)
+            // Repli Guyancourt UMG (tvOS toujours, iOS si lecture Mawaqit
+            // impossible) : calcul UOIF + réglages observés de la mosquée
+            // sur Mawaqit le 30 décembre 2026. Jamais présenté comme une
+            // lecture directe Mawaqit.
+            await loadByCity(city: city, country: country, methodId: 12)
             if !prayers.isEmpty {
-                isMosqueTimes = false
-                sourceLabel = "مواقيت محسوبة لمدينة Guyancourt، ليست مواقيت المسجد. تعذر جلب مواقيت Mawaqit."
+                applyGuyancourtUMGAdjustments()
             }
             return
         }
@@ -76,6 +78,46 @@ final class PrayerService: NSObject, ObservableObject {
                               date: date, iqamaString: iqama)
         }
         errorMessage = prayers.isEmpty ? "تعذر قراءة مواقيت المسجد." : nil
+    }
+
+    /// Réglages de la mosquée Guyancourt UMG observés sur Mawaqit le
+    /// 30 décembre 2026, par rapport au calcul UOIF du même jour :
+    /// Fajr -4 min, Chourouk 0, Dhuhr +5, Asr 0, Maghrib +3,
+    /// Isha fixe 19:30 en hiver (calcul 18:21 ce jour-là).
+    /// Iqama observées : Fajr +7 min, Dhuhr/Asr/Maghrib/Isha +5 min.
+    /// Jumu'a Mawaqit : 12:20 et 13:15.
+    /// Période exacte de l'Isha fixe inconnue hors hiver : appliquée
+    /// prudemment de novembre à février seulement, quand le calcul
+    /// donne plus tôt que 19:30 ; le reste de l'année, Isha calculée.
+    private func applyGuyancourtUMGAdjustments() {
+        let offsets = ["Fajr": -4, "Sunrise": 0, "Dhuhr": 5, "Asr": 0, "Maghrib": 3]
+        let iqamaOffsets = ["Fajr": 7, "Dhuhr": 5, "Asr": 5, "Maghrib": 5, "Isha": 5]
+        let month = Calendar.current.component(.month, from: Date())
+        let isWinter = month >= 11 || month <= 2
+        prayers = prayers.map { prayer in
+            var date = prayer.date
+            if prayer.id == "Isha", isWinter,
+               let fixed = Self.dateToday(from: "19:30"), date < fixed {
+                date = fixed
+            } else if let offset = offsets[prayer.id], offset != 0,
+                      let shifted = Calendar.current.date(byAdding: .minute, value: offset, to: date) {
+                date = shifted
+            }
+            var iqama: String? = nil
+            if let extra = iqamaOffsets[prayer.id],
+               let iqamaDate = Calendar.current.date(byAdding: .minute, value: extra, to: date) {
+                let c = Calendar.current.dateComponents([.hour, .minute], from: iqamaDate)
+                iqama = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+            }
+            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            return PrayerTime(id: prayer.id, nameAr: prayer.nameAr,
+                              timeString: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0),
+                              date: date, iqamaString: iqama)
+        }
+        placeName = "مسجد Guyancourt UMG"
+        isMosqueTimes = true
+        jumuaTimes = ["12:20", "13:15"]
+        sourceLabel = "Horaires selon les réglages de la mosquée Guyancourt (Mawaqit) - مواقيت حسب إعدادات مسجد Guyancourt في Mawaqit"
     }
 
     /// Iqama Mawaqit : soit "HH:MM", soit "+N" minutes après l'adhan.

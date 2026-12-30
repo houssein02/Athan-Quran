@@ -2,6 +2,34 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.6.0 — iPhone uniquement : contraste, une seule flèche, Athan Pro, arrière-plan, calendrier, lecteurs
+
+Corrections iPhone seulement, d'après les captures de Hosit. Apple TV inchangée, sauf la liste des lecteurs partagée qui passe à 19.
+
+- **Écriture visible en mode clair** : les listes التلاوة, الأذكار, الفهرس, المزيد et العلامات ne sont plus crème sur blanc. Lignes transparentes sur le fond vert, texte crème, textes secondaires crème atténué, barre de navigation foncée forcée sur iPhone (titre et flèche retour blancs sur vert, même en mode clair).
+- **Une seule flèche retour dans les ahadith** : cause trouvée, avec 7 onglets iOS crée son onglet « Plus » système qui ajoute sa propre flèche. L'iPhone passe à 5 onglets : الرئيسية, المواقيت, القرآن, التلاوة, المزيد. الأحاديث, الأذكار, التقويم et الإعدادات sont dans المزيد, une seule NavigationStack, une seule flèche partout. Les accès rapides de l'Accueil ouvrent directement la bonne section.
+- **Nom Athan Pro sous l'icône** : CFBundleDisplayName et CFBundleName « Athan Pro » écrits en clair dans un Info.plist explicite, produit renommé « Athan Pro.app », Bundle ID inchangé `com.hosit.adhanquran`. Le workflow GitHub vérifie le nom dans l'IPA fabriqué et échoue s'il manque. Si l'ancien nom reste après installation par-dessus l'ancienne application, iOS garde parfois l'ancien nom en cache : supprimer l'ancienne application puis installer la 1.6.0 (réglages et signets perdus dans ce cas), ou redémarrer l'iPhone.
+- **Lecture en arrière-plan réparée** : mode audio déclaré en tableau dans Info.plist et vérifié par le workflow, session audio lecture longue durée, lecteur qui ne reste plus en attente de tampon, reprise après interruption (appel, Siri). التلاوة et bouton استماع du Coran continuent application en arrière-plan et écran verrouillé.
+- **Lecteur écran verrouillé** : poster Athan Pro, titre sourate ou page, récitateur, position et durée, lecture, pause, suivant, précédent, déplacement dans le fichier. État réel du lecteur suivi en continu.
+- **Calendrier hijri avec calendrier normal** : dans المزيد et accès rapide Accueil. Mois hijri Umm al-Qura en grille, jour hijri en grand et jour grégorien en petit dans chaque case, aujourd'hui en doré, mois précédent/suivant, bouton اليوم, fêtes islamiques marquées et listées (رأس السنة, عاشوراء, المولد, الإسراء والمعراج, رمضان, ليلة القدر تقريبًا, عيد الفطر, عرفة, عيد الأضحى). Les fêtes peuvent différer d'un jour selon l'observation du croissant. Français pour les menus seulement.
+- **Flèches du Coran masquables** : un clic sur la page fait disparaître les flèches retour et suivant, un autre clic les ramène. Swipe, pincement et double toucher inchangés.
+- **Couleur d'arrière-plan du Coran** : choix dans المزيد du Coran, beige clair par défaut, blanc, jaune clair, vert clair, bleu clair, rose clair, sombre. Choix sauvegardé, texte tajwid toujours lisible.
+- **Tous les lecteurs** : 19 récitateurs au lieu de 10, noms arabes en entier dans التلاوة et المزيد du Coran, choix sauvegardé. Ajoutés : عبد الرحمن السديس, سعود الشريم, عبد الباسط مجود, الحصري مجود, هاني الرفاعي, محمد أيوب, إبراهيم الأخضر, أيمن سويد, شهريار برهيزكار. Audio de chaque lecteur vérifié réellement le 30 décembre 2026 sur le CDN (versets 1, 262, 6236 en HTTP 200) ; aucun lecteur sans audio dans la liste.
+
+## الإصدار 1.6.0 — آيفون فقط: وضوح الكتابة، سهم واحد، Athan Pro، الخلفية، التقويم، المقرئون
+
+إصلاحات للآيفون فقط حسب صور حسين. Apple TV لا تتغير، إلا قائمة المقرئين المشتركة أصبحت 19 مقرئًا.
+
+- **الكتابة واضحة في الوضع الفاتح**: قوائم التلاوة والأذكار والفهرس والمزيد والعلامات لم تعد كريمية على أبيض. أسطر شفافة على الخلفية الخضراء ونص كريمي واضح، وشريط تنقل داكن في الآيفون.
+- **سهم رجوع واحد في الأحاديث**: السبب أن iOS مع 7 تبويبات يصنع تبويب «المزيد» الخاص به ويضيف سهمه. الآيفون الآن 5 تبويبات: الرئيسية، المواقيت، القرآن، التلاوة، المزيد. والأحاديث والأذكار والتقويم والإعدادات داخل المزيد بسهم واحد.
+- **اسم Athan Pro تحت الأيقونة**: مكتوب صراحة في Info.plist، ومعرّف التطبيق لا يتغير. إذا بقي الاسم القديم بعد التثبيت فوق القديم، احذف التطبيق القديم ثم ثبّت 1.6.0 أو أعد تشغيل الآيفون.
+- **التلاوة في الخلفية**: وضع الصوت مكتوب صراحة ويتحقق منه GitHub، وجلسة صوت للتلاوة الطويلة، واستئناف بعد المكالمات. التلاوة وزر الاستماع يستمران والتطبيق في الخلفية والشاشة مقفلة.
+- **مشغّل شاشة القفل**: صورة Athan Pro واسم السورة أو الصفحة والمقرئ والموضع والمدة وأزرار التشغيل والإيقاف والتالي والسابق.
+- **التقويم الهجري مع الميلادي**: في المزيد، شهر هجري أم القرى، اليوم الهجري كبير والميلادي صغير، اليوم الحالي ذهبي، والمناسبات الإسلامية معلّمة ومذكورة، وقد تختلف بيوم حسب رؤية الهلال.
+- **أسهم القرآن تختفي**: نقرة على الصفحة تخفي سهمي الرجوع والتالي، ونقرة أخرى تعيدهما.
+- **لون خلفية القرآن**: اختيار في المزيد، بيج فاتح افتراضيًا، أبيض وأصفر وأخضر وأزرق ووردي فاتح وداكن، والاختيار محفوظ.
+- **كل المقرئين**: 19 مقرئًا بدل 10، أسماء عربية كاملة، وصوت كل مقرئ تم التحقق منه فعليًا في 30 ديسمبر 2026.
+
 ## Version 1.5.2 — Apple TV uniquement : page du Coran, recherche, lecteurs
 
 Corrections Apple TV seulement, à la télécommande. L'iPhone ne change pas.

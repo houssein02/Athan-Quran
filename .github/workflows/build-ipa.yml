@@ -68,12 +68,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APP_PATH="build-${{ matrix.platform }}/Build/Products/Release-${{ matrix.sdk }}/AdhanQuran.app"
-          if [ ! -d "$APP_PATH" ]; then
-            echo "Application introuvable : $APP_PATH"
+          APP_PATH="$(find "build-${{ matrix.platform }}/Build/Products/Release-${{ matrix.sdk }}" -maxdepth 1 -name "*.app" | head -n 1)"
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "Application introuvable dans build-${{ matrix.platform }}"
             find "build-${{ matrix.platform }}" -name "*.app" -maxdepth 6 || true
             exit 1
           fi
+          echo "Application : $APP_PATH"
+          # Vérification 1.6.0 : nom Athan Pro sous l'icône et mode
+          # audio en arrière-plan présents dans l'Info.plist final.
+          PLIST="$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleName" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST"
+          test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST")" = "Athan Pro"
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" | grep -q "audio"
           rm -rf Payload "${{ matrix.ipa_name }}"
           mkdir Payload
           cp -R "$APP_PATH" Payload/

@@ -1,6 +1,20 @@
-# الأذان والقرآن الكريم — مشروع Xcode
+# Athan Pro — مشروع Xcode
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
+
+## Version 1.5 — Athan Pro, lecture en arrière-plan, écran verrouillé
+
+- **Nouveau nom : Athan Pro**, sur l'écran d'accueil iPhone et Apple TV et dans l'application. Le Bundle ID ne change pas : réglages, signets et dernière page sont gardés.
+- **Lecture du Coran en arrière-plan sur iPhone** : onglet التلاوة / Écoute et bouton Lire du mushaf continuent application fermée et écran verrouillé (mode audio en arrière-plan).
+- **Lecteur sur l'écran verrouillé** : poster vert émeraude et doré مئذنة وهلال avec « Athan Pro », titre de la sourate ou de la page, récitateur, position et durée, commandes lecture, pause, suivant, précédent et déplacement dans le fichier. Suivant/précédent changent de sourate dans l'onglet Écoute, de page dans le mushaf. En lecture verset par verset, position et durée sont celles du verset en cours.
+- **Apple TV** : nom Athan Pro, lecture continue et télécommande préservées, mêmes commandes suivant/précédent.
+
+## الإصدار 1.5 — Athan Pro، التلاوة في الخلفية وشاشة القفل
+
+- **الاسم الجديد: Athan Pro** على شاشة الآيفون وApple TV وداخل التطبيق. معرّف التطبيق لا يتغير، فتبقى الإعدادات والعلامات وآخر صفحة.
+- **تلاوة القرآن في الخلفية على الآيفون**: تبويب التلاوة وزر الاستماع في المصحف يستمران والتطبيق مغلق والشاشة مقفلة.
+- **مشغّل على شاشة القفل**: صورة خضراء زمردية وذهبية فيها مئذنة وهلال واسم Athan Pro، اسم السورة أو الصفحة، المقرئ، الموضع والمدة، وأزرار تشغيل وإيقاف مؤقت والتالي والسابق والتنقل داخل الملف. التالي والسابق يغيّران السورة في تبويب التلاوة والصفحة في المصحف. عند التلاوة آية آية، الموضع والمدة للآية الجارية.
+- **Apple TV**: اسم Athan Pro، والتلاوة والريموت كما هما، مع التالي والسابق.
 
 ## Version 1.4.1 — page du Coran en grand, fond beige
 

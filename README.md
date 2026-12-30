@@ -2,6 +2,50 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.7.0 — iPhone uniquement : tout sans internet, comme Android 1.2
+
+L'iPhone fonctionne entièrement sans internet. Apple TV inchangée (mêmes écrans, mêmes sources en ligne, dossier Offline exclu de la fabrication tvOS).
+
+**Sans internet dès l'installation :**
+
+- **Horaires de prière calculés dans l'application** : 17 méthodes, Guyancourt UMG selon les réglages de la mosquée comme Mawaqit (Fajr -4, Dhuhr +5, Maghrib +3, Isha fixe 19:30 en hiver, iqama, vendredi 12:20 et 13:15), recherche parmi 19 661 villes du monde embarquées avec fuseau de chaque ville, GPS, date hijri calculée dans l'appareil, notifications avec le son de l'adhan du muezzin choisi. Mawaqit seulement en bonus si internet, jamais obligatoire ni bloquant : les horaires calculés s'affichent tout de suite.
+- **604 pages du Coran embarquées** : mushaf Madani tajwid beige pleine largeur, flèches masquables au clic, couleur d'arrière-plan au choix (sombre par inversion), zoom pincement et double toucher, swipe.
+- **Texte du Coran + traduction française des 6 236 versets embarqués** (Muhammad Hamidullah) : traduction par page et recherche hors ligne dans le texte arabe et la traduction (index, onglet Recherche).
+- **Tous les hadiths embarqués** : 17 collections, 50 759 hadiths, صحيح البخاري (7 277) et صحيح مسلم (7 459) complets en premier, recherche hors ligne. حصن المسلم, calendrier hijri + grégorien, signets, réglages et thèmes déjà hors ligne.
+- **Adhan complet des 13 muezzins embarqué** : écoute, adhan manuel, automatique et plein écran sans internet.
+- **Audio embarqué** : Al-Fatiha + Juz Amma (sourates 1 et 78 à 114), voix de العفاسي, 571 versets, lecture hors ligne immédiate, arrière-plan et écran verrouillé.
+
+**À télécharger une fois avec internet, dit honnêtement dans l'application :**
+
+- Le reste des 19 lecteurs, sourate par sourate (bouton de téléchargement à côté de chaque sourate) ou lecteur entier, dans l'onglet التلاوة. Progression en %, coche ✓ quand la sourate est prête sans internet, compteur x/114, suppression par sourate, par lecteur ou de tout l'audio téléchargé (Réglages, carte Sans internet, avec la taille téléchargée). Une fois téléchargé, lecture sans internet, y compris bouton استماع de la page du Coran, arrière-plan et écran verrouillé.
+- Un lecteur complet embarqué dès l'installation est impossible dans une application raisonnable : plus d'1 Go. C'est écrit dans l'onglet Écoute et les Réglages.
+- **Corrections demandées par Hosit le 30 décembre 2026 au soir (iPhone uniquement)** : Accueil et Horaires, heure bien horizontale en 24 h de gauche vers la droite, arabe et français (compte à rebours Heure : Minute : Seconde, aucun libellé coupé comme Se-conde ou Adha-n) ; Coran, flèches < à gauche et > à droite, sens livre arabe (< = page suivante, > = page précédente), flèches masquables au clic gardées. Apple TV inchangée.
+- **Dépôt GitHub** : les données hors ligne (1 208 fichiers, ~122 Mo compressées) sont déposées en 16 morceaux de 8 Mo dans `offline-parts/` ; le workflow Build IPA les reconstruit, vérifie l'empreinte SHA-256, les extrait dans `AdhanQuran/Offline` puis compile. L'IPA iPhone final contient donc tout le pack hors ligne dès l'installation ; dans l'application, le téléchargement une fois concerne le reste des 19 lecteurs (progression, coche, suppression).
+- L'application iPhone devient grosse : environ 170 Mo de projet, IPA estimé autour de 130 Mo. C'est le prix du tout hors ligne.
+
+Limites honnêtes : pas de vrai iPhone ni de toolchain Swift ici, vrai test = fabrication GitHub Actions iOS + tvOS puis essai chez Hosit, surtout calcul des horaires, pages embarquées, téléchargement audio et lecture hors ligne. Horaires calculés à 1-2 minutes près selon la méthode (Asr Guyancourt 14:47 calculé contre 14:46 sur Mawaqit le 30 décembre 2026 ; avec internet, Mawaqit corrige). Notifications programmées pour aujourd'hui et demain aux mêmes heures, reprogrammées à chaque ouverture, comme avant.
+
+## الإصدار 1.7.0 — آيفون فقط: كل شيء بدون إنترنت، مثل أندرويد 1.2
+
+الآيفون يعمل كاملًا بدون إنترنت. Apple TV لا تتغير.
+
+**بدون إنترنت من أول تثبيت:**
+
+- **مواقيت الصلاة محسوبة في التطبيق**: 17 طريقة حساب، Guyancourt حسب إعدادات المسجد في Mawaqit (الفجر -4، الظهر +5، المغرب +3، العشاء ثابتة 19:30 في الشتاء، الإقامة، الجمعة 12:20 و13:15)، بحث في 19661 مدينة في العالم داخل التطبيق مع توقيت كل مدينة، الموقع GPS، التاريخ الهجري محسوب في الجهاز، والإشعارات بصوت أذان المؤذن المختار. Mawaqit زيادة فقط مع الإنترنت، ليست إجبارية ولا تعطّل شيئًا.
+- **604 صفحات من القرآن داخل التطبيق**: مصحف مدني بالتجويد الملون بيج بعرض كامل، الأسهم تختفي بالنقر، لون الخلفية بالاختيار، التكبير بالقرص واللمس مرتين.
+- **نص القرآن والترجمة الفرنسية للآيات الـ6236 داخل التطبيق**: ترجمة كل صفحة وبحث بدون إنترنت في النص العربي والترجمة.
+- **جميع الأحاديث داخل التطبيق**: 17 كتابًا و50759 حديثًا، صحيح البخاري ومسلم كاملان أولًا، وبحث بدون إنترنت. وحصن المسلم والتقويم الهجري والعلامات والإعدادات كما هي.
+- **الأذان الكامل للمؤذنين الـ13 داخل التطبيق** ويعمل بدون إنترنت.
+- **صوت داخل التطبيق**: الفاتحة وجزء عم بصوت العفاسي، 571 آية، تلاوة بدون إنترنت فورًا وفي الخلفية وعلى شاشة القفل.
+
+**يُنزّل مرة واحدة بالإنترنت، بصراحة داخل التطبيق:**
+
+- بقية المقرئين الـ19، سورة سورة أو مقرئ كامل، من تبويب التلاوة. تقدم التنزيل بالنسبة، وعلامة ✓ عندما تجهز السورة بدون إنترنت، وعداد x/114، وحذف بالسورة أو بالمقرئ أو كل الصوت المنزّل من الإعدادات. بعد التنزيل تعمل التلاوة بدون إنترنت وفي الخلفية وعلى شاشة القفل.
+- مقرئ كامل داخل التطبيق من الأول غير ممكن: أكثر من 1 غيغابايت. هذا مكتوب في تبويب التلاوة والإعدادات.
+- التطبيق أصبح كبيرًا: نحو 170 ميغابايت مشروعًا، وملف IPA نحو 130 ميغابايت تقديرًا. هذا ثمن العمل الكامل بدون إنترنت.
+
+حدود بصراحة: لا آيفون حقيقي ولا أدوات Swift هنا، الاختبار الحقيقي هو بناء GitHub ثم التجربة عند حسين. المواقيت المحسوبة بدقة دقيقة أو دقيقتين حسب الطريقة، ومع الإنترنت يصحح Mawaqit مواقيت Guyancourt.
+
 ## Version 1.6.0 — iPhone uniquement : contraste, une seule flèche, Athan Pro, arrière-plan, calendrier, lecteurs
 
 Corrections iPhone seulement, d'après les captures de Hosit. Apple TV inchangée, sauf la liste des lecteurs partagée qui passe à 19.

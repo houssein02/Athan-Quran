@@ -60,9 +60,10 @@ struct QuranView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
             }
-            .background(Theme.background)
+            .islamicScreen()
             .navigationTitle("القرآن الكريم")
             .searchable(text: $searchText, prompt: "ابحث عن سورة")
         }
@@ -84,6 +85,7 @@ struct QuranView: View {
         }
         .padding(Theme.isTV ? 32 : 16)
         .background(Theme.card)
+            .foregroundStyle(Theme.inkOnCream)
     }
 }
 
@@ -157,13 +159,12 @@ struct SurahDetailView: View {
                         }
                     }
                     .padding(Theme.isTV ? 36 : 18)
-                    .background(Theme.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .creamCard(cornerRadius: 20)
                 }
             }
             .padding(Theme.isTV ? 60 : 20)
         }
-        .background(Theme.background)
+        .islamicScreen()
         .navigationTitle(surah.name)
         .task {
             ayahs = await service.loadAyahs(surahNumber: surah.number)

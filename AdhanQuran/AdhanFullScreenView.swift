@@ -12,8 +12,9 @@ struct AdhanFullScreenView: View {
 
     var body: some View {
         ZStack {
-            Theme.accent.ignoresSafeArea()
+            IslamicBackground()
             VStack(spacing: Theme.isTV ? 44 : 24) {
+                DomeHeader()
                 Image(systemName: "moon.stars.fill")
                     .font(.system(size: Theme.isTV ? 120 : 72))
                     .foregroundStyle(Theme.gold)

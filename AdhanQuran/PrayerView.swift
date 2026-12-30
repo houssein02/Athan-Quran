@@ -34,16 +34,42 @@ struct PrayerView: View {
                             .multilineTextAlignment(.center)
                     }
                     prayerList
+                    if !service.jumuaTimes.isEmpty {
+                        HStack {
+                            Text("صلاة الجمعة")
+                                .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title3.bold())
+                            Spacer()
+                            Text(service.jumuaTimes.joined(separator: "  •  "))
+                                .font(Theme.isTV ? .system(size: 44, weight: .bold, design: .rounded) : .title2.bold())
+                                .monospacedDigit()
+                        }
+                        .padding(Theme.isTV ? 28 : 16)
+                        .foregroundStyle(Theme.inkOnCream)
+                        .background(Theme.goldLight.opacity(0.55))
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .overlay(RoundedRectangle(cornerRadius: 18)
+                            .stroke(Theme.gold, lineWidth: 2))
+                    }
+                    if !service.sourceLabel.isEmpty {
+                        VStack(spacing: 8) {
+                            Text(service.sourceLabel)
+                                .font(Theme.isTV ? .system(size: 28) : .footnote)
+                                .multilineTextAlignment(.center)
+                            Link("صفحة المسجد على Mawaqit", destination: MawaqitService.mosquePageURL)
+                                .font(Theme.isTV ? .system(size: 28) : .footnote)
+                                .foregroundStyle(Theme.goldLight)
+                        }
+                    }
                     settingsCard
                 }
                 .padding(Theme.isTV ? 60 : 20)
             }
-            .background(Theme.background)
+            .islamicScreen()
             .navigationTitle("مواقيت الصلاة")
         }
         .task {
             if service.prayers.isEmpty {
-                await service.loadByCity(city: city, country: country, methodId: methodId)
+                await service.loadDefault(city: city, country: country, methodId: methodId)
             }
         }
         .onReceive(ticker) { date in
@@ -74,6 +100,7 @@ struct PrayerView: View {
 
     private var header: some View {
         VStack(spacing: 10) {
+            DomeHeader()
             Text(service.placeName.isEmpty ? "\(city)، \(country)" : service.placeName)
                 .font(Theme.titleFont)
                 .foregroundStyle(Theme.accent)
@@ -108,8 +135,7 @@ struct PrayerView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(Theme.isTV ? 40 : 20)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .creamCard(cornerRadius: 24)
         .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
     }
 
@@ -121,16 +147,23 @@ struct PrayerView: View {
                     Text(prayer.nameAr)
                         .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title3.bold())
                     Spacer()
+                    if let iqama = prayer.iqamaString {
+                        Text("الإقامة \(iqama)")
+                            .font(Theme.isTV ? .system(size: 32) : .subheadline)
+                            .foregroundStyle(Theme.emerald)
+                            .monospacedDigit()
+                    }
                     Text(prayer.timeString)
                         .font(Theme.isTV ? .system(size: 44, weight: .bold, design: .rounded) : .title2.bold())
                         .monospacedDigit()
                 }
                 .padding(Theme.isTV ? 28 : 16)
-                .background(isNext ? Theme.accent.opacity(0.14) : Theme.card)
+                .foregroundStyle(Theme.inkOnCream)
+                .background(isNext ? Theme.goldLight.opacity(0.55) : Theme.card)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
                 .overlay(
                     RoundedRectangle(cornerRadius: 18)
-                        .stroke(isNext ? Theme.accent : Color.clear, lineWidth: 2)
+                        .stroke(isNext ? Theme.gold : Theme.gold.opacity(0.35), lineWidth: 2)
                 )
             }
         }
@@ -223,7 +256,7 @@ struct PrayerView: View {
 
             HStack(spacing: 16) {
                 Button("تحديث المواقيت") {
-                    Task { await service.loadByCity(city: city, country: country, methodId: methodId) }
+                    Task { await service.loadDefault(city: city, country: country, methodId: methodId) }
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
@@ -236,8 +269,7 @@ struct PrayerView: View {
             .font(Theme.bodyFont)
         }
         .padding(Theme.isTV ? 40 : 20)
-        .background(Theme.card)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .creamCard(cornerRadius: 24)
     }
 
     private func countdown(to prayer: PrayerTime) -> String {

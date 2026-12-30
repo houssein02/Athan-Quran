@@ -1,9 +1,16 @@
 import SwiftUI
 
 struct AdhkarView: View {
+    @State private var searchText = ""
+
+    private var filtered: [AdhkarCategory] {
+        guard !searchText.isEmpty else { return AdhkarService.categories }
+        return AdhkarService.categories.filter { $0.title.contains(searchText) }
+    }
+
     var body: some View {
         NavigationStack {
-            List(LocalData.adhkarCategories) { category in
+            List(filtered) { category in
                 NavigationLink {
                     AdhkarCategoryView(category: category)
                 } label: {
@@ -24,8 +31,10 @@ struct AdhkarView: View {
                 }
             }
             .listStyle(.plain)
-            .background(Theme.background)
-            .navigationTitle("الأذكار")
+            .scrollContentBackground(.hidden)
+            .islamicScreen()
+            .navigationTitle("الأذكار - حصن المسلم")
+            .searchable(text: $searchText, prompt: "ابحث في الأذكار")
         }
     }
 }
@@ -81,13 +90,14 @@ struct AdhkarCategoryView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(Theme.isTV ? 40 : 20)
-                    .background(completed ? Theme.accent.opacity(0.10) : Theme.card)
+                    .foregroundStyle(Theme.inkOnCream)
+                    .background(completed ? Theme.goldLight.opacity(0.45) : Theme.card)
                     .clipShape(RoundedRectangle(cornerRadius: 22))
                 }
             }
             .padding(Theme.isTV ? 60 : 20)
         }
-        .background(Theme.background)
+        .islamicScreen()
         .navigationTitle(category.title)
     }
 }

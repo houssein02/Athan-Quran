@@ -5,8 +5,9 @@ import Foundation
 struct PrayerTime: Identifiable, Hashable {
     let id: String          // Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha
     let nameAr: String
-    let timeString: String  // "05:12"
+    let timeString: String  // "05:12" adhan
     let date: Date
+    var iqamaString: String? = nil  // "05:30" iqama at the mosque, when known
 }
 
 struct CalculationMethod: Identifiable, Hashable {
@@ -85,14 +86,14 @@ struct Hadith: Identifiable {
 }
 
 struct Dhikr: Identifiable {
-    let id = UUID()
+    var id = UUID()
     let text: String
     let repeatCount: Int
     let virtue: String?
 }
 
 struct AdhkarCategory: Identifiable {
-    let id = UUID()
+    var id = UUID()
     let title: String
     let icon: String
     let items: [Dhikr]

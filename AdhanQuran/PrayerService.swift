@@ -9,6 +9,10 @@ final class PrayerService: NSObject, ObservableObject {
     @Published var placeName: String = ""
     @Published var isLoading = false
     @Published var errorMessage: String?
+    /// Source des horaires affichés, affichée telle quelle dans l'app.
+    @Published var sourceLabel: String = ""
+    @Published var jumuaTimes: [String] = []
+    @Published var isMosqueTimes = false
 
     private let locationManager = CLLocationManager()
     private var methodId: Int = 12
@@ -20,6 +24,91 @@ final class PrayerService: NSObject, ObservableObject {
     }
 
     // MARK: Public
+
+    /// Chargement par défaut : horaires exacts de la mosquée de
+    /// Guyancourt comme sur Mawaqit (iOS), sinon calcul étiqueté.
+    func loadDefault(city: String, country: String, methodId: Int) async {
+        let isGuyancourt = city.trimmingCharacters(in: .whitespaces)
+            .localizedCaseInsensitiveCompare("Guyancourt") == .orderedSame
+        if isGuyancourt {
+            isLoading = true
+            if let mosque = await MawaqitService.fetch() {
+                applyMosqueTimes(mosque)
+                isLoading = false
+                await fetchHijriOnly(city: city, country: country, methodId: methodId)
+                return
+            }
+            isLoading = false
+            // Repli honnête : calcul, jamais présenté comme Mawaqit.
+            await loadByCity(city: city, country: country, methodId: methodId)
+            if !prayers.isEmpty {
+                isMosqueTimes = false
+                sourceLabel = "مواقيت محسوبة لمدينة Guyancourt، ليست مواقيت المسجد. تعذر جلب مواقيت Mawaqit."
+            }
+            return
+        }
+        await loadByCity(city: city, country: country, methodId: methodId)
+    }
+
+    private func applyMosqueTimes(_ mosque: MosqueTimes) {
+        placeName = "مسجد Guyancourt UMG"
+        isMosqueTimes = true
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ar")
+        formatter.dateFormat = "HH:mm"
+        sourceLabel = "Horaires de la mosquée Guyancourt (Mawaqit) - مواقيت مسجد Guyancourt كما في Mawaqit، آخر تحديث \(formatter.string(from: mosque.fetchedAt))"
+        jumuaTimes = [mosque.jumua, mosque.jumua2].compactMap { $0 }
+        let rows: [(String, String, String, Int?)] = [
+            ("Fajr", "الفجر", mosque.fajr, 0),
+            ("Sunrise", "الشروق", mosque.sunrise, nil),
+            ("Dhuhr", "الظهر", mosque.dhuhr, 1),
+            ("Asr", "العصر", mosque.asr, 2),
+            ("Maghrib", "المغرب", mosque.maghrib, 3),
+            ("Isha", "العشاء", mosque.isha, 4)
+        ]
+        prayers = rows.compactMap { id, nameAr, raw, iqamaIndex in
+            guard let date = Self.dateToday(from: raw) else { return nil }
+            var iqama: String? = nil
+            if let iqamaIndex, iqamaIndex < mosque.iqama.count {
+                iqama = Self.iqamaString(rawIqama: mosque.iqama[iqamaIndex], adhan: raw)
+            }
+            return PrayerTime(id: id, nameAr: nameAr, timeString: raw,
+                              date: date, iqamaString: iqama)
+        }
+        errorMessage = prayers.isEmpty ? "تعذر قراءة مواقيت المسجد." : nil
+    }
+
+    /// Iqama Mawaqit : soit "HH:MM", soit "+N" minutes après l'adhan.
+    private static func iqamaString(rawIqama: String, adhan: String) -> String? {
+        let value = rawIqama.trimmingCharacters(in: .whitespaces)
+        if value.hasPrefix("+"), let extra = Int(value.dropFirst()) {
+            guard let adhanDate = dateToday(from: adhan),
+                  let iqamaDate = Calendar.current.date(byAdding: .minute, value: extra, to: adhanDate)
+            else { return nil }
+            let c = Calendar.current.dateComponents([.hour, .minute], from: iqamaDate)
+            return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+        }
+        let match = value.range(of: "[0-9]{1,2}:[0-9]{2}", options: .regularExpression)
+        guard let match else { return nil }
+        let parts = String(value[match]).split(separator: ":")
+        guard parts.count == 2, let h = Int(parts[0]), let m = Int(parts[1]) else { return nil }
+        return String(format: "%02d:%02d", h, m)
+    }
+
+    private func fetchHijriOnly(city: String, country: String, methodId: Int) async {
+        var components = URLComponents(string: "https://api.aladhan.com/v1/timingsByCity")!
+        components.queryItems = [
+            URLQueryItem(name: "city", value: city),
+            URLQueryItem(name: "country", value: country),
+            URLQueryItem(name: "method", value: String(methodId))
+        ]
+        guard let url = components.url,
+              let (data, _) = try? await URLSession.shared.data(from: url),
+              let decoded = try? JSONDecoder().decode(AladhanResponse.self, from: data),
+              let hijri = decoded.data.date?.hijri
+        else { return }
+        hijriDate = "\(hijri.day) \(hijri.month.ar) \(hijri.year) هـ"
+    }
 
     func loadByCity(city: String, country: String, methodId: Int) async {
         self.methodId = methodId
@@ -92,6 +181,10 @@ final class PrayerService: NSObject, ObservableObject {
             }
             if prayers.isEmpty {
                 errorMessage = "لم يتم العثور على مواقيت لهذه المدينة. تحقق من الاسم."
+            } else if sourceLabel.isEmpty || !isMosqueTimes {
+                isMosqueTimes = false
+                jumuaTimes = []
+                sourceLabel = "مواقيت محسوبة، ليست مواقيت مسجد."
             }
         } catch {
             errorMessage = "تعذر جلب المواقيت. تحقق من اتصال الإنترنت وحاول مرة أخرى."

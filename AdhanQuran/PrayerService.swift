@@ -164,16 +164,26 @@ final class PrayerService: NSObject, ObservableObject {
         await fetch(url: components.url)
     }
 
+    /// tvOS ne connaît que l'autorisation « pendant l'utilisation » :
+    /// .authorizedAlways n'existe pas sur Apple TV. Sur iPhone, les
+    /// deux autorisations comptent, comme avant.
+    private static func isAuthorized(_ status: CLAuthorizationStatus) -> Bool {
+        #if os(iOS)
+        return status == .authorizedWhenInUse || status == .authorizedAlways
+        #else
+        return status == .authorizedWhenInUse
+        #endif
+    }
+
     func loadByCurrentLocation(methodId: Int) {
         self.methodId = methodId
         errorMessage = nil
-        switch locationManager.authorizationStatus {
-        case .notDetermined:
+        if locationManager.authorizationStatus == .notDetermined {
             locationManager.requestWhenInUseAuthorization()
-        case .authorizedWhenInUse, .authorizedAlways:
+        } else if Self.isAuthorized(locationManager.authorizationStatus) {
             isLoading = true
             locationManager.requestLocation()
-        default:
+        } else {
             errorMessage = L.t("إذن الموقع غير مفعّل. فعّله من الإعدادات أو اختر مدينة يدويًا.", "La localisation n'est pas activée. Active-la dans les réglages ou choisis une ville à la main.")
         }
     }
@@ -264,8 +274,7 @@ extension PrayerService: CLLocationManagerDelegate {
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         Task { @MainActor in
-            if manager.authorizationStatus == .authorizedWhenInUse
-                || manager.authorizationStatus == .authorizedAlways {
+            if Self.isAuthorized(manager.authorizationStatus) {
                 isLoading = true
                 manager.requestLocation()
             }

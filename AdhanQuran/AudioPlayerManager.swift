@@ -115,12 +115,22 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         }
     }
 
-    private func play(urls: [URL], title: String) {
-        stop()
+    /// Configure la session audio sur iPhone uniquement.
+    /// AVAudioSession et ses réglages fins (setCategory, setActive,
+    /// options de catégorie, route courante, override du port de sortie)
+    /// sont indisponibles sur tvOS : GitHub Actions run #13, job tvOS,
+    /// 10 erreurs dans ce fichier. Sur Apple TV, AVPlayer/AVQueuePlayer
+    /// seuls suffisent, le système gère la sortie audio de la TV.
+    private func configureAudioSession() {
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
+    }
+
+    private func play(urls: [URL], title: String) {
+        stop()
+        configureAudioSession()
         let items = urls.map { AVPlayerItem(url: $0) }
         let player = AVQueuePlayer(items: items)
         queuePlayer = player

@@ -32,7 +32,7 @@ struct AdhkarView: View {
                 }
             }
             .listStyle(.plain)
-            .scrollContentBackground(.hidden)
+            .hiddenScrollContentBackground()
             .islamicScreen()
             .navigationTitle(L.t("الأذكار - حصن المسلم", "Adhkar - Hisn Al-Muslim"))
             .searchable(text: $searchText, prompt: L.t("ابحث في الأذكار", "Rechercher dans les adhkar"))

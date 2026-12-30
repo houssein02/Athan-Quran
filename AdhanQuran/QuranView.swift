@@ -61,7 +61,7 @@ struct QuranView: View {
                         }
                     }
                     .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
+                    .hiddenScrollContentBackground()
                 }
             }
             .islamicScreen()

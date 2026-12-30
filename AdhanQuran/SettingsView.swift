@@ -76,7 +76,7 @@ struct SettingsView: View {
                     Text(language.label).tag(language.rawValue)
                 }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegmentedPickerStyle()
             .font(Theme.bodyFont)
             .onChange(of: appLanguage) { _ in settingsChanged() }
             Text(L.t("الفرنسية للقوائم والنصوص فقط، ويبقى القرآن والأحاديث والأذكار بالعربية.",
@@ -138,7 +138,7 @@ struct SettingsView: View {
                 .font(Theme.bodyFont)
                 .tint(Theme.accent)
 
-            Text(L.t("تنبيه: على Apple TV لا يستطيع أي تطبيق أن يفتح نفسه فوق فيلم أو تطبيق آخر. يصلك إشعار، وعند فتحه يظهر الأذان كاملًا. لسماع الأذان على التلفاز اترك هذا التطبيق مفتوحًا.", "Attention : sur Apple TV, aucune application ne peut s'ouvrir par-dessus un film ou une autre application. Tu reçois une notification ; en l'ouvrant, l'adhan complet s'affiche. Pour entendre l'adhan sur la télé, laisse cette application ouverte."))
+            Text(L.t("تنبيه: إشعارات الصلاة للآيفون. على Apple TV لا يسمح النظام بهذه الإشعارات ولا يستطيع أي تطبيق أن يفتح نفسه فوق فيلم أو تطبيق آخر. لسماع الأذان على التلفاز اترك هذا التطبيق مفتوحًا، فتظهر شاشة الأذان كاملة عند دخول الوقت.", "Attention : les notifications de prière sont pour l'iPhone. Sur Apple TV, tvOS ne permet pas ces notifications et aucune application ne peut s'ouvrir par-dessus un film ou une autre application. Pour entendre l'adhan sur la télé, laisse cette application ouverte : l'écran d'adhan complet s'affiche à l'heure."))
                 .font(Theme.isTV ? .system(size: 28) : .footnote)
                 .foregroundStyle(.secondary)
         }
@@ -303,10 +303,10 @@ struct SettingsView: View {
 
             HStack {
                 TextField(L.t("المدينة", "Ville"), text: $city)
-                    .textFieldStyle(.roundedBorder)
+                    .adaptiveTextFieldStyle()
                     .font(Theme.bodyFont)
                 TextField(L.t("الدولة", "Pays"), text: $country)
-                    .textFieldStyle(.roundedBorder)
+                    .adaptiveTextFieldStyle()
                     .font(Theme.bodyFont)
             }
 

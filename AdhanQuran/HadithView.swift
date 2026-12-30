@@ -129,7 +129,7 @@ struct HadithCollectionView: View {
                         .listRowBackground(Color.clear)
                     }
                     .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
+                    .hiddenScrollContentBackground()
                 } else {
                     List(loaded.chapters) { chapter in
                         NavigationLink {
@@ -157,7 +157,7 @@ struct HadithCollectionView: View {
                         .listRowBackground(Color.clear)
                     }
                     .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
+                    .hiddenScrollContentBackground()
                 }
             }
         }
@@ -208,7 +208,7 @@ struct HadithChapterView: View {
             .listRowBackground(Color.clear)
         }
         .listStyle(.plain)
-        .scrollContentBackground(.hidden)
+        .hiddenScrollContentBackground()
         .islamicScreen()
         .navigationTitle(chapter.arabic)
     }

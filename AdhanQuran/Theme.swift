@@ -202,6 +202,41 @@ extension View {
         modifier(CreamCard(cornerRadius: cornerRadius))
     }
 
+    /// scrollContentBackground n'existe pas sur tvOS (erreur GitHub
+    /// Actions run #22, job tvOS) : fond de liste masqué sur iPhone
+    /// seulement, liste plain telle quelle sur Apple TV.
+    @ViewBuilder
+    func hiddenScrollContentBackground() -> some View {
+        #if os(iOS)
+        self.scrollContentBackground(.hidden)
+        #else
+        self
+        #endif
+    }
+
+    /// Le style de champ roundedBorder n'existe pas sur tvOS
+    /// (run #22, SettingsView) : champ bordé arrondi sur iPhone,
+    /// style plain du système sur Apple TV.
+    @ViewBuilder
+    func adaptiveTextFieldStyle() -> some View {
+        #if os(iOS)
+        self.textFieldStyle(.roundedBorder)
+        #else
+        self.textFieldStyle(.plain)
+        #endif
+    }
+
+    /// Style segmented seulement sur iPhone ; sur Apple TV le Picker
+    /// garde son style système par défaut, navigable à la télécommande.
+    @ViewBuilder
+    func adaptiveSegmentedPickerStyle() -> some View {
+        #if os(iOS)
+        self.pickerStyle(.segmented)
+        #else
+        self
+        #endif
+    }
+
     /// Fond islamique vert et doré derrière le contenu, texte crème.
     func islamicScreen() -> some View {
         self

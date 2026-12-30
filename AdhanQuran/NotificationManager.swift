@@ -1,14 +1,20 @@
 import Foundation
+#if os(iOS)
 import UserNotifications
+#endif
 
 /// Local notifications for prayer times.
 ///
-/// Honest limit (iOS and tvOS): no app can launch itself, interrupt a film
-/// or another app, or play the adhan in the background at prayer time.
-/// The system only allows a local notification banner. Tapping it opens
-/// the app, which then shows the full-screen adhan and plays the sound.
+/// Honest limit: no app can launch itself, interrupt a film or another
+/// app, or play the adhan in the background at prayer time.
+/// On iPhone the system allows a local notification banner; tapping it
+/// opens the app, which then shows the full-screen adhan and plays the
+/// sound. On Apple TV, tvOS does not expose the notification content
+/// API at all (title, body, sound, userInfo and UNNotificationResponse
+/// are unavailable in tvOS, GitHub Actions run #22), so notifications
+/// are iPhone-only and every method below is a no-op on tvOS.
 /// If the app is already open at prayer time, the adhan screen appears
-/// automatically (handled in PrayerView).
+/// automatically (handled in PrayerView), on iPhone and Apple TV alike.
 @MainActor
 final class NotificationManager: NSObject, ObservableObject {
     /// Set when a prayer notification is tapped, or arrives while the app
@@ -18,17 +24,22 @@ final class NotificationManager: NSObject, ObservableObject {
 
     @Published var authorizationGranted = false
 
+    #if os(iOS)
     private let center = UNUserNotificationCenter.current()
     private let identifierPrefix = "adhan-"
+    #endif
 
     override init() {
         super.init()
+        #if os(iOS)
         center.delegate = self
+        #endif
     }
 
     /// Ask for notification permission (alert + sound). Safe to call on
     /// every launch: the system only prompts once.
     func requestAuthorization() {
+        #if os(iOS)
         center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
             Task { @MainActor in
                 self?.authorizationGranted = granted
@@ -40,16 +51,22 @@ final class NotificationManager: NSObject, ObservableObject {
                     || settings.authorizationStatus == .provisional
             }
         }
+        #else
+        // Apple TV : pas de notifications, rien à demander au système.
+        authorizationGranted = false
+        #endif
     }
 
     /// Réglages notifications lus dans UserDefaults (onglet Réglages) :
     /// notificationsEnabled, notifFajr/Dhuhr/Asr/Maghrib/Isha (défaut oui),
     /// reminderMinutes (0, 5, 10, 15, 30), iqamaNotificationsEnabled.
+    #if os(iOS)
     private func boolSetting(_ key: String, defaultValue: Bool) -> Bool {
         UserDefaults.standard.object(forKey: key) == nil
             ? defaultValue
             : UserDefaults.standard.bool(forKey: key)
     }
+    #endif
 
     /// Schedule local notifications for today and tomorrow: adhan of
     /// each enabled prayer, optional reminder before the adhan, and
@@ -61,6 +78,7 @@ final class NotificationManager: NSObject, ObservableObject {
     /// times (real times differ by a minute or two, and the schedule is
     /// refreshed whenever the app is opened).
     func scheduleNextPrayers(_ prayers: [PrayerTime], enabled: Bool) {
+        #if os(iOS)
         let reminderMinutes = UserDefaults.standard.integer(forKey: "reminderMinutes")
         let iqamaEnabled = boolSetting("iqamaNotificationsEnabled", defaultValue: false)
         let perPrayer: [String: Bool] = Dictionary(uniqueKeysWithValues:
@@ -126,8 +144,14 @@ final class NotificationManager: NSObject, ObservableObject {
                 }
             }
         }
+        #else
+        // Apple TV : aucune notification programmée, voir en-tête.
+        _ = prayers
+        _ = enabled
+        #endif
     }
 
+    #if os(iOS)
     private func addNotification(identifier: String, title: String, body: String,
                                  date: Date, userInfo: [String: String]) {
         let content = UNMutableNotificationContent()
@@ -164,8 +188,10 @@ final class NotificationManager: NSObject, ObservableObject {
         else { return nil }
         return PrayerTime(id: id, nameAr: nameAr, timeString: timeString, date: Date())
     }
+    #endif
 }
 
+#if os(iOS)
 extension NotificationManager: UNUserNotificationCenterDelegate {
     /// Notification arrived while the app is open: show the banner and
     /// let PrayerView present the full-screen adhan.
@@ -196,3 +222,4 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         }
     }
 }
+#endif

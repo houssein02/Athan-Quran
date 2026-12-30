@@ -9,6 +9,7 @@ struct AdhanFullScreenView: View {
     let onClose: () -> Void
 
     @EnvironmentObject private var audio: AudioPlayerManager
+    @AppStorage("appLanguage") private var appLanguage = "ar"
 
     var body: some View {
         ZStack {
@@ -19,7 +20,7 @@ struct AdhanFullScreenView: View {
                     .font(.system(size: Theme.isTV ? 120 : 72))
                     .foregroundStyle(Theme.gold)
 
-                Text("حان وقت صلاة \(prayer.nameAr)")
+                Text(L.t("حان وقت صلاة \(prayer.name)", "C'est l'heure de la prière \(prayer.name)"))
                     .font(.system(size: Theme.isTV ? 84 : 40, weight: .bold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -29,11 +30,11 @@ struct AdhanFullScreenView: View {
                     .foregroundStyle(Theme.gold)
                     .monospacedDigit()
 
-                Text("مسجد Guyancourt UMG")
+                Text(L.t("مسجد Guyancourt UMG", "Mosquée Guyancourt UMG"))
                     .font(Theme.isTV ? .system(size: 40) : .title3)
                     .foregroundStyle(.white.opacity(0.85))
 
-                Text("بصوت المؤذن: \(AudioPlayerManager.muezzin(at: adhanIndex).nameAr)")
+                Text(L.t("بصوت المؤذن: \(AudioPlayerManager.muezzin(at: adhanIndex).name)", "Voix du muezzin : \(AudioPlayerManager.muezzin(at: adhanIndex).name)"))
                     .font(Theme.isTV ? .system(size: 36) : .title3)
                     .foregroundStyle(.white.opacity(0.85))
 
@@ -41,7 +42,7 @@ struct AdhanFullScreenView: View {
                     audio.stop()
                     onClose()
                 } label: {
-                    Label("إيقاف الأذان", systemImage: "stop.fill")
+                    Label(L.t("إيقاف الأذان", "Arrêter l'adhan"), systemImage: "stop.fill")
                         .font(Theme.bodyFont)
                         .padding(.horizontal, 32)
                         .padding(.vertical, 14)

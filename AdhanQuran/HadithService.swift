@@ -127,14 +127,14 @@ final class HadithService: ObservableObject {
         do {
             let (data, _) = try await URLSession.shared.data(from: collection.url)
             guard let loaded = Self.decode(data) else {
-                errorMessage = "تعذر قراءة أحاديث \(collection.titleAr)."
+                errorMessage = L.t("تعذر قراءة أحاديث \(collection.title).", "Impossible de lire les hadiths de \(collection.title).")
                 return nil
             }
             try? data.write(to: cacheFile, options: .atomic)
             memoryCache[collection.id] = loaded
             return loaded
         } catch {
-            errorMessage = "تعذر جلب أحاديث \(collection.titleAr). تحقق من اتصال الإنترنت وحاول مرة أخرى."
+            errorMessage = L.t("تعذر جلب أحاديث \(collection.title). تحقق من اتصال الإنترنت وحاول مرة أخرى.", "Impossible de télécharger les hadiths de \(collection.title). Vérifie ta connexion internet et réessaie.")
             return nil
         }
     }

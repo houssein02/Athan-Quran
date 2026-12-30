@@ -12,6 +12,7 @@ struct PrayerView: View {
     @AppStorage("adhanIndex") private var adhanIndex = 0
     @AppStorage("adhanEnabled") private var adhanEnabled = true
     @AppStorage("notificationsEnabled") private var notificationsEnabled = true
+    @AppStorage("appLanguage") private var appLanguage = "ar"
 
     @State private var now = Date()
     @State private var lastAdhanPrayerId: String?
@@ -24,7 +25,7 @@ struct PrayerView: View {
                 VStack(spacing: Theme.isTV ? 36 : 20) {
                     header
                     if service.isLoading {
-                        ProgressView("جارٍ جلب المواقيت…")
+                        ProgressView(L.t("جارٍ جلب المواقيت…", "Chargement des horaires…"))
                             .font(Theme.bodyFont)
                     }
                     if let error = service.errorMessage {
@@ -36,7 +37,7 @@ struct PrayerView: View {
                     prayerList
                     if !service.jumuaTimes.isEmpty {
                         HStack {
-                            Text("صلاة الجمعة")
+                            Text(L.t("صلاة الجمعة", "Prière du vendredi"))
                                 .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title3.bold())
                             Spacer()
                             Text(service.jumuaTimes.joined(separator: "  •  "))
@@ -55,7 +56,7 @@ struct PrayerView: View {
                             Text(service.sourceLabel)
                                 .font(Theme.isTV ? .system(size: 28) : .footnote)
                                 .multilineTextAlignment(.center)
-                            Link("صفحة المسجد على Mawaqit", destination: MawaqitService.mosquePageURL)
+                            Link(L.t("صفحة المسجد على Mawaqit", "Page de la mosquée sur Mawaqit"), destination: MawaqitService.mosquePageURL)
                                 .font(Theme.isTV ? .system(size: 28) : .footnote)
                                 .foregroundStyle(Theme.goldLight)
                         }
@@ -64,7 +65,7 @@ struct PrayerView: View {
                 .padding(Theme.isTV ? 60 : 20)
             }
             .islamicScreen()
-            .navigationTitle("مواقيت الصلاة")
+            .navigationTitle(L.t("مواقيت الصلاة", "Horaires de prière"))
         }
         .task {
             if service.prayers.isEmpty {
@@ -97,6 +98,9 @@ struct PrayerView: View {
             notifications.scheduleNextPrayers(
                 service.prayers, enabled: notificationsEnabled)
         }
+        .onChange(of: appLanguage) { _ in
+            Task { await service.loadDefault(city: city, country: country, methodId: methodId) }
+        }
         .onChange(of: notifications.pendingAdhan) { prayer in
             if let prayer {
                 adhanScreenPrayer = prayer
@@ -115,7 +119,7 @@ struct PrayerView: View {
     private var header: some View {
         VStack(spacing: 10) {
             DomeHeader()
-            Text(service.placeName.isEmpty ? "\(city)، \(country)" : service.placeName)
+            Text(service.placeName.isEmpty ? "\(city), \(country)" : service.placeName)
                 .font(Theme.titleFont)
                 .foregroundStyle(Theme.accent)
             if !service.hijriDate.isEmpty {
@@ -124,9 +128,9 @@ struct PrayerView: View {
                     .foregroundStyle(Theme.gold)
             }
             if let next = service.nextPrayer(from: now) {
-                Text("الصلاة القادمة: \(next.nameAr) \(next.timeString)")
+                Text(L.t("الصلاة القادمة: \(next.name) \(next.timeString)", "Prochaine prière : \(next.name) \(next.timeString)"))
                     .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title2.bold())
-                Text("متبقٍ \(countdown(to: next))")
+                Text(L.t("متبقٍ \(countdown(to: next))", "Dans \(countdown(to: next))"))
                     .font(Theme.isTV ? .system(size: 64, weight: .bold, design: .rounded) : .system(size: 40, weight: .bold, design: .rounded))
                     .foregroundStyle(Theme.accent)
                     .monospacedDigit()
@@ -138,7 +142,7 @@ struct PrayerView: View {
                     audio.playAdhan(index: adhanIndex)
                 }
             } label: {
-                Label(audio.isPlaying ? "إيقاف الأذان" : "تشغيل الأذان",
+                Label(audio.isPlaying ? L.t("إيقاف الأذان", "Arrêter l'adhan") : L.t("تشغيل الأذان", "Écouter l'adhan"),
                       systemImage: audio.isPlaying ? "stop.fill" : "play.fill")
                     .font(Theme.bodyFont)
                     .padding(.horizontal, 24)
@@ -158,11 +162,11 @@ struct PrayerView: View {
             ForEach(service.prayers) { prayer in
                 let isNext = service.nextPrayer(from: now)?.id == prayer.id
                 HStack {
-                    Text(prayer.nameAr)
+                    Text(prayer.name)
                         .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title3.bold())
                     Spacer()
                     if let iqama = prayer.iqamaString {
-                        Text("الإقامة \(iqama)")
+                        Text(L.t("الإقامة \(iqama)", "Iqama \(iqama)"))
                             .font(Theme.isTV ? .system(size: 32) : .subheadline)
                             .foregroundStyle(Theme.emerald)
                             .monospacedDigit()

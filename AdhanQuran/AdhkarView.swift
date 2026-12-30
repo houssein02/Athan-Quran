@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AdhkarView: View {
     @State private var searchText = ""
+    @AppStorage("appLanguage") private var appLanguage = "ar"
 
     private var filtered: [AdhkarCategory] {
         guard !searchText.isEmpty else { return AdhkarService.categories }
@@ -22,7 +23,7 @@ struct AdhkarView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(category.title)
                                 .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title3.bold())
-                            Text("\(category.items.count) أذكار")
+                            Text(L.t("\(category.items.count) أذكار", "\(category.items.count) invocations"))
                                 .font(Theme.isTV ? .system(size: 28) : .subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -33,8 +34,8 @@ struct AdhkarView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .islamicScreen()
-            .navigationTitle("الأذكار - حصن المسلم")
-            .searchable(text: $searchText, prompt: "ابحث في الأذكار")
+            .navigationTitle(L.t("الأذكار - حصن المسلم", "Adhkar - Hisn Al-Muslim"))
+            .searchable(text: $searchText, prompt: L.t("ابحث في الأذكار", "Rechercher dans les adhkar"))
         }
     }
 }
@@ -42,6 +43,7 @@ struct AdhkarView: View {
 struct AdhkarCategoryView: View {
     let category: AdhkarCategory
     @State private var counts: [UUID: Int] = [:]
+    @AppStorage("appLanguage") private var appLanguage = "ar"
 
     var body: some View {
         ScrollView {
@@ -65,17 +67,17 @@ struct AdhkarCategoryView: View {
                                 .foregroundStyle(completed ? Theme.accent : .primary)
                             Spacer()
                             if completed {
-                                Label("تم", systemImage: "checkmark.circle.fill")
+                                Label(L.t("تم", "Terminé"), systemImage: "checkmark.circle.fill")
                                     .font(Theme.bodyFont.bold())
                                     .foregroundStyle(Theme.accent)
-                                Button("إعادة") { counts[dhikr.id] = 0 }
+                                Button(L.t("إعادة", "Recommencer")) { counts[dhikr.id] = 0 }
                                     .buttonStyle(.bordered)
                                     .font(Theme.bodyFont)
                             } else {
                                 Button {
                                     counts[dhikr.id] = done + 1
                                 } label: {
-                                    Label("سبّح", systemImage: "hand.tap.fill")
+                                    Label(L.t("سبّح", "Compter"), systemImage: "hand.tap.fill")
                                         .font(Theme.bodyFont.bold())
                                         .padding(.horizontal, 18)
                                         .padding(.vertical, 6)

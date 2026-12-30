@@ -3,6 +3,7 @@ import SwiftUI
 struct QuranView: View {
     @StateObject private var service = QuranService()
     @AppStorage("reciterId") private var reciterId = Reciter.all[0].id
+    @AppStorage("appLanguage") private var appLanguage = "ar"
     @State private var searchText = ""
 
     private var reciter: Reciter {
@@ -24,13 +25,13 @@ struct QuranView: View {
                 reciterPicker
                 if service.isLoading {
                     Spacer()
-                    ProgressView("جارٍ جلب السور…").font(Theme.bodyFont)
+                    ProgressView(L.t("جارٍ جلب السور…", "Chargement des sourates…")).font(Theme.bodyFont)
                     Spacer()
                 } else if let error = service.errorMessage, service.surahs.isEmpty {
                     Spacer()
                     VStack(spacing: 16) {
                         Text(error).font(Theme.bodyFont).foregroundStyle(.red)
-                        Button("إعادة المحاولة") { Task { await service.loadSurahList() } }
+                        Button(L.t("إعادة المحاولة", "Réessayer")) { Task { await service.loadSurahList() } }
                             .buttonStyle(.borderedProminent)
                             .tint(Theme.accent)
                     }
@@ -50,7 +51,7 @@ struct QuranView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(surah.name)
                                         .font(Theme.isTV ? .system(size: 38, weight: .semibold) : .title3.bold())
-                                    Text("\(surah.numberOfAyahs) آية - \(surah.revelationType == "Meccan" ? "مكية" : "مدنية")")
+                                    Text(L.t("\(surah.numberOfAyahs) آية - \(surah.revelationType == "Meccan" ? "مكية" : "مدنية")", "\(surah.numberOfAyahs) versets - \(surah.revelationType == "Meccan" ? "mecquoise" : "médinoise")"))
                                         .font(Theme.isTV ? .system(size: 28) : .subheadline)
                                         .foregroundStyle(.secondary)
                                 }
@@ -64,20 +65,20 @@ struct QuranView: View {
                 }
             }
             .islamicScreen()
-            .navigationTitle("القرآن الكريم")
-            .searchable(text: $searchText, prompt: "ابحث عن سورة")
+            .navigationTitle(L.t("القرآن الكريم", "Le Saint Coran"))
+            .searchable(text: $searchText, prompt: L.t("ابحث عن سورة", "Rechercher une sourate"))
         }
         .task { await service.loadSurahList() }
     }
 
     private var reciterPicker: some View {
         HStack {
-            Label("المقرئ", systemImage: "person.wave.2.fill")
+            Label(L.t("المقرئ", "Récitateur"), systemImage: "person.wave.2.fill")
                 .font(Theme.bodyFont.bold())
                 .foregroundStyle(Theme.accent)
-            Picker("المقرئ", selection: $reciterId) {
+            Picker(L.t("المقرئ", "Récitateur"), selection: $reciterId) {
                 ForEach(Reciter.all) { item in
-                    Text(item.nameAr).tag(item.id)
+                    Text(item.name).tag(item.id)
                 }
             }
             .font(Theme.bodyFont)
@@ -96,6 +97,7 @@ struct SurahDetailView: View {
     @EnvironmentObject private var audio: AudioPlayerManager
     @State private var ayahs: [Ayah] = []
     @State private var isLoading = true
+    @AppStorage("appLanguage") private var appLanguage = "ar"
 
     var body: some View {
         ScrollView {
@@ -108,7 +110,7 @@ struct SurahDetailView: View {
                     Button {
                         audio.playSurah(ayahs, surahName: surah.name, reciter: reciter)
                     } label: {
-                        Label("تلاوة السورة كاملة", systemImage: "play.fill")
+                        Label(L.t("تلاوة السورة كاملة", "Écouter toute la sourate"), systemImage: "play.fill")
                             .font(Theme.bodyFont)
                     }
                     .buttonStyle(.borderedProminent)
@@ -119,7 +121,7 @@ struct SurahDetailView: View {
                         Button {
                             audio.stop()
                         } label: {
-                            Label("إيقاف", systemImage: "stop.fill")
+                            Label(L.t("إيقاف", "Arrêter"), systemImage: "stop.fill")
                                 .font(Theme.bodyFont)
                         }
                         .buttonStyle(.bordered)
@@ -133,7 +135,7 @@ struct SurahDetailView: View {
                 }
 
                 if isLoading {
-                    ProgressView("جارٍ جلب الآيات…").font(Theme.bodyFont)
+                    ProgressView(L.t("جارٍ جلب الآيات…", "Chargement des versets…")).font(Theme.bodyFont)
                 }
 
                 ForEach(ayahs) { ayah in
@@ -144,14 +146,14 @@ struct SurahDetailView: View {
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         HStack {
-                            Text("الآية \(ayah.numberInSurah)")
+                            Text(L.t("الآية \(ayah.numberInSurah)", "Verset \(ayah.numberInSurah)"))
                                 .font(Theme.isTV ? .system(size: 28) : .subheadline)
                                 .foregroundStyle(Theme.gold)
                             Spacer()
                             Button {
                                 audio.playAyah(ayah, surahName: surah.name, reciter: reciter)
                             } label: {
-                                Label("استمع", systemImage: "speaker.wave.2.fill")
+                                Label(L.t("استمع", "Écouter"), systemImage: "speaker.wave.2.fill")
                                     .font(Theme.bodyFont)
                             }
                             .buttonStyle(.bordered)

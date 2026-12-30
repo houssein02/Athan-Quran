@@ -6,6 +6,34 @@ import UIKit
 /// الواجهة 1 التي اختارها Hosit : vert émeraude foncé et doré,
 /// coupole et croissant, cartes crème, ornements islamiques légers.
 /// Contrast: cream text on deep green, dark green text on cream cards.
+/// Thèmes visuels au choix dans les réglages (section Choix du thème).
+/// Choix sauvegardé dans UserDefaults ("themeChoice"), appliqué tout de
+/// suite à toute l'application, compatible mode clair et mode sombre.
+enum ThemeChoice: String, CaseIterable, Identifiable {
+    case emeraldGold    // vert émeraude et doré (thème actuel, الواجهة 1)
+    case nightBlueGold  // bleu nuit et doré
+    case creamLight     // crème clair et doré doux
+    case blackGold      // noir et doré
+    var id: String { rawValue }
+    var nameAr: String {
+        switch self {
+        case .emeraldGold: return "أخضر زمردي وذهبي"
+        case .nightBlueGold: return "أزرق ليلي وذهبي"
+        case .creamLight: return "كريمي فاتح"
+        case .blackGold: return "أسود وذهبي"
+        }
+    }
+    var nameFr: String {
+        switch self {
+        case .emeraldGold: return "Vert émeraude et doré"
+        case .nightBlueGold: return "Bleu nuit et doré"
+        case .creamLight: return "Crème clair"
+        case .blackGold: return "Noir et doré"
+        }
+    }
+    var name: String { L.t(nameAr, nameFr) }
+}
+
 enum Theme {
     /// Couleur qui suit le mode clair / sombre choisi dans les réglages
     /// (preferredColorScheme) ou le système en mode automatique.
@@ -19,28 +47,82 @@ enum Theme {
         #endif
     }
 
+    static var choice: ThemeChoice {
+        ThemeChoice(rawValue: UserDefaults.standard.string(forKey: "themeChoice") ?? "")
+            ?? .emeraldGold
+    }
+
     static let deepGreen = Color(red: 0.00, green: 0.20, blue: 0.16)   // vert de marque
     static let cream = Color(red: 0.98, green: 0.96, blue: 0.90)
-    // Palette sombre : fond vert émeraude foncé, cartes vertes, texte crème.
-    // Palette claire : fond crème, cartes blanches crème, texte vert foncé.
-    // Doré et émeraude assombris en clair, éclaircis en sombre, pour le contraste.
-    static let emerald = dynamic(light: Color(red: 0.02, green: 0.35, blue: 0.27),
-                                 dark: Color(red: 0.30, green: 0.78, blue: 0.62))
-    static let accent = emerald
-    static let gold = dynamic(light: Color(red: 0.58, green: 0.42, blue: 0.10),
-                              dark: Color(red: 0.83, green: 0.64, blue: 0.28))
-    static let goldLight = dynamic(light: Color(red: 0.82, green: 0.65, blue: 0.30),
-                                   dark: Color(red: 0.95, green: 0.84, blue: 0.55))
-    static let card = dynamic(light: Color(red: 1.00, green: 0.99, blue: 0.95),
-                              dark: Color(red: 0.04, green: 0.26, blue: 0.21))
-    static let background = dynamic(light: Color(red: 0.97, green: 0.95, blue: 0.88),
-                                    dark: deepGreen)
-    static let backgroundAlt = dynamic(light: Color(red: 0.91, green: 0.89, blue: 0.79),
-                                       dark: Color(red: 0.01, green: 0.28, blue: 0.22))
-    static let inkOnCream = dynamic(light: Color(red: 0.05, green: 0.18, blue: 0.14),
-                                    dark: cream)          // texte sur carte
-    static let inkOnGreen = dynamic(light: Color(red: 0.05, green: 0.18, blue: 0.14),
-                                    dark: cream)          // texte sur fond
+
+    // Palettes par thème, chacune en clair et en sombre, contraste soigné :
+    // texte foncé sur cartes claires, texte crème sur fond sombre.
+    private static func palette(
+        _ emerald: (Color, Color), _ blue: (Color, Color),
+        _ creamTheme: (Color, Color), _ black: (Color, Color)) -> Color {
+        switch choice {
+        case .emeraldGold: return dynamic(light: emerald.0, dark: emerald.1)
+        case .nightBlueGold: return dynamic(light: blue.0, dark: blue.1)
+        case .creamLight: return dynamic(light: creamTheme.0, dark: creamTheme.1)
+        case .blackGold: return dynamic(light: black.0, dark: black.1)
+        }
+    }
+    private static func c(_ r: Double, _ g: Double, _ b: Double) -> Color {
+        Color(red: r, green: g, blue: b)
+    }
+
+    static var emerald: Color { palette(
+        (c(0.02, 0.35, 0.27), c(0.30, 0.78, 0.62)),
+        (c(0.05, 0.22, 0.45), c(0.45, 0.68, 0.95)),
+        (c(0.45, 0.32, 0.12), c(0.85, 0.70, 0.45)),
+        (c(0.25, 0.20, 0.08), c(0.90, 0.74, 0.38))) }
+    static var accent: Color { emerald }
+    static var gold: Color { palette(
+        (c(0.58, 0.42, 0.10), c(0.83, 0.64, 0.28)),
+        (c(0.58, 0.42, 0.10), c(0.85, 0.68, 0.32)),
+        (c(0.62, 0.45, 0.18), c(0.88, 0.72, 0.42)),
+        (c(0.55, 0.40, 0.08), c(0.90, 0.72, 0.30))) }
+    static var goldLight: Color { palette(
+        (c(0.82, 0.65, 0.30), c(0.95, 0.84, 0.55)),
+        (c(0.82, 0.65, 0.30), c(0.96, 0.86, 0.58)),
+        (c(0.85, 0.70, 0.42), c(0.95, 0.86, 0.62)),
+        (c(0.80, 0.62, 0.25), c(0.97, 0.88, 0.58))) }
+    static var card: Color { palette(
+        (c(1.00, 0.99, 0.95), c(0.04, 0.26, 0.21)),
+        (c(0.97, 0.98, 1.00), c(0.05, 0.12, 0.28)),
+        (c(1.00, 0.98, 0.92), c(0.20, 0.16, 0.10)),
+        (c(0.98, 0.96, 0.90), c(0.10, 0.09, 0.07))) }
+    static var background: Color { palette(
+        (c(0.97, 0.95, 0.88), deepGreen),
+        (c(0.92, 0.94, 0.98), c(0.02, 0.05, 0.16)),
+        (c(0.98, 0.95, 0.87), c(0.14, 0.11, 0.07)),
+        (c(0.94, 0.92, 0.86), c(0.03, 0.03, 0.03))) }
+    static var backgroundAlt: Color { palette(
+        (c(0.91, 0.89, 0.79), c(0.01, 0.28, 0.22)),
+        (c(0.85, 0.89, 0.96), c(0.04, 0.10, 0.24)),
+        (c(0.93, 0.88, 0.75), c(0.22, 0.18, 0.11)),
+        (c(0.88, 0.85, 0.78), c(0.09, 0.08, 0.06))) }
+    static var inkOnCream: Color { palette(
+        (c(0.05, 0.18, 0.14), cream),
+        (c(0.04, 0.10, 0.24), c(0.95, 0.96, 1.00)),
+        (c(0.25, 0.18, 0.08), c(0.97, 0.94, 0.86)),
+        (c(0.10, 0.09, 0.06), c(0.97, 0.94, 0.86))) }
+    static var inkOnGreen: Color { inkOnCream }
+
+    /// Couleurs d'aperçu d'un thème dans les réglages :
+    /// fond, carte, accent, doré (version sombre, la plus parlante).
+    static func previewColors(_ theme: ThemeChoice) -> [Color] {
+        switch theme {
+        case .emeraldGold:
+            return [deepGreen, c(0.04, 0.26, 0.21), c(0.30, 0.78, 0.62), c(0.83, 0.64, 0.28)]
+        case .nightBlueGold:
+            return [c(0.02, 0.05, 0.16), c(0.05, 0.12, 0.28), c(0.45, 0.68, 0.95), c(0.85, 0.68, 0.32)]
+        case .creamLight:
+            return [c(0.98, 0.95, 0.87), c(1.00, 0.98, 0.92), c(0.62, 0.45, 0.18), c(0.85, 0.70, 0.42)]
+        case .blackGold:
+            return [c(0.03, 0.03, 0.03), c(0.10, 0.09, 0.07), c(0.90, 0.74, 0.38), c(0.97, 0.88, 0.58)]
+        }
+    }
 
     static var isTV: Bool {
         #if os(tvOS)

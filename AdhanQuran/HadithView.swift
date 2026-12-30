@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HadithView: View {
     @StateObject private var service = HadithService()
+    @AppStorage("appLanguage") private var appLanguage = "ar"
     @State private var dailyIndex = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0
 
     private var dailyHadith: Hadith {
@@ -13,7 +14,7 @@ struct HadithView: View {
             ScrollView {
                 VStack(spacing: Theme.isTV ? 32 : 18) {
                     dailyCard
-                    Text("كتب الحديث - البخاري ومسلم كاملان أولًا")
+                    Text(L.t("كتب الحديث - البخاري ومسلم كاملان أولًا", "Livres de hadiths - Bukhari et Muslim complets en premier"))
                         .font(Theme.isTV ? .system(size: 38, weight: .bold) : .headline)
                         .foregroundStyle(Theme.goldLight)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -27,14 +28,14 @@ struct HadithView: View {
                                     .foregroundStyle(collection.isSahih ? Theme.gold : Theme.emerald)
                                     .frame(width: Theme.isTV ? 70 : 44)
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(collection.titleAr)
+                                    Text(collection.title)
                                         .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title3.bold())
-                                    Text("\(collection.authorAr) - \(collection.expectedCount) حديث")
+                                    Text(L.t("\(collection.author) - \(collection.expectedCount) حديث", "\(collection.author) - \(collection.expectedCount) hadiths"))
                                         .font(Theme.isTV ? .system(size: 28) : .subheadline)
                                         .foregroundStyle(Theme.inkOnCream.opacity(0.7))
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.left")
+                                Image(systemName: L.isFrench ? "chevron.right" : "chevron.left")
                                     .foregroundStyle(Theme.gold)
                             }
                             .padding(Theme.isTV ? 32 : 18)
@@ -42,7 +43,7 @@ struct HadithView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    Text("الأحاديث تُجلب عند أول فتح لكل كتاب ثم تُحفظ في الجهاز. مسند أحمد غير كامل في هذا المصدر.")
+                    Text(L.t("الأحاديث تُجلب عند أول فتح لكل كتاب ثم تُحفظ في الجهاز. مسند أحمد غير كامل في هذا المصدر.", "Les hadiths sont téléchargés à la première ouverture de chaque livre, puis gardés dans l'appareil. Le Musnad Ahmad est incomplet dans cette source."))
                         .font(Theme.isTV ? .system(size: 26) : .footnote)
                         .foregroundStyle(Theme.inkOnGreen.opacity(0.8))
                         .multilineTextAlignment(.center)
@@ -50,26 +51,26 @@ struct HadithView: View {
                 .padding(Theme.isTV ? 60 : 20)
             }
             .islamicScreen()
-            .navigationTitle("الأحاديث النبوية")
+            .navigationTitle(L.t("الأحاديث النبوية", "Hadiths du Prophète"))
         }
     }
 
     private var dailyCard: some View {
         VStack(spacing: 14) {
-            Label("حديث اليوم", systemImage: "sun.max.fill")
+            Label(L.t("حديث اليوم", "Hadith du jour"), systemImage: "sun.max.fill")
                 .font(Theme.bodyFont.bold())
                 .foregroundStyle(Theme.gold)
-            Text("قال رسول الله صلى الله عليه وسلم:")
+            Text(L.t("قال رسول الله صلى الله عليه وسلم:", "Le Messager d'Allah a dit :"))
                 .font(Theme.bodyFont)
                 .foregroundStyle(Theme.inkOnCream.opacity(0.7))
             Text("«\(dailyHadith.text)»")
                 .font(Theme.isTV ? .system(size: 42, weight: .medium) : .title3.weight(.medium))
                 .lineSpacing(Theme.isTV ? 16 : 8)
                 .multilineTextAlignment(.center)
-            Text("عن \(dailyHadith.narrator) - \(dailyHadith.source)")
+            Text(L.t("عن \(dailyHadith.narrator) - \(dailyHadith.source)", "\(dailyHadith.narrator) - \(dailyHadith.source)"))
                 .font(Theme.bodyFont)
                 .foregroundStyle(Theme.emerald)
-            Button("حديث آخر") { dailyIndex += 1 }
+            Button(L.t("حديث آخر", "Autre hadith")) { dailyIndex += 1 }
                 .buttonStyle(.bordered)
                 .tint(Theme.emerald)
                 .font(Theme.bodyFont)
@@ -85,6 +86,7 @@ struct HadithCollectionView: View {
     @ObservedObject var service: HadithService
     @State private var loaded: LoadedCollection?
     @State private var searchText = ""
+    @AppStorage("appLanguage") private var appLanguage = "ar"
 
     private var searchResults: [CollectionHadith] {
         guard let loaded, searchText.count >= 3 else { return [] }
@@ -99,14 +101,14 @@ struct HadithCollectionView: View {
             if service.isLoading && loaded == nil {
                 VStack(spacing: 16) {
                     ProgressView().tint(Theme.gold)
-                    Text("جارٍ جلب \(collection.titleAr) كاملًا…")
+                    Text(L.t("جارٍ جلب \(collection.title) كاملًا…", "Téléchargement de \(collection.title) complet…"))
                         .font(Theme.bodyFont)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let error = service.errorMessage, loaded == nil {
                 VStack(spacing: 16) {
                     Text(error).font(Theme.bodyFont).multilineTextAlignment(.center)
-                    Button("إعادة المحاولة") {
+                    Button(L.t("إعادة المحاولة", "Réessayer")) {
                         Task { loaded = await service.load(collection) }
                     }
                     .buttonStyle(.borderedProminent)
@@ -144,7 +146,7 @@ struct HadithCollectionView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(chapter.arabic)
                                         .font(Theme.isTV ? .system(size: 36, weight: .semibold) : .title3.bold())
-                                    Text("\(loaded.hadiths(inChapter: chapter.id).count) حديث")
+                                    Text(L.t("\(loaded.hadiths(inChapter: chapter.id).count) حديث", "\(loaded.hadiths(inChapter: chapter.id).count) hadiths"))
                                         .font(Theme.isTV ? .system(size: 26) : .subheadline)
                                         .foregroundStyle(Theme.inkOnGreen.opacity(0.75))
                                 }
@@ -160,8 +162,8 @@ struct HadithCollectionView: View {
             }
         }
         .islamicScreen()
-        .navigationTitle(collection.titleAr)
-        .searchable(text: $searchText, prompt: "ابحث في \(collection.titleAr)")
+        .navigationTitle(collection.title)
+        .searchable(text: $searchText, prompt: L.t("ابحث في \(collection.title)", "Rechercher dans \(collection.title)"))
         .task {
             if loaded == nil { loaded = await service.load(collection) }
         }
@@ -173,7 +175,7 @@ struct HadithCollectionView: View {
                 .font(Theme.isTV ? .system(size: 34) : .body)
                 .lineSpacing(Theme.isTV ? 14 : 6)
                 .lineLimit(4)
-            Text("\(collection.titleAr) - \(chapterTitle) - حديث رقم \(hadith.idInBook)")
+            Text(L.t("\(collection.title) - \(chapterTitle) - حديث رقم \(hadith.idInBook)", "\(collection.title) - \(chapterTitle) - hadith n° \(hadith.idInBook)"))
                 .font(Theme.isTV ? .system(size: 26) : .subheadline)
                 .foregroundStyle(Theme.goldLight)
         }
@@ -182,6 +184,7 @@ struct HadithCollectionView: View {
 }
 
 struct HadithChapterView: View {
+    @AppStorage("appLanguage") private var appLanguage = "ar"
     let collection: HadithCollection
     let chapter: HadithChapter
     let hadiths: [CollectionHadith]
@@ -196,7 +199,7 @@ struct HadithChapterView: View {
                         .font(Theme.isTV ? .system(size: 34) : .body)
                         .lineSpacing(Theme.isTV ? 14 : 6)
                         .lineLimit(4)
-                    Text("حديث رقم \(hadith.idInBook)")
+                    Text(L.t("حديث رقم \(hadith.idInBook)", "Hadith n° \(hadith.idInBook)"))
                         .font(Theme.isTV ? .system(size: 26) : .subheadline)
                         .foregroundStyle(Theme.goldLight)
                 }
@@ -212,6 +215,7 @@ struct HadithChapterView: View {
 }
 
 struct HadithDetailView: View {
+    @AppStorage("appLanguage") private var appLanguage = "ar"
     let collection: HadithCollection
     let chapterTitle: String
     let hadith: CollectionHadith
@@ -225,11 +229,11 @@ struct HadithDetailView: View {
                         .font(Theme.isTV ? .system(size: 40) : .title3)
                         .lineSpacing(Theme.isTV ? 18 : 10)
                     Divider().background(Theme.gold)
-                    Text("المصدر: \(collection.titleAr) - \(chapterTitle) - حديث رقم \(hadith.idInBook)")
+                    Text(L.t("المصدر: \(collection.title) - \(chapterTitle) - حديث رقم \(hadith.idInBook)", "Source : \(collection.title) - \(chapterTitle) - hadith n° \(hadith.idInBook)"))
                         .font(Theme.bodyFont.bold())
                         .foregroundStyle(Theme.emerald)
                     if collection.isSahih {
-                        Label("حديث صحيح", systemImage: "checkmark.seal.fill")
+                        Label(L.t("حديث صحيح", "Hadith authentique"), systemImage: "checkmark.seal.fill")
                             .font(Theme.bodyFont.bold())
                             .foregroundStyle(Theme.gold)
                     }
@@ -241,6 +245,6 @@ struct HadithDetailView: View {
             .padding(Theme.isTV ? 60 : 20)
         }
         .islamicScreen()
-        .navigationTitle("حديث رقم \(hadith.idInBook)")
+        .navigationTitle(L.t("حديث رقم \(hadith.idInBook)", "Hadith n° \(hadith.idInBook)"))
     }
 }

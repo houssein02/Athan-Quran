@@ -81,7 +81,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     func playAdhan(index: Int = 0) {
         let muezzin = Self.muezzin(at: index)
         guard let url = URL(string: muezzin.url) else { return }
-        play(urls: [url], title: "أذان \(muezzin.nameAr)")
+        play(urls: [url], title: L.t("أذان \(muezzin.name)", "Adhan - \(muezzin.name)"))
     }
 
     /// Preview one muezzin's adhan from the settings list.
@@ -95,13 +95,13 @@ final class AudioPlayerManager: NSObject, ObservableObject {
 
     func playAyah(_ ayah: Ayah, surahName: String, reciter: Reciter) {
         guard let url = reciter.ayahAudioURL(globalAyahNumber: ayah.number) else { return }
-        play(urls: [url], title: "\(surahName) - الآية \(ayah.numberInSurah) - \(reciter.nameAr)")
+        play(urls: [url], title: L.t("\(surahName) - الآية \(ayah.numberInSurah) - \(reciter.name)", "\(surahName) - verset \(ayah.numberInSurah) - \(reciter.name)"))
     }
 
     func playSurah(_ ayahs: [Ayah], surahName: String, reciter: Reciter) {
         let urls = ayahs.compactMap { reciter.ayahAudioURL(globalAyahNumber: $0.number) }
         guard !urls.isEmpty else { return }
-        play(urls: urls, title: "\(surahName) - \(reciter.nameAr)")
+        play(urls: urls, title: "\(surahName) - \(reciter.name)")
     }
 
     func stop() {

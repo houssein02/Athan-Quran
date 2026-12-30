@@ -53,12 +53,12 @@ final class PrayerService: NSObject, ObservableObject {
     }
 
     private func applyMosqueTimes(_ mosque: MosqueTimes) {
-        placeName = "مسجد Guyancourt UMG"
+        placeName = L.t("مسجد Guyancourt UMG", "Mosquée Guyancourt UMG")
         isMosqueTimes = true
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "ar")
         formatter.dateFormat = "HH:mm"
-        sourceLabel = "Horaires de la mosquée Guyancourt (Mawaqit) - مواقيت مسجد Guyancourt كما في Mawaqit، آخر تحديث \(formatter.string(from: mosque.fetchedAt))"
+        sourceLabel = L.t("مواقيت مسجد Guyancourt كما في Mawaqit، آخر تحديث \(formatter.string(from: mosque.fetchedAt))", "Horaires de la mosquée Guyancourt (Mawaqit), mis à jour à \(formatter.string(from: mosque.fetchedAt))")
         jumuaTimes = [mosque.jumua, mosque.jumua2].compactMap { $0 }
         let rows: [(String, String, String, Int?)] = [
             ("Fajr", "الفجر", mosque.fajr, 0),
@@ -77,7 +77,7 @@ final class PrayerService: NSObject, ObservableObject {
             return PrayerTime(id: id, nameAr: nameAr, timeString: raw,
                               date: date, iqamaString: iqama)
         }
-        errorMessage = prayers.isEmpty ? "تعذر قراءة مواقيت المسجد." : nil
+        errorMessage = prayers.isEmpty ? L.t("تعذر قراءة مواقيت المسجد.", "Impossible de lire les horaires de la mosquée.") : nil
     }
 
     /// Réglages de la mosquée Guyancourt UMG observés sur Mawaqit le
@@ -114,10 +114,10 @@ final class PrayerService: NSObject, ObservableObject {
                               timeString: String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0),
                               date: date, iqamaString: iqama)
         }
-        placeName = "مسجد Guyancourt UMG"
+        placeName = L.t("مسجد Guyancourt UMG", "Mosquée Guyancourt UMG")
         isMosqueTimes = true
         jumuaTimes = ["12:20", "13:15"]
-        sourceLabel = "Horaires selon les réglages de la mosquée Guyancourt (Mawaqit) - مواقيت حسب إعدادات مسجد Guyancourt في Mawaqit"
+        sourceLabel = L.t("مواقيت حسب إعدادات مسجد Guyancourt في Mawaqit", "Horaires selon les réglages de la mosquée Guyancourt (Mawaqit)")
     }
 
     /// Iqama Mawaqit : soit "HH:MM", soit "+N" minutes après l'adhan.
@@ -149,7 +149,7 @@ final class PrayerService: NSObject, ObservableObject {
               let decoded = try? JSONDecoder().decode(AladhanResponse.self, from: data),
               let hijri = decoded.data.date?.hijri
         else { return }
-        hijriDate = "\(hijri.day) \(hijri.month.ar) \(hijri.year) هـ"
+        hijriDate = L.t("\(hijri.day) \(hijri.month.ar) \(hijri.year) هـ", "\(hijri.day) \(hijri.month.en) \(hijri.year) H")
     }
 
     func loadByCity(city: String, country: String, methodId: Int) async {
@@ -160,7 +160,7 @@ final class PrayerService: NSObject, ObservableObject {
             URLQueryItem(name: "country", value: country),
             URLQueryItem(name: "method", value: String(methodId))
         ]
-        placeName = "\(city)، \(country)"
+        placeName = "\(city), \(country)"
         await fetch(url: components.url)
     }
 
@@ -174,7 +174,7 @@ final class PrayerService: NSObject, ObservableObject {
             isLoading = true
             locationManager.requestLocation()
         default:
-            errorMessage = "إذن الموقع غير مفعّل. فعّله من الإعدادات أو اختر مدينة يدويًا."
+            errorMessage = L.t("إذن الموقع غير مفعّل. فعّله من الإعدادات أو اختر مدينة يدويًا.", "La localisation n'est pas activée. Active-la dans les réglages ou choisis une ville à la main.")
         }
     }
 
@@ -193,7 +193,7 @@ final class PrayerService: NSObject, ObservableObject {
             URLQueryItem(name: "longitude", value: String(longitude)),
             URLQueryItem(name: "method", value: String(methodId))
         ]
-        placeName = "موقعي الحالي"
+        placeName = L.t("موقعي الحالي", "Ma position actuelle")
         await fetch(url: components.url)
     }
 
@@ -219,17 +219,17 @@ final class PrayerService: NSObject, ObservableObject {
                 return PrayerTime(id: id, nameAr: nameAr, timeString: String(raw.prefix(5)), date: date)
             }
             if let hijri = decoded.data.date?.hijri {
-                hijriDate = "\(hijri.day) \(hijri.month.ar) \(hijri.year) هـ"
+                hijriDate = L.t("\(hijri.day) \(hijri.month.ar) \(hijri.year) هـ", "\(hijri.day) \(hijri.month.en) \(hijri.year) H")
             }
             if prayers.isEmpty {
-                errorMessage = "لم يتم العثور على مواقيت لهذه المدينة. تحقق من الاسم."
+                errorMessage = L.t("لم يتم العثور على مواقيت لهذه المدينة. تحقق من الاسم.", "Aucun horaire trouvé pour cette ville. Vérifie le nom.")
             } else if sourceLabel.isEmpty || !isMosqueTimes {
                 isMosqueTimes = false
                 jumuaTimes = []
-                sourceLabel = "مواقيت محسوبة، ليست مواقيت مسجد."
+                sourceLabel = L.t("مواقيت محسوبة، ليست مواقيت مسجد.", "Horaires calculés, pas ceux d'une mosquée.")
             }
         } catch {
-            errorMessage = "تعذر جلب المواقيت. تحقق من اتصال الإنترنت وحاول مرة أخرى."
+            errorMessage = L.t("تعذر جلب المواقيت. تحقق من اتصال الإنترنت وحاول مرة أخرى.", "Impossible de charger les horaires. Vérifie ta connexion internet et réessaie.")
         }
     }
 
@@ -258,7 +258,7 @@ extension PrayerService: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         Task { @MainActor in
             isLoading = false
-            errorMessage = "تعذر تحديد الموقع. اختر مدينة يدويًا."
+            errorMessage = L.t("تعذر تحديد الموقع. اختر مدينة يدويًا.", "Impossible de trouver ta position. Choisis une ville à la main.")
         }
     }
 
@@ -287,7 +287,7 @@ private struct AladhanResponse: Decodable {
         }
         struct DateInfo: Decodable {
             struct Hijri: Decodable {
-                struct Month: Decodable { let ar: String }
+                struct Month: Decodable { let ar: String; let en: String }
                 let day: String
                 let month: Month
                 let year: String

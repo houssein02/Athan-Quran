@@ -20,7 +20,7 @@ final class QuranService: ObservableObject {
             let decoded = try JSONDecoder().decode(SurahListResponse.self, from: data)
             surahs = decoded.data
         } catch {
-            errorMessage = "تعذر جلب قائمة السور. تحقق من اتصال الإنترنت."
+            errorMessage = L.t("تعذر جلب قائمة السور. تحقق من اتصال الإنترنت.", "Impossible de charger la liste des sourates. Vérifie ta connexion internet.")
         }
     }
 
@@ -34,7 +34,7 @@ final class QuranService: ObservableObject {
             ayahCache[surahNumber] = ayahs
             return ayahs
         } catch {
-            errorMessage = "تعذر جلب آيات السورة. تحقق من اتصال الإنترنت."
+            errorMessage = L.t("تعذر جلب آيات السورة. تحقق من اتصال الإنترنت.", "Impossible de charger les versets de la sourate. Vérifie ta connexion internet.")
             return []
         }
     }

@@ -92,8 +92,8 @@ final class NotificationManager: NSObject, ObservableObject {
             for (prayer, date) in upcoming {
                 self.addNotification(
                     identifier: "\(self.identifierPrefix)\(prayer.id)-\(Int(date.timeIntervalSince1970))",
-                    title: "حان وقت صلاة \(prayer.nameAr)",
-                    body: "أذان \(prayer.nameAr) الساعة \(prayer.timeString) — مسجد Guyancourt UMG",
+                    title: L.t("حان وقت صلاة \(prayer.name)", "C'est l'heure de la prière \(prayer.name)"),
+                    body: L.t("أذان \(prayer.name) الساعة \(prayer.timeString) — مسجد Guyancourt UMG", "Adhan \(prayer.name) à \(prayer.timeString) — mosquée Guyancourt UMG"),
                     date: date,
                     userInfo: [
                         "kind": "adhan",
@@ -108,8 +108,8 @@ final class NotificationManager: NSObject, ObservableObject {
                    reminderDate > now {
                     self.addNotification(
                         identifier: "reminder-\(prayer.id)-\(Int(date.timeIntervalSince1970))",
-                        title: "تذكير بصلاة \(prayer.nameAr)",
-                        body: "بقي \(reminderMinutes) دقيقة على أذان \(prayer.nameAr) الساعة \(prayer.timeString)",
+                        title: L.t("تذكير بصلاة \(prayer.name)", "Rappel de la prière \(prayer.name)"),
+                        body: L.t("بقي \(reminderMinutes) دقيقة على أذان \(prayer.name) الساعة \(prayer.timeString)", "Plus que \(reminderMinutes) minutes avant l'adhan \(prayer.name) à \(prayer.timeString)"),
                         date: reminderDate,
                         userInfo: ["kind": "reminder", "prayerId": prayer.id])
                 }
@@ -119,8 +119,8 @@ final class NotificationManager: NSObject, ObservableObject {
                    iqamaDate > now, iqamaDate > date {
                     self.addNotification(
                         identifier: "iqama-\(prayer.id)-\(Int(date.timeIntervalSince1970))",
-                        title: "إقامة صلاة \(prayer.nameAr)",
-                        body: "إقامة \(prayer.nameAr) الآن الساعة \(iqama) — مسجد Guyancourt UMG",
+                        title: L.t("إقامة صلاة \(prayer.name)", "Iqama de la prière \(prayer.name)"),
+                        body: L.t("إقامة \(prayer.name) الآن الساعة \(iqama) — مسجد Guyancourt UMG", "Iqama \(prayer.name) maintenant à \(iqama) — mosquée Guyancourt UMG"),
                         date: iqamaDate,
                         userInfo: ["kind": "iqama", "prayerId": prayer.id])
                 }

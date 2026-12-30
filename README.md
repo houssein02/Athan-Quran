@@ -4,14 +4,14 @@
 
 ## ماذا يحتوي التطبيق؟
 
-- **مواقيت الصلاة**: الفجر، الشروق، الظهر، العصر، المغرب، العشاء، مع التاريخ الهجري والعد التنازلي للصلاة القادمة. المواقيت من Aladhan API العامة (api.aladhan.com) بدون مفتاح. يمكنك اختيار المدينة والدولة يدويًا، أو زر «استخدام موقعي»، واختيار طريقة الحساب (الافتراضية: فرنسا).
+- **مواقيت الصلاة**: افتراضيًا **مواقيت مسجد Guyancourt UMG كما في Mawaqit** (الأذان والإقامة وصلاة الجمعة)، تُقرأ من صفحة المسجد العامة على Mawaqit وتُحفظ لليوم. على Apple TV، وعلى الآيفون إن تعذرت القراءة، تُحسب المواقيت حسب إعدادات مسجد Guyancourt في Mawaqit كما لوحظت في 30 ديسمبر 2026: الفجر -4 دقائق، الظهر +5، المغرب +3 عن حساب فرنسا UOIF، العشاء ثابتة 19:30 في الشتاء (نوفمبر إلى فبراير)، الإقامة بعد الأذان بـ7 دقائق للفجر و5 دقائق لغيره، الجمعة 12:20 و13:15. مكتوب في التطبيق أنها حسب إعدادات المسجد، وليست قراءة مباشرة. يمكنك اختيار مدينة أخرى في العالم وطريقة الحساب، أو زر «استخدام موقعي».
 - **الأذان**: زر تشغيل يدوي، وشاشة أذان كاملة مع الصوت تلقائيًا عند دخول الوقت **أثناء فتح التطبيق** أو عند فتحه من إشعار. **إشعارات محلية** للصلوات الخمس القادمة باسم الصلاة ووقتها ومسجد Guyancourt UMG.
 - **اختيار المؤذن**: 13 صوت أذان لمؤذنين معروفين ومساجد مشهورة، مع زر «سماع» تجريبي لكل مؤذن في الإعدادات. يُحفظ اختيارك في الجهاز ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة (انظر قسم «اختيار المؤذن» أدناه).
 - **القرآن الكريم**: السور الـ114 كاملة مع الآيات بالعربية من AlQuran Cloud API العامة (api.alquran.cloud)، بحث بالاسم أو الرقم.
 - **التلاوة الصوتية**: اختيار المقرئ (مشاري العفاسي، عبد الباسط، الحصري، المنشاوي، ماهر المعيقلي، الشاطري، عبد الله بصفر، الحذيفي، العجمي، محمد جبريل)، تلاوة سورة كاملة أو آية واحدة.
-- **الأحاديث النبوية**: حديث اليوم + 20 حديثًا صحيحًا مشهورًا مع الراوي والمصدر (بيانات محلية).
-- **الأذكار**: الصباح، المساء، بعد الصلاة، النوم، مع عداد تكرار وشريط تقدم (بيانات محلية).
-- واجهة عربية RTL، خط كبير على Apple TV وتنقل بالريموت.
+- **الأحاديث النبوية**: **صحيح البخاري كاملًا (7277 حديثًا، 97 كتابًا) وصحيح مسلم كاملًا (7459 حديثًا، 57 كتابًا)** أولًا، ثم أبو داود والترمذي والنسائي وابن ماجه وموطأ مالك والدارمي ورياض الصالحين وغيرها: 17 كتابًا و50884 حديثًا. تنقل بالكتاب، بحث بالعربية داخل الكتاب المفتوح، مرجع دقيق لكل حديث. تُجلب عند أول فتح ثم تُحفظ في الجهاز. تنبيه صادق: مسند أحمد غير كامل في هذا المصدر (1374 حديثًا فقط).
+- **الأذكار**: **حصن المسلم كاملًا: 133 فئة و302 ذكرًا** مع عدد التكرار والمرجع لكل ذكر، عداد وشريط تقدم وبحث، مدمج في التطبيق ويعمل دون إنترنت.
+- **الواجهة**: أخضر زمردي غامق وذهبي، قبة وهلال، بطاقات كريمية، زخارف إسلامية خفيفة، عربي RTL، خط كبير على Apple TV وتنقل بالريموت. أيقونة التطبيق: مئذنة وهلال ذهبيان على أخضر.
 
 لا مفاتيح API، لا حسابات، لا تتبع. يحتاج التطبيق اتصال إنترنت للمواقيت والقرآن والتلاوة والأذان.
 
@@ -152,6 +152,15 @@ En toute honnêteté :
 - Les sons sont diffusés depuis Internet à la lecture : une connexion est nécessaire, aucun fichier d'adhan n'est intégré à l'application.
 - Tous les liens ont été vérifiés le 30 décembre 2026 (réponse réussie, fichiers audio MP3), mais leur disponibilité dépend des hébergeurs (Islamic Network / AlAdhan et Internet Archive), et les droits des enregistrements appartiennent à leurs propriétaires. Usage personnel prévu ; pour une publication commerciale, vérifiez les droits de chaque enregistrement.
 - Le son de la notification elle-même reste le son par défaut du système ; la voix du muezzin choisi s'entend à l'ouverture de l'application (manuellement, depuis la notification, ou si elle est déjà ouverte), car un son de notification personnalisé doit être un fichier intégré à l'application, de moins de 30 secondes.
+
+
+## Nouveautés version 1.1
+
+- **Horaires Mawaqit Guyancourt** : par défaut, les horaires exacts de la mosquée Guyancourt UMG comme sur Mawaqit (adhan, iqama, vendredi), lus sur la page publique de la mosquée et gardés pour la journée. Sur Apple TV, et sur iPhone si la lecture échoue, les horaires sont calculés selon les réglages de la mosquée Guyancourt sur Mawaqit, observés le 30 décembre 2026 : Fajr -4 min, Dhuhr +5, Maghrib +3 par rapport au calcul France UOIF, Isha fixe 19:30 en hiver (novembre à février), iqama 7 min après Fajr et 5 min après les autres, vendredi 12:20 et 13:15. L'application écrit que ce sont les réglages de la mosquée, pas une lecture directe.
+- **Adhkar complets** : حصن المسلم entier, 133 catégories et 302 adhkar, répétitions et référence, dans l'application, hors ligne.
+- **Hadiths** : صحيح البخاري complet (7 277 hadiths, 97 livres) et صحيح مسلم complet (7 459 hadiths, 57 livres) en premier, puis 15 autres collections, 50 884 hadiths au total. Navigation par livre, recherche en arabe dans le livre ouvert, référence précise. Téléchargé au premier accès puis gardé sur l'appareil. مسند أحمد est incomplet dans cette source (1 374 hadiths).
+- **Icône** : minaret et croissant dorés sur vert émeraude, iPhone et Apple TV.
+- **Interface** : vert émeraude foncé et doré, coupole et croissant, cartes crème, ornements islamiques légers.
 
 ## Fabriquer l'IPA gratuitement sur GitHub (sans Mac)
 

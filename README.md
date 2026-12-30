@@ -2,6 +2,20 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.4.1 — page du Coran en grand, fond beige
+
+- **Écriture beaucoup plus grande** : les marges vides intégrées aux images de page sont recadrées automatiquement, la page occupe toute la largeur de l'iPhone, défilement vertical pour lire jusqu'en bas. Environ 40 % plus large qu'en 1.4.
+- **Arrière-plan beige clair par défaut**, comme la photo de Hosit, pas blanc. Page sombre possible dans le menu Plus du Coran, fond de la page.
+- **Zoom iPhone** : pincement avec les doigts, double toucher pour zoomer/dézoomer, déplacement dans la page zoomée. Glisser horizontal au zoom minimal pour tourner la page.
+- **Apple TV** : page pleine hauteur, boutons zoom avant/arrière pilotables à la télécommande.
+
+## الإصدار 1.4.1 — صفحة القرآن كبيرة وخلفية بيج
+
+- **الكتابة أكبر بكثير**: تُقصّ الهوامش الفارغة داخل صور الصفحات تلقائيًا، والصفحة تأخذ عرض الآيفون كاملًا مع تمرير عمودي للقراءة حتى الأسفل. أكبر بنحو 40٪ من الإصدار 1.4.
+- **الخلفية بيج فاتح افتراضيًا** كما في صورة حسين، وليست بيضاء. الصفحة الداكنة ممكنة من قائمة المزيد في القرآن.
+- **التكبير على الآيفون**: بالقرص بالأصابع، ولمس مرتين للتكبير والتصغير، والتحرك داخل الصفحة المكبرة. السحب الأفقي عند الحجم العادي لقلب الصفحة.
+- **Apple TV**: الصفحة بكامل الارتفاع، وأزرار تكبير وتصغير بالريموت.
+
 ## Version 1.4 — nouveautés
 
 - **Interface comme la photo choisie** : fond vert émeraude très foncé et doré dès l'ouverture, même si le téléphone est en mode clair ; mosquée, coupoles, minarets et croissant dorés ; grande carte crème avec date hijri, prochaine prière et compte à rebours en 3 boîtes ; lignes de prière vert foncé bord doré, iqama en pastille, prochaine prière surlignée doré. Choix des thèmes et mode clair/sombre toujours dans les Réglages ; français pour les menus seulement.

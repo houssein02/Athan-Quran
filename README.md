@@ -2,6 +2,23 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.4 — nouveautés
+
+- **Interface comme la photo choisie** : fond vert émeraude très foncé et doré dès l'ouverture, même si le téléphone est en mode clair ; mosquée, coupoles, minarets et croissant dorés ; grande carte crème avec date hijri, prochaine prière et compte à rebours en 3 boîtes ; lignes de prière vert foncé bord doré, iqama en pastille, prochaine prière surlignée doré. Choix des thèmes et mode clair/sombre toujours dans les Réglages ; français pour les menus seulement.
+- **Coran comme un mushaf** : 604 pages du mushaf Madani en tajwid coloré (images KFGQPC V4 via jsDelivr, miroir GitHub en repli), page/Juz/sourate en haut, navigation par page, sourate et juz, signets, reprise à la dernière page, boutons Lire, Signets, Défilement automatique, Partager, Traduction française (Muhammad Hamidullah, quran.com), Hifz (voile ligne par ligne), Plus. Connexion internet nécessaire, pas de hors-ligne complet.
+- **Onglet التلاوة / Écoute à part** : 10 récitateurs, 114 sourates, lecture/pause, précédent/suivant, enchaînement automatique. Fichier sourate unique pour 3 récitateurs, verset par verset pour les 7 autres selon le CDN.
+- **Notification avec le son de l'adhan sur iPhone** : début de l'adhan du muezzin choisi, environ 28 secondes (limite iOS 30 secondes), même application fermée ; choix adhan ou son système dans les Réglages. Rappel et iqama en son système. Adhan complet quand l'application est ouverte. Les 13 muezzins sont inclus.
+- **Apple TV pilotable à la télécommande** : focus visible doré et agrandi partout, listes et boutons focusables, Coran page par page aux chevrons focusables (focus de départ sur page suivante), feuilles avec bouton Fermer, retour Menu du système, grand texte. Notifications iPhone seulement, limite tvOS.
+
+## الإصدار 1.4 — الجديد
+
+- **الواجهة كما في الصورة المختارة**: خلفية خضراء زمردية داكنة وذهبية من أول فتح، حتى لو كان الهاتف في الوضع الفاتح؛ مسجد وقباب ومآذن وهلال ذهبية؛ بطاقة كريمية كبيرة فيها التاريخ الهجري والصلاة القادمة وعدّ تنازلي في 3 خانات؛ أسطر مواقيت خضراء داكنة بإطار ذهبي والإقامة في كبسولة والصلاة القادمة مميزة بالذهبي. اختيار المظهر والوضع الفاتح/الداكن في الإعدادات، والفرنسية للقوائم فقط.
+- **القرآن كمصحف**: 604 صفحات من المصحف المدني بالتجويد الملون (صور KFGQPC V4 عبر jsDelivr مع مرآة GitHub)، الصفحة والجزء والسورة في الأعلى، تنقل بالصفحة والسورة والجزء، علامات، عودة لآخر صفحة، أزرار الاستماع والعلامات والتمرير التلقائي والمشاركة والترجمة الفرنسية والحفظ والمزيد. يلزم اتصال إنترنت.
+- **تبويب التلاوة منفصل**: 10 مقرئين و114 سورة، تشغيل/إيقاف مؤقت، السابق/التالي، انتقال تلقائي للسورة التالية.
+- **إشعار بصوت الأذان على الآيفون**: بداية أذان المؤذن المختار نحو 28 ثانية (حد iOS هو 30 ثانية) حتى والتطبيق مغلق، مع اختيار الأذان أو صوت النظام في الإعدادات. الأذان الكامل عند فتح التطبيق. المؤذنون الـ13 كلهم موجودون.
+- **Apple TV بالريموت**: تركيز ذهبي واضح وكبير في كل مكان، قوائم وأزرار قابلة للتركيز، صفحات القرآن بأزرار تركيز، إغلاق النوافذ بزر الإغلاق أو Menu، نص كبير. الإشعارات للآيفون فقط، حدّ نظام tvOS.
+
+
 ## ماذا يحتوي التطبيق؟
 
 - **مواقيت الصلاة**: افتراضيًا **مواقيت مسجد Guyancourt UMG كما في Mawaqit** (الأذان والإقامة وصلاة الجمعة)، تُقرأ من صفحة المسجد العامة على Mawaqit وتُحفظ لليوم. على Apple TV، وعلى الآيفون إن تعذرت القراءة، تُحسب المواقيت حسب إعدادات مسجد Guyancourt في Mawaqit كما لوحظت في 30 ديسمبر 2026: الفجر -4 دقائق، الظهر +5، المغرب +3 عن حساب فرنسا UOIF، العشاء ثابتة 19:30 في الشتاء (نوفمبر إلى فبراير)، الإقامة بعد الأذان بـ7 دقائق للفجر و5 دقائق لغيره، الجمعة 12:20 و13:15. مكتوب في التطبيق أنها حسب إعدادات المسجد، وليست قراءة مباشرة. يمكنك اختيار مدينة أخرى في العالم وطريقة الحساب، أو زر «استخدام موقعي».

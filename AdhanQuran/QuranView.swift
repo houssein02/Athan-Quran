@@ -11,7 +11,6 @@ import SwiftUI
 struct QuranView: View {
     @StateObject private var service = QuranService()
     @EnvironmentObject private var audio: AudioPlayerManager
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.layoutDirection) private var layoutDirection
     @AppStorage("appLanguage") private var appLanguage = "ar"
     @AppStorage("reciterId") private var reciterId = Reciter.all[0].id
@@ -19,6 +18,11 @@ struct QuranView: View {
     @AppStorage("quranLastPage") private var page = 1
     @AppStorage("quranBookmarks") private var bookmarksJSON = "[]"
     @AppStorage("quranAutoScrollSeconds") private var autoScrollSeconds = 30.0
+    /// Page beige clair par défaut, comme la photo de Hosit.
+    /// false = page sombre. Choix dans le menu Plus.
+    @AppStorage("quranPageBeige") private var pageBeige = true
+    /// Zoom télécommande Apple TV (1 = page entière en hauteur).
+    @State private var tvZoom = 1.0
 
     @State private var pageInfo: MushafPageInfo?
     @State private var sheet: QuranSheet?
@@ -45,7 +49,9 @@ struct QuranView: View {
         Reciter.all.first { $0.id == reciterId } ?? Reciter.all[0]
     }
 
-    private var isDark: Bool { colorScheme == .dark }
+    /// La page du Coran est beige par défaut, indépendante du mode
+    /// clair/sombre de l'application. Le sombre reste un choix.
+    private var isDark: Bool { !pageBeige }
 
     private var currentSurah: SurahInfo? {
         guard let number = pageInfo?.surahNumbers.first else { return nil }
@@ -87,6 +93,7 @@ struct QuranView: View {
         .task(id: page) {
             pageInfo = await service.loadPage(page)
             service.prefetchPageImages(around: page, dark: isDark)
+            tvZoom = 1.0
         }
         .task(id: "\(autoScrollOn)-\(autoScrollSeconds)-\(page)") {
             guard autoScrollOn else { return }
@@ -103,9 +110,11 @@ struct QuranView: View {
         }
     }
 
+    /// Beige clair de la photo de Hosit, pas blanc.
+    static let beige = Color(red: 0.98, green: 0.95, blue: 0.88)
+
     private var pageBackground: Color {
-        isDark ? Color(red: 0.05, green: 0.07, blue: 0.06)
-               : Color(red: 0.97, green: 0.96, blue: 0.92)
+        isDark ? Color(red: 0.05, green: 0.07, blue: 0.06) : Self.beige
     }
 
     // MARK: - Barre haute (vert émeraude, comme la capture)
@@ -232,9 +241,42 @@ struct QuranView: View {
                 .disabled(page >= Mushaf.totalPages)
             }
             .padding(.horizontal, Theme.isTV ? 28 : 6)
+            #if os(tvOS)
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    tvZoomButton(systemImage: "minus.magnifyingglass",
+                                 label: L.t("تصغير", "Zoom arrière")) {
+                        tvZoom = max(1.0, tvZoom - 0.5)
+                    }
+                    tvZoomButton(systemImage: "plus.magnifyingglass",
+                                 label: L.t("تكبير", "Zoom avant")) {
+                        tvZoom = min(3.0, tvZoom + 0.5)
+                    }
+                }
+            }
+            .padding(28)
+            #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+
+    #if os(tvOS)
+    private func tvZoomButton(systemImage: String, label: String,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 34, weight: .bold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 80, height: 80)
+                .background(pageBackground.opacity(0.85))
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Theme.gold.opacity(0.6), lineWidth: 1))
+        }
+        .accessibilityLabel(label)
+    }
+    #endif
 
     private func pageTurnButton(systemImage: String, label: String, isDefaultFocus: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -272,48 +314,22 @@ struct QuranView: View {
             }
             .padding(24)
         } else {
-            AsyncImage(url: Mushaf.pageImageURL(page: page, dark: isDark, mirror: useMirror)) { phase in
-                switch phase {
-                case .success(let image):
-                    image
-                        .resizable()
-                        .scaledToFit()
-                case .failure:
-                    ProgressView()
-                        .onAppear {
-                            // Premier échec : bascule sur le miroir GitHub.
-                            // Deuxième échec : message + bouton Réessayer.
-                            if mirrorPage != page {
-                                mirrorPage = page
-                            } else {
-                                imageFailedPage = page
-                            }
-                        }
-                default:
-                    VStack(spacing: 12) {
-                        ProgressView()
-                        Text(L.t("جارٍ تحميل الصفحة \(page)…", "Chargement de la page \(page)…"))
-                            .font(Theme.bodyFont)
-                            .foregroundStyle(.secondary)
+            MushafPageImageView(
+                url: Mushaf.pageImageURL(page: page, dark: isDark, mirror: useMirror),
+                beige: !isDark,
+                tvZoom: tvZoom,
+                onFailure: {
+                    if mirrorPage != page {
+                        mirrorPage = page
+                    } else {
+                        imageFailedPage = page
                     }
+                },
+                onSwipe: { forward in
+                    goTo(page: page + (forward ? 1 : -1))
                 }
-            }
-            .id("\(page)-\(isDark)-\(useMirror)-\(imageReloadToken)")
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            #if os(iOS)
-            .gesture(
-                DragGesture(minimumDistance: 60)
-                    .onEnded { value in
-                        // Livre arabe : glisser vers la droite = page
-                        // suivante en RTL, page précédente en LTR.
-                        let swipedRight = value.translation.width > 60
-                        let swipedLeft = value.translation.width < -60
-                        guard swipedRight || swipedLeft else { return }
-                        let forward = layoutDirection == .rightToLeft ? swipedRight : swipedLeft
-                        goTo(page: page + (forward ? 1 : -1))
-                    }
             )
-            #endif
+            .id("\(page)-\(isDark)-\(useMirror)-\(imageReloadToken)")
         }
     }
 
@@ -585,7 +601,7 @@ struct QuranView: View {
         case .autoScroll:
             QuranAutoScrollSheet(isOn: $autoScrollOn, seconds: $autoScrollSeconds)
         case .plus:
-            QuranPlusSheet(reciterId: $reciterId) { target in
+            QuranPlusSheet(reciterId: $reciterId, pageBeige: $pageBeige) { target in
                 switch target {
                 case .index:
                     indexTab = 0
@@ -1068,6 +1084,7 @@ private struct QuranAutoScrollSheet: View {
 private struct QuranPlusSheet: View {
     enum Target { case index, juz, pagePicker, bookmarks }
     @Binding var reciterId: String
+    @Binding var pageBeige: Bool
     let onNavigate: (Target) -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage = "ar"
@@ -1084,6 +1101,38 @@ private struct QuranPlusSheet: View {
                             label: L.t("الذهاب إلى صفحة (1-604)", "Aller à une page (1 à 604)")) { onNavigate(.pagePicker) }
                     plusRow(icon: "star.fill",
                             label: L.t("العلامات", "Signets")) { onNavigate(.bookmarks) }
+                }
+                Section(L.t("خلفية الصفحة", "Fond de la page")) {
+                    Button {
+                        pageBeige = true
+                    } label: {
+                        HStack {
+                            Text(L.t("بيج فاتح", "Beige clair"))
+                                .font(Theme.isTV ? .system(size: 32) : .body)
+                            Spacer()
+                            if pageBeige {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Theme.accent)
+                                    .font(.system(size: Theme.isTV ? 32 : 18, weight: .bold))
+                            }
+                        }
+                        .padding(.vertical, Theme.isTV ? 8 : 2)
+                    }
+                    Button {
+                        pageBeige = false
+                    } label: {
+                        HStack {
+                            Text(L.t("داكن", "Sombre"))
+                                .font(Theme.isTV ? .system(size: 32) : .body)
+                            Spacer()
+                            if !pageBeige {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(Theme.accent)
+                                    .font(.system(size: Theme.isTV ? 32 : 18, weight: .bold))
+                            }
+                        }
+                        .padding(.vertical, Theme.isTV ? 8 : 2)
+                    }
                 }
                 Section(L.t("المقرئ لزر الاستماع", "Récitateur du bouton Lire")) {
                     ForEach(Reciter.all) { reciter in
@@ -1165,3 +1214,277 @@ private struct QuranShareSheet: View {
         }
     }
 }
+
+// MARK: - Page mushaf recadrée, pleine largeur, zoomable
+
+/// Charge l'image de page, recadre ses marges intégrées (mesurées
+/// sur les vraies pages le 2026-12-30 : image 1080x2160, texte
+/// x 44-1038, y 282-1876 pour une page normale, y 98-2104 pour
+/// les dernières pages, y 622-1564 pour les pages 1-2), teinte le
+/// fond blanc en beige clair par multiplication quand demandé,
+/// puis affiche en pleine largeur. iPhone : défilement vertical,
+/// pincement, double toucher, glisser horizontal pour tourner la
+/// page au zoom minimal. Apple TV : page pleine hauteur, zoom par
+/// boutons télécommande, défilement vertical.
+private struct MushafPageImageView: View {
+    let url: URL?
+    let beige: Bool
+    let tvZoom: Double
+    let onFailure: () -> Void
+    let onSwipe: (Bool) -> Void
+
+    @State private var image: UIImage?
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    var body: some View {
+        Group {
+            if let image {
+                #if os(iOS)
+                ZoomablePageView(image: image,
+                                 background: beige ? UIColor(red: 0.98, green: 0.95, blue: 0.88, alpha: 1)
+                                                   : UIColor(red: 0.05, green: 0.07, blue: 0.06, alpha: 1),
+                                 onSwipe: { swipedRight in
+                                     let forward = layoutDirection == .rightToLeft ? swipedRight : !swipedRight
+                                     onSwipe(forward)
+                                 })
+                #else
+                GeometryReader { geo in
+                    ScrollView(.vertical) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: geo.size.height * image.size.width / image.size.height * tvZoom)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                #endif
+            } else {
+                VStack(spacing: 12) {
+                    ProgressView()
+                    Text(L.t("جارٍ تحميل الصفحة…", "Chargement de la page…"))
+                        .font(Theme.bodyFont)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .task(id: url) {
+            await load()
+        }
+    }
+
+    private func load() async {
+        guard let url else { onFailure(); return }
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            guard let raw = UIImage(data: data) else { onFailure(); return }
+            let cropped = Self.cropMargins(raw)
+            image = beige ? Self.tintBeige(cropped) : cropped
+        } catch {
+            onFailure()
+        }
+    }
+
+    /// Recadre les marges vides autour du texte, avec une petite
+    /// marge de sécurité pour ne couper ni mot ni ornement.
+    static func cropMargins(_ image: UIImage) -> UIImage {
+        guard let cg = image.cgImage else { return image }
+        let width = cg.width
+        let height = cg.height
+        guard width > 0, height > 0,
+              let provider = cg.dataProvider,
+              let data = provider.data,
+              let bytes = CFDataGetBytePtr(data) else { return image }
+        let bytesPerPixel = max(1, cg.bitsPerPixel / 8)
+        let bytesPerRow = cg.bytesPerRow
+        func pixel(_ x: Int, _ y: Int) -> (Int, Int, Int) {
+            let offset = y * bytesPerRow + x * bytesPerPixel
+            return (Int(bytes[offset]), Int(bytes[offset + 1]), Int(bytes[offset + 2]))
+        }
+        let bg = pixel(2, 2)
+        var minX = width, minY = height, maxX = 0, maxY = 0
+        let step = 4
+        var y = 0
+        while y < height {
+            var x = 0
+            while x < width {
+                let p = pixel(x, y)
+                if abs(p.0 - bg.0) + abs(p.1 - bg.1) + abs(p.2 - bg.2) > 60 {
+                    if x < minX { minX = x }
+                    if x > maxX { maxX = x }
+                    if y < minY { minY = y }
+                    if y > maxY { maxY = y }
+                }
+                x += step
+            }
+            y += step
+        }
+        guard maxX > minX, maxY > minY else { return image }
+        let padX = 18
+        let padY = 26
+        let rect = CGRect(
+            x: max(0, minX - padX),
+            y: max(0, minY - padY),
+            width: min(width, maxX + padX) - max(0, minX - padX),
+            height: min(height, maxY + padY) - max(0, minY - padY))
+        guard let cropped = cg.cropping(to: rect) else { return image }
+        return UIImage(cgImage: cropped, scale: image.scale, orientation: image.imageOrientation)
+    }
+
+    /// Fond blanc teinté beige clair par multiplication : le noir
+    /// reste noir, les couleurs du tajwid sont à peine assombries.
+    static func tintBeige(_ image: UIImage) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
+        return renderer.image { context in
+            UIColor(red: 0.98, green: 0.95, blue: 0.88, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: image.size))
+            image.draw(in: CGRect(origin: .zero, size: image.size),
+                       blendMode: .multiply, alpha: 1)
+        }
+    }
+}
+
+#if os(iOS)
+import UIKit
+
+/// Page pleine largeur dans un UIScrollView : défilement vertical,
+/// pincement pour zoomer, double toucher zoom/dézoom, déplacement
+/// dans la page zoomée, glisser horizontal au zoom minimal pour
+/// tourner la page (sens livre arabe géré par l'appelant).
+private struct ZoomablePageView: UIViewRepresentable {
+    let image: UIImage
+    let background: UIColor
+    let onSwipe: (Bool) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(onSwipe: onSwipe) }
+
+    func makeUIView(context: Context) -> UIScrollView {
+        let scrollView = PageScrollView()
+        scrollView.onLayout = { [weak coordinator = context.coordinator] in coordinator?.layoutIfNeeded() }
+        scrollView.backgroundColor = background
+        scrollView.delegate = context.coordinator
+        scrollView.minimumZoomScale = 1
+        scrollView.maximumZoomScale = 4
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.showsHorizontalScrollIndicator = false
+        scrollView.alwaysBounceVertical = true
+
+        let imageView = UIImageView(image: image)
+        imageView.contentMode = .scaleAspectFit
+        imageView.isUserInteractionEnabled = true
+        scrollView.addSubview(imageView)
+        context.coordinator.imageView = imageView
+        context.coordinator.scrollView = scrollView
+
+        let doubleTap = UITapGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleDoubleTap(_:)))
+        doubleTap.numberOfTapsRequired = 2
+        scrollView.addGestureRecognizer(doubleTap)
+
+        let pan = UIPanGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handlePan(_:)))
+        pan.delegate = context.coordinator
+        scrollView.addGestureRecognizer(pan)
+        return scrollView
+    }
+
+    func updateUIView(_ scrollView: UIScrollView, context: Context) {
+        context.coordinator.onSwipe = onSwipe
+        scrollView.backgroundColor = background
+        guard let imageView = context.coordinator.imageView else { return }
+        if imageView.image !== image {
+            imageView.image = image
+            context.coordinator.needsLayout = true
+        }
+        context.coordinator.layoutIfNeeded()
+    }
+
+    final class PageScrollView: UIScrollView {
+        var onLayout: (() -> Void)?
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            onLayout?()
+        }
+    }
+
+    final class Coordinator: NSObject, UIScrollViewDelegate, UIGestureRecognizerDelegate {
+        var onSwipe: (Bool) -> Void
+        weak var imageView: UIImageView?
+        weak var scrollView: UIScrollView?
+        var needsLayout = true
+        private var panStart: CGPoint?
+
+        init(onSwipe: @escaping (Bool) -> Void) { self.onSwipe = onSwipe }
+
+        /// Pleine largeur : la page occupe toute la largeur, sa
+        /// hauteur suit le rapport recadré, défilement vertical.
+        func layoutIfNeeded() {
+            guard needsLayout, let scrollView, let imageView,
+                  let image = imageView.image,
+                  scrollView.bounds.width > 0 else { return }
+            let width = scrollView.bounds.width
+            let height = width * image.size.height / image.size.width
+            scrollView.zoomScale = 1
+            imageView.frame = CGRect(x: 0, y: 0, width: width, height: height)
+            scrollView.contentSize = CGSize(width: width, height: height)
+            scrollView.contentOffset = .zero
+            needsLayout = false
+        }
+
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
+
+        func scrollViewDidZoom(_ scrollView: UIScrollView) {
+            guard let imageView else { return }
+            let offsetX = max(0, (scrollView.bounds.width - imageView.frame.width) / 2)
+            let offsetY = max(0, (scrollView.bounds.height - imageView.frame.height) / 2)
+            imageView.center = CGPoint(
+                x: scrollView.contentSize.width / 2 + offsetX,
+                y: scrollView.contentSize.height / 2 + offsetY)
+        }
+
+        @objc func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
+            guard let scrollView else { return }
+            if scrollView.zoomScale > 1.01 {
+                scrollView.setZoomScale(1, animated: true)
+            } else {
+                let point = gesture.location(in: imageView)
+                let size = CGSize(width: scrollView.bounds.width / 2.2,
+                                  height: scrollView.bounds.height / 2.2)
+                let rect = CGRect(x: point.x - size.width / 2,
+                                  y: point.y - size.height / 2,
+                                  width: size.width, height: size.height)
+                scrollView.zoom(to: rect, animated: true)
+            }
+        }
+
+        @objc func handlePan(_ gesture: UIPanGestureRecognizer) {
+            guard let scrollView, scrollView.zoomScale <= 1.01 else { return }
+            switch gesture.state {
+            case .began:
+                panStart = gesture.location(in: scrollView)
+            case .ended, .cancelled:
+                guard let start = panStart else { return }
+                let end = gesture.location(in: scrollView)
+                let dx = end.x - start.x
+                let dy = end.y - start.y
+                panStart = nil
+                if abs(dx) > 70, abs(dx) > 2 * abs(dy) {
+                    onSwipe(dx > 0)
+                }
+            default:
+                break
+            }
+        }
+
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            true
+        }
+    }
+}
+#endif

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Onglet التلاوة / Écoute : lecture audio des sourates complètes,
 /// séparé du lecteur mushaf (QuranView, lecture seulement).
-/// 10 récitateurs, 114 sourates avec recherche.
+/// 19 récitateurs, 114 sourates avec recherche.
 /// Audio : cdn.islamic.network. Testé le 2026-12-30 : fichier
 /// sourate unique (audio-surah/128) pour Alafasy, Abdul Basit
 /// (murattal) et Abdullah Basfar ; pour les 7 autres récitateurs,
@@ -87,7 +87,7 @@ struct RecitationView: View {
     @ViewBuilder
     private var reciterPicker: some View {
         #if os(tvOS)
-        // Apple TV : liste déroulante propre, noms des 10 lecteurs
+        // Apple TV : liste déroulante propre, noms des 19 lecteurs
         // en entier et lisibles (le Picker système les affichait
         // mal, retour de Hosit). Bouton focusable avec le lecteur
         // actuel en entier, flèche bas ; la liste s'ouvre dessous,
@@ -205,6 +205,7 @@ struct RecitationView: View {
         } else {
             List(filteredSurahs) { surah in
                 surahRow(surah)
+                    .iosReadableListRow()
             }
             .listStyle(.plain)
             .hiddenScrollContentBackground()
@@ -230,7 +231,7 @@ struct RecitationView: View {
                         .font(Theme.isTV ? .system(size: 38, weight: .semibold) : .title3.bold())
                     Text(surahSubtitle(surah))
                         .font(Theme.isTV ? .system(size: 28) : .subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.listSecondary)
                 }
                 Spacer()
                 if loadingSurahNumber == surah.number {

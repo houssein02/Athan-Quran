@@ -8,6 +8,62 @@ import SwiftUI
 /// Traduction / Hifz / Plus. Chaque bouton fonctionne.
 /// La lecture audio des sourates complètes est dans l'onglet
 /// séparé التلاوة (RecitationView).
+/// Couleur d'arrière-plan de la page du Coran, au choix sur iPhone
+/// (menu المزيد). Beige clair par défaut, comme la photo de Hosit.
+/// Teintes claires seulement, pour garder le texte tajwid lisible,
+/// plus le sombre. Choix sauvegardé ("quranPageBackground").
+enum QuranPageBackground: String, CaseIterable, Identifiable {
+    case beige, white, softYellow, softGreen, softBlue, softPink, dark
+    var id: String { rawValue }
+    var nameAr: String {
+        switch self {
+        case .beige: return "بيج فاتح"
+        case .white: return "أبيض"
+        case .softYellow: return "أصفر فاتح"
+        case .softGreen: return "أخضر فاتح"
+        case .softBlue: return "أزرق فاتح"
+        case .softPink: return "وردي فاتح"
+        case .dark: return "داكن"
+        }
+    }
+    var nameFr: String {
+        switch self {
+        case .beige: return "Beige clair"
+        case .white: return "Blanc"
+        case .softYellow: return "Jaune clair"
+        case .softGreen: return "Vert clair"
+        case .softBlue: return "Bleu clair"
+        case .softPink: return "Rose clair"
+        case .dark: return "Sombre"
+        }
+    }
+    var name: String { L.t(nameAr, nameFr) }
+    var isDark: Bool { self == .dark }
+    var color: Color {
+        switch self {
+        case .beige: return Color(red: 0.98, green: 0.95, blue: 0.88)
+        case .white: return .white
+        case .softYellow: return Color(red: 1.00, green: 0.96, blue: 0.80)
+        case .softGreen: return Color(red: 0.88, green: 0.96, blue: 0.89)
+        case .softBlue: return Color(red: 0.88, green: 0.93, blue: 1.00)
+        case .softPink: return Color(red: 1.00, green: 0.91, blue: 0.93)
+        case .dark: return Color(red: 0.05, green: 0.07, blue: 0.06)
+        }
+    }
+    /// Teinte appliquée à l'image claire par multiplication
+    /// (nil = image telle quelle : blanc d'origine ou page sombre).
+    var tintRGB: (Double, Double, Double)? {
+        switch self {
+        case .beige: return (0.98, 0.95, 0.88)
+        case .white, .dark: return nil
+        case .softYellow: return (1.00, 0.96, 0.80)
+        case .softGreen: return (0.88, 0.96, 0.89)
+        case .softBlue: return (0.88, 0.93, 1.00)
+        case .softPink: return (1.00, 0.91, 0.93)
+        }
+    }
+}
+
 struct QuranView: View {
     @StateObject private var service = QuranService()
     @EnvironmentObject private var audio: AudioPlayerManager
@@ -21,6 +77,12 @@ struct QuranView: View {
     /// Page beige clair par défaut, comme la photo de Hosit.
     /// false = page sombre. Choix dans le menu Plus.
     @AppStorage("quranPageBeige") private var pageBeige = true
+    /// Couleur d'arrière-plan choisie sur iPhone (menu المزيد).
+    /// Vide = ancien choix beige/sombre (pageBeige) repris tel quel.
+    @AppStorage("quranPageBackground") private var pageBackgroundChoice = ""
+    /// Flèches page précédente/suivante affichées (iPhone) : un clic
+    /// sur la page les fait disparaître, un autre clic les ramène.
+    @State private var showPageArrows = true
     /// Zoom télécommande Apple TV (1 = page entière en hauteur).
     @State private var tvZoom = 1.0
 
@@ -50,9 +112,20 @@ struct QuranView: View {
         Reciter.all.first { $0.id == reciterId } ?? Reciter.all[0]
     }
 
-    /// La page du Coran est beige par défaut, indépendante du mode
-    /// clair/sombre de l'application. Le sombre reste un choix.
-    private var isDark: Bool { !pageBeige }
+    /// Fond de page effectif. iPhone : couleur choisie dans المزيد,
+    /// beige clair par défaut. Apple TV inchangée : beige ou sombre
+    /// selon l'ancien choix pageBeige.
+    private var pageBackgroundKind: QuranPageBackground {
+        #if os(iOS)
+        if let chosen = QuranPageBackground(rawValue: pageBackgroundChoice) {
+            return chosen
+        }
+        return pageBeige ? .beige : .dark
+        #else
+        return pageBeige ? .beige : .dark
+        #endif
+    }
+    private var isDark: Bool { pageBackgroundKind.isDark }
 
     private var currentSurah: SurahInfo? {
         guard let number = pageInfo?.surahNumbers.first else { return nil }
@@ -114,12 +187,7 @@ struct QuranView: View {
         }
     }
 
-    /// Beige clair de la photo de Hosit, pas blanc.
-    static let beige = Color(red: 0.98, green: 0.95, blue: 0.88)
-
-    private var pageBackground: Color {
-        isDark ? Color(red: 0.05, green: 0.07, blue: 0.06) : Self.beige
-    }
+    private var pageBackground: Color { pageBackgroundKind.color }
 
     // MARK: - Barre haute (vert émeraude, comme la capture)
 
@@ -245,6 +313,14 @@ struct QuranView: View {
                 .disabled(page >= Mushaf.totalPages)
             }
             .padding(.horizontal, Theme.isTV ? 28 : 6)
+            #if os(iOS)
+            // Flèches masquables au clic sur la page (iPhone) :
+            // invisibles et intouchables quand masquées, le swipe
+            // et le zoom restent actifs.
+            .opacity(showPageArrows ? 1 : 0)
+            .allowsHitTesting(showPageArrows)
+            .animation(.easeInOut(duration: 0.2), value: showPageArrows)
+            #endif
             #if os(tvOS)
             VStack {
                 Spacer()
@@ -320,7 +396,8 @@ struct QuranView: View {
         } else {
             MushafPageImageView(
                 url: Mushaf.pageImageURL(page: page, dark: isDark, mirror: useMirror),
-                beige: !isDark,
+                tintRGB: pageBackgroundKind.tintRGB,
+                backgroundColor: pageBackground,
                 tvZoom: tvZoom,
                 onFailure: {
                     if mirrorPage != page {
@@ -332,9 +409,14 @@ struct QuranView: View {
                 onSwipe: { forward in
                     goTo(page: page + (forward ? 1 : -1))
                 },
+                onTap: {
+                    #if os(iOS)
+                    showPageArrows.toggle()
+                    #endif
+                },
                 pageFocus: $quranFocus
             )
-            .id("\(page)-\(isDark)-\(useMirror)-\(imageReloadToken)")
+            .id("\(page)-\(pageBackgroundKind.rawValue)-\(useMirror)-\(imageReloadToken)")
         }
     }
 
@@ -619,7 +701,8 @@ struct QuranView: View {
         case .autoScroll:
             QuranAutoScrollSheet(isOn: $autoScrollOn, seconds: $autoScrollSeconds)
         case .plus:
-            QuranPlusSheet(reciterId: $reciterId, pageBeige: $pageBeige) { target in
+            QuranPlusSheet(reciterId: $reciterId, pageBeige: $pageBeige,
+                               pageBackgroundChoice: $pageBackgroundChoice) { target in
                 switch target {
                 case .index:
                     indexTab = 0
@@ -728,7 +811,7 @@ private struct QuranIndexSheet: View {
                                 .font(Theme.isTV ? .system(size: 36, weight: .semibold) : .title3.bold())
                             Text(surahSubtitle(surah))
                                 .font(Theme.isTV ? .system(size: 27) : .subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.listSecondary)
                         }
                         Spacer()
                         if let startPage = surah.startPage {
@@ -740,6 +823,7 @@ private struct QuranIndexSheet: View {
                     .padding(.vertical, Theme.isTV ? 12 : 5)
                 }
                 .disabled(surah.startPage == nil)
+                .iosReadableListRow()
             }
             .listStyle(.plain)
             .hiddenScrollContentBackground()
@@ -775,6 +859,7 @@ private struct QuranIndexSheet: View {
                 }
                 .padding(.vertical, Theme.isTV ? 12 : 5)
             }
+            .iosReadableListRow()
         }
         .listStyle(.plain)
         .hiddenScrollContentBackground()
@@ -941,12 +1026,13 @@ private struct QuranBookmarksSheet: View {
                                             .font(Theme.isTV ? .system(size: 34, weight: .semibold) : .headline)
                                         Text(L.t("الجزء \(bookmark.juz)", "Juz \(bookmark.juz)"))
                                             .font(Theme.isTV ? .system(size: 27) : .subheadline)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Theme.listSecondary)
                                     }
                                     Spacer()
                                 }
                                 .padding(.vertical, Theme.isTV ? 10 : 4)
                             }
+                            .iosReadableListRow()
                         }
                         .onDelete(perform: onDelete)
                     }
@@ -1110,6 +1196,7 @@ private struct QuranPlusSheet: View {
     enum Target { case index, juz, pagePicker, bookmarks }
     @Binding var reciterId: String
     @Binding var pageBeige: Bool
+    @Binding var pageBackgroundChoice: String
     let onNavigate: (Target) -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage = "ar"
@@ -1127,6 +1214,37 @@ private struct QuranPlusSheet: View {
                     plusRow(icon: "star.fill",
                             label: L.t("العلامات", "Signets")) { onNavigate(.bookmarks) }
                 }
+                #if os(iOS)
+                // iPhone : choix de la couleur d'arrière-plan du Coran,
+                // beige clair par défaut, pastille de couleur et coche.
+                Section(L.t("لون خلفية القرآن", "Couleur d'arrière-plan du Coran")) {
+                    ForEach(QuranPageBackground.allCases) { choice in
+                        Button {
+                            pageBackgroundChoice = choice.rawValue
+                            pageBeige = !choice.isDark
+                        } label: {
+                            HStack(spacing: 14) {
+                                Circle()
+                                    .fill(choice.color)
+                                    .frame(width: 30, height: 30)
+                                    .overlay(Circle().stroke(Theme.gold.opacity(0.8), lineWidth: 1.2))
+                                Text(choice.name)
+                                    .font(.body)
+                                Spacer()
+                                if choice.rawValue == pageBackgroundChoice
+                                    || (pageBackgroundChoice.isEmpty
+                                        && choice == (pageBeige ? .beige : .dark)) {
+                                    Image(systemName: "checkmark")
+                                        .foregroundStyle(Theme.accent)
+                                        .font(.system(size: 18, weight: .bold))
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                        .iosReadableListRow()
+                    }
+                }
+                #else
                 Section(L.t("خلفية الصفحة", "Fond de la page")) {
                     Button {
                         pageBeige = true
@@ -1159,6 +1277,7 @@ private struct QuranPlusSheet: View {
                         .padding(.vertical, Theme.isTV ? 8 : 2)
                     }
                 }
+                #endif
                 Section(L.t("المقرئ لزر الاستماع", "Récitateur du bouton Lire")) {
                     ForEach(Reciter.all) { reciter in
                         Button {
@@ -1176,15 +1295,18 @@ private struct QuranPlusSheet: View {
                             }
                             .padding(.vertical, Theme.isTV ? 8 : 2)
                         }
+                        .iosReadableListRow()
                     }
                 }
                 Section(L.t("المصادر", "Sources")) {
                     Text(L.t("صفحات المصحف المدني (604 صفحة) بالتجويد الملون: صور KFGQPC V4 عبر jsDelivr (SakinaDevGroup/mushaf-tajweed-cdn)، مع مرآة GitHub عند الحاجة. أسماء السور وصفحاتها والترجمة الفرنسية (محمد حميد الله): quran.com. الصوت: cdn.islamic.network. كل ذلك يحتاج اتصال إنترنت.",
                              "Pages du mushaf Madani (604 pages) en tajwid coloré : images KFGQPC V4 via jsDelivr (SakinaDevGroup/mushaf-tajweed-cdn), miroir GitHub en repli. Noms et pages des sourates, traduction française (Muhammad Hamidullah) : quran.com. Audio : cdn.islamic.network. Connexion internet nécessaire."))
                         .font(Theme.isTV ? .system(size: 27) : .footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.listSecondary)
+                        .iosReadableListRow()
                 }
             }
+            .iosPlainList()
             .hiddenScrollContentBackground()
             .islamicScreen()
             .navigationTitle(L.t("المزيد", "Plus"))
@@ -1202,6 +1324,7 @@ private struct QuranPlusSheet: View {
                 .font(Theme.isTV ? .system(size: 32) : .body)
                 .padding(.vertical, Theme.isTV ? 8 : 2)
         }
+        .iosReadableListRow()
     }
 }
 
@@ -1253,10 +1376,15 @@ private struct QuranShareSheet: View {
 /// boutons télécommande, défilement vertical.
 private struct MushafPageImageView: View {
     let url: URL?
-    let beige: Bool
+    /// Teinte du fond de page (iPhone, choix dans المزيد) ;
+    /// nil = image telle quelle.
+    let tintRGB: (Double, Double, Double)?
+    let backgroundColor: Color
     let tvZoom: Double
     let onFailure: () -> Void
     let onSwipe: (Bool) -> Void
+    /// Clic simple sur la page (iPhone : masquer/afficher les flèches).
+    var onTap: () -> Void = {}
     /// Focus télécommande (Apple TV) : première bande de la page.
     var pageFocus: FocusState<String?>.Binding? = nil
 
@@ -1268,12 +1396,12 @@ private struct MushafPageImageView: View {
             if let image {
                 #if os(iOS)
                 ZoomablePageView(image: image,
-                                 background: beige ? UIColor(red: 0.98, green: 0.95, blue: 0.88, alpha: 1)
-                                                   : UIColor(red: 0.05, green: 0.07, blue: 0.06, alpha: 1),
+                                 background: UIColor(backgroundColor),
                                  onSwipe: { swipedRight in
                                      let forward = layoutDirection == .rightToLeft ? swipedRight : !swipedRight
                                      onSwipe(forward)
-                                 })
+                                 },
+                                 onTap: onTap)
                 #else
                 // Apple TV : page plus large que la hauteur (texte
                 // lisible, environ 2x l'ancien affichage pleine
@@ -1334,7 +1462,11 @@ private struct MushafPageImageView: View {
             let (data, _) = try await URLSession.shared.data(from: url)
             guard let raw = UIImage(data: data) else { onFailure(); return }
             let cropped = Self.cropMargins(raw)
-            image = beige ? Self.tintBeige(cropped) : cropped
+            if let tintRGB {
+                image = Self.tint(cropped, rgb: tintRGB)
+            } else {
+                image = cropped
+            }
         } catch {
             onFailure()
         }
@@ -1386,15 +1518,16 @@ private struct MushafPageImageView: View {
         return UIImage(cgImage: cropped, scale: image.scale, orientation: image.imageOrientation)
     }
 
-    /// Fond blanc teinté beige clair par multiplication : le noir
-    /// reste noir, les couleurs du tajwid sont à peine assombries.
-    static func tintBeige(_ image: UIImage) -> UIImage {
+    /// Fond blanc teinté par multiplication (beige clair par défaut,
+    /// ou couleur choisie dans المزيد sur iPhone) : le noir reste
+    /// noir, les couleurs du tajwid sont à peine assombries.
+    static func tint(_ image: UIImage, rgb: (Double, Double, Double)) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = image.scale
         format.opaque = true
         let renderer = UIGraphicsImageRenderer(size: image.size, format: format)
         return renderer.image { context in
-            UIColor(red: 0.98, green: 0.95, blue: 0.88, alpha: 1).setFill()
+            UIColor(red: rgb.0, green: rgb.1, blue: rgb.2, alpha: 1).setFill()
             context.fill(CGRect(origin: .zero, size: image.size))
             image.draw(in: CGRect(origin: .zero, size: image.size),
                        blendMode: .multiply, alpha: 1)
@@ -1439,8 +1572,11 @@ private struct ZoomablePageView: UIViewRepresentable {
     let image: UIImage
     let background: UIColor
     let onSwipe: (Bool) -> Void
+    var onTap: () -> Void = {}
 
-    func makeCoordinator() -> Coordinator { Coordinator(onSwipe: onSwipe) }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onSwipe: onSwipe, onTap: onTap)
+    }
 
     func makeUIView(context: Context) -> UIScrollView {
         let scrollView = PageScrollView()
@@ -1466,6 +1602,16 @@ private struct ZoomablePageView: UIViewRepresentable {
         doubleTap.numberOfTapsRequired = 2
         scrollView.addGestureRecognizer(doubleTap)
 
+        // Clic simple : masquer/afficher les flèches de page.
+        // Attend l'échec du double toucher pour ne pas gêner le zoom.
+        let singleTap = UITapGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleSingleTap(_:)))
+        singleTap.numberOfTapsRequired = 1
+        singleTap.require(toFail: doubleTap)
+        singleTap.delegate = context.coordinator
+        scrollView.addGestureRecognizer(singleTap)
+
         let pan = UIPanGestureRecognizer(
             target: context.coordinator,
             action: #selector(Coordinator.handlePan(_:)))
@@ -1476,6 +1622,7 @@ private struct ZoomablePageView: UIViewRepresentable {
 
     func updateUIView(_ scrollView: UIScrollView, context: Context) {
         context.coordinator.onSwipe = onSwipe
+        context.coordinator.onTap = onTap
         scrollView.backgroundColor = background
         guard let imageView = context.coordinator.imageView else { return }
         if imageView.image !== image {
@@ -1495,12 +1642,16 @@ private struct ZoomablePageView: UIViewRepresentable {
 
     final class Coordinator: NSObject, UIScrollViewDelegate, UIGestureRecognizerDelegate {
         var onSwipe: (Bool) -> Void
+        var onTap: () -> Void
         weak var imageView: UIImageView?
         weak var scrollView: UIScrollView?
         var needsLayout = true
         private var panStart: CGPoint?
 
-        init(onSwipe: @escaping (Bool) -> Void) { self.onSwipe = onSwipe }
+        init(onSwipe: @escaping (Bool) -> Void, onTap: @escaping () -> Void = {}) {
+            self.onSwipe = onSwipe
+            self.onTap = onTap
+        }
 
         /// Pleine largeur : la page occupe toute la largeur, sa
         /// hauteur suit le rapport recadré, défilement vertical.
@@ -1526,6 +1677,10 @@ private struct ZoomablePageView: UIViewRepresentable {
             imageView.center = CGPoint(
                 x: scrollView.contentSize.width / 2 + offsetX,
                 y: scrollView.contentSize.height / 2 + offsetY)
+        }
+
+        @objc func handleSingleTap(_ gesture: UITapGestureRecognizer) {
+            onTap()
         }
 
         @objc func handleDoubleTap(_ gesture: UITapGestureRecognizer) {

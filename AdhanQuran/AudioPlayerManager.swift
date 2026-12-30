@@ -44,6 +44,11 @@ final class AudioPlayerManager: NSObject, ObservableObject {
 
     private var queuePlayer: AVQueuePlayer?
     private var endObserver: NSObjectProtocol?
+    private var statusObserver: NSKeyValueObservation?
+    private var interruptionObserver: NSObjectProtocol?
+    /// true si la lecture a été coupée par une interruption
+    /// (appel, Siri) et doit reprendre toute seule après.
+    private var resumeAfterInterruption = false
 
     /// A well-known muezzin (or famous mosque) whose adhan recording
     /// is streamed from a public source. Every URL below was checked
@@ -191,6 +196,9 @@ final class AudioPlayerManager: NSObject, ObservableObject {
             queuePlayer.removeTimeObserver(timeObserver)
         }
         timeObserver = nil
+        statusObserver?.invalidate()
+        statusObserver = nil
+        resumeAfterInterruption = false
         queuePlayer?.pause()
         queuePlayer = nil
         currentPageNumber = nil
@@ -215,8 +223,54 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     /// seuls suffisent, le système gère la sortie audio de la TV.
     private func configureAudioSession() {
         #if os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
-        try? AVAudioSession.sharedInstance().setActive(true)
+        // Catégorie lecture longue durée : indispensable pour que la
+        // lecture continue application en arrière-plan et écran
+        // verrouillé, avec le lecteur sur l'écran verrouillé
+        // (retour de Hosit : la lecture s'arrêtait en sortant de
+        // l'application). Le mode audio en arrière-plan est aussi
+        // déclaré en clair dans Info.plist (UIBackgroundModes).
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default,
+                                 policy: .longFormAudio, options: [])
+        try? session.setActive(true)
+        UIApplication.shared.beginReceivingRemoteControlEvents()
+        observeInterruptions()
+        #endif
+    }
+
+    /// Appel entrant, Siri, alarme : pause pendant l'interruption,
+    /// reprise automatique après si le système l'autorise.
+    private func observeInterruptions() {
+        #if os(iOS)
+        guard interruptionObserver == nil else { return }
+        interruptionObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: AVAudioSession.sharedInstance(),
+            queue: .main
+        ) { [weak self] notification in
+            Task { @MainActor in
+                guard let self,
+                      let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      let type = AVAudioSession.InterruptionType(rawValue: raw)
+                else { return }
+                switch type {
+                case .began:
+                    if self.isPlaying {
+                        self.resumeAfterInterruption = true
+                        self.pause()
+                    }
+                case .ended:
+                    let optionsRaw = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+                    let options = AVAudioSession.InterruptionOptions(rawValue: optionsRaw)
+                    if self.resumeAfterInterruption, options.contains(.shouldResume) {
+                        self.resumeAfterInterruption = false
+                        self.resume()
+                    }
+                @unknown default:
+                    break
+                }
+            }
+        }
         #endif
     }
 
@@ -225,7 +279,34 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         configureAudioSession()
         let items = urls.map { AVPlayerItem(url: $0) }
         let player = AVQueuePlayer(items: items)
+        // Ne pas attendre un long tampon avant de jouer : en
+        // arrière-plan, un lecteur qui attend peut être suspendu
+        // par iOS et la lecture ne démarre jamais.
+        player.automaticallyWaitsToMinimizeStalling = false
         queuePlayer = player
+        // État réel du lecteur suivi en continu : l'écran verrouillé
+        // et les boutons restent justes même après un blocage réseau.
+        statusObserver = player.observe(\.timeControlStatus, options: [.new]) {
+            [weak self] player, _ in
+            Task { @MainActor in
+                guard let self, self.queuePlayer === player else { return }
+                switch player.timeControlStatus {
+                case .playing:
+                    self.isPlaying = true
+                    self.isPaused = false
+                case .paused:
+                    if self.hasActivePlayback {
+                        self.isPlaying = false
+                        self.isPaused = true
+                    }
+                case .waitingToPlayAtSpecifiedRate:
+                    break
+                @unknown default:
+                    break
+                }
+                self.updateNowPlaying()
+            }
+        }
         nowPlayingTitle = title
         self.lockTitle = lockTitle ?? title
         lockArtist = artist
@@ -271,6 +352,8 @@ final class AudioPlayerManager: NSObject, ObservableObject {
             MPMediaItemPropertyTitle: lockTitle,
             MPMediaItemPropertyArtist: lockArtist,
             MPMediaItemPropertyAlbumTitle: "Athan Pro",
+            MPMediaItemPropertyMediaType: MPMediaType.music.rawValue,
+            MPNowPlayingInfoPropertyIsLiveStream: false,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0
         ]
         if let artwork = Self.posterArtwork {
@@ -307,6 +390,12 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         guard !remoteCommandsReady else { return }
         remoteCommandsReady = true
         let center = MPRemoteCommandCenter.shared()
+        center.playCommand.isEnabled = true
+        center.pauseCommand.isEnabled = true
+        center.togglePlayPauseCommand.isEnabled = true
+        center.nextTrackCommand.isEnabled = true
+        center.previousTrackCommand.isEnabled = true
+        center.changePlaybackPositionCommand.isEnabled = true
         center.playCommand.addTarget { [weak self] _ in
             Task { @MainActor in self?.resume() }
             return .success

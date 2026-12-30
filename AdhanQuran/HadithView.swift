@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct HadithView: View {
+    /// iPhone, onglet المزيد : déjà dans une NavigationStack,
+    /// pas de deuxième pile (sinon deux flèches retour).
+    var embedded = false
     @StateObject private var service = HadithService()
     @AppStorage("appLanguage") private var appLanguage = "ar"
     @State private var dailyIndex = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0
@@ -10,7 +13,14 @@ struct HadithView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        if embedded {
+            content
+        } else {
+            NavigationStack { content }
+        }
+    }
+
+    private var content: some View {
             ScrollView {
                 VStack(spacing: Theme.isTV ? 32 : 18) {
                     dailyCard
@@ -54,7 +64,6 @@ struct HadithView: View {
             }
             .islamicScreen()
             .navigationTitle(L.t("الأحاديث النبوية", "Hadiths du Prophète"))
-        }
     }
 
     private var dailyCard: some View {

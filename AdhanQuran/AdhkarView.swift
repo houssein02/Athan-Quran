@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct AdhkarView: View {
+    /// iPhone, onglet المزيد : déjà dans une NavigationStack.
+    var embedded = false
     @State private var searchText = ""
     @AppStorage("appLanguage") private var appLanguage = "ar"
 
@@ -10,7 +12,14 @@ struct AdhkarView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        if embedded {
+            content
+        } else {
+            NavigationStack { content }
+        }
+    }
+
+    private var content: some View {
             VStack(spacing: 0) {
             #if os(tvOS)
             TVSearchBar(prompt: L.t("ابحث في الأذكار", "Rechercher dans les adhkar")) {
@@ -31,11 +40,12 @@ struct AdhkarView: View {
                                 .font(Theme.isTV ? .system(size: 40, weight: .semibold) : .title3.bold())
                             Text(L.t("\(category.items.count) أذكار", "\(category.items.count) invocations"))
                                 .font(Theme.isTV ? .system(size: 28) : .subheadline)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.listSecondary)
                         }
                     }
                     .padding(.vertical, Theme.isTV ? 16 : 8)
                 }
+                .iosReadableListRow()
             }
             .listStyle(.plain)
             .hiddenScrollContentBackground()
@@ -43,7 +53,6 @@ struct AdhkarView: View {
             .islamicScreen()
             .navigationTitle(L.t("الأذكار - حصن المسلم", "Adhkar - Hisn Al-Muslim"))
             .adaptiveSearchable(text: $searchText, prompt: L.t("ابحث في الأذكار", "Rechercher dans les adhkar"))
-        }
     }
 }
 

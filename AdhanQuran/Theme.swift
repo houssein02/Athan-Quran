@@ -159,6 +159,13 @@ enum Theme {
         (c(0.14, 0.12, 0.09), c(0.14, 0.12, 0.09))) }
     /// Texte sur ligne foncée / boîte compte à rebours : toujours crème.
     static var inkOnRow: Color { cream }
+    /// Texte secondaire des listes. Sur iPhone, .secondary système est
+    /// gris foncé en mode clair et illisible sur le fond vert (retour
+    /// de Hosit, captures التلاوة / الأذكار) : crème atténué à la place.
+    /// Apple TV inchangée.
+    static var listSecondary: Color {
+        isTV ? Color.secondary : inkOnGreen.opacity(0.78)
+    }
 
     /// Couleurs d'aperçu d'un thème dans les réglages :
     /// fond, carte, accent, doré (version sombre, la plus parlante).
@@ -324,10 +331,52 @@ extension View {
     }
 
     /// Fond islamique vert et doré derrière le contenu, texte crème.
+    /// iPhone : barre de navigation foncée forcée, sinon en mode clair
+    /// le grand titre et la flèche retour système sont noirs sur le
+    /// fond vert émeraude (captures de Hosit). Apple TV inchangée.
+    @ViewBuilder
     func islamicScreen() -> some View {
+        #if os(iOS)
         self
             .foregroundStyle(Theme.inkOnGreen)
             .background(IslamicBackground())
+            .toolbarBackground(Theme.background, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        #else
+        self
+            .foregroundStyle(Theme.inkOnGreen)
+            .background(IslamicBackground())
+        #endif
+    }
+
+    /// Ligne de liste iPhone lisible en mode clair comme en sombre.
+    /// Cause du bug signalé par Hosit : sans listRowBackground, iOS
+    /// peint les lignes en blanc en mode clair alors que le texte
+    /// hérité d'islamicScreen est crème, donc invisible. Ligne
+    /// transparente sur le fond vert, texte crème, comme les hadiths.
+    /// Apple TV inchangée.
+    /// Liste plain sur iPhone seulement (le style groupé par défaut
+    /// peint des cartes blanches illisibles en mode clair, capture
+    /// المزيد de Hosit). Apple TV inchangée.
+    @ViewBuilder
+    func iosPlainList() -> some View {
+        #if os(iOS)
+        self.listStyle(.plain)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func iosReadableListRow() -> some View {
+        #if os(iOS)
+        self
+            .listRowBackground(Color.clear)
+            .foregroundStyle(Theme.inkOnGreen)
+        #else
+        self
+        #endif
     }
 
     /// Recherche système sur iPhone seulement. Sur Apple TV,

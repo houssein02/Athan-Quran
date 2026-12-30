@@ -95,6 +95,15 @@ extension Reciter {
         case "ar.hudhaify": return "Ali Al-Hudhaify"
         case "ar.ahmedajamy": return "Ahmed Ibn Ali Al-Ajamy"
         case "ar.muhammadjibreel": return "Mohamed Jibreel"
+        case "ar.abdurrahmaansudais": return "Abdurrahman As-Sudais"
+        case "ar.saoodshuraym": return "Saoud Ibn Ibrahim Ach-Churaym"
+        case "ar.abdulsamad": return "Abdul Basit Abdus Samad (mujawwad)"
+        case "ar.husarymujawwad": return "Mahmoud Khalil Al-Husary (mujawwad)"
+        case "ar.hanirifai": return "Hani Ar-Rifai"
+        case "ar.muhammadayyoub": return "Mohamed Ayyoub"
+        case "ar.ibrahimakhbar": return "Ibrahim Al-Akhdar"
+        case "ar.aymanswoaid": return "Ayman Rouchdi Souwayd"
+        case "ar.parhizgar": return "Shahriar Parhizgar"
         default: return nameAr
         }
     }

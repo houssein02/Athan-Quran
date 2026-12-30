@@ -11,6 +11,7 @@ import Combine
 /// 4 Hadiths, 5 Adhkar, 6 Réglages.
 struct HomeView: View {
     @Binding var selectedTab: Int
+    @AppStorage("moreDestination") private var moreDestination = 0
     @StateObject private var service = PrayerService()
     @AppStorage("appLanguage") private var appLanguage = "ar"
     @AppStorage("city") private var city = "Guyancourt"
@@ -153,6 +154,10 @@ struct HomeView: View {
                             title: L.t("الأحاديث", "Hadiths"))
                 quickButton(tab: 5, icon: "hands.sparkles.fill",
                             title: L.t("الأذكار", "Adhkar"))
+                #if os(iOS)
+                quickButton(tab: 7, icon: "calendar",
+                            title: L.t("التقويم", "Calendrier"))
+                #endif
                 quickButton(tab: 6, icon: "gearshape.fill",
                             title: L.t("الإعدادات", "Réglages"))
             }
@@ -161,7 +166,18 @@ struct HomeView: View {
 
     private func quickButton(tab: Int, icon: String, title: String) -> some View {
         Button {
+            #if os(iOS)
+            // iPhone : hadiths, adhkar, calendrier et réglages sont
+            // dans l'onglet المزيد (4), ouverts directement.
+            if tab >= 4 {
+                moreDestination = tab
+                selectedTab = 4
+            } else {
+                selectedTab = tab
+            }
+            #else
             selectedTab = tab
+            #endif
         } label: {
             VStack(spacing: Theme.isTV ? 16 : 10) {
                 ZStack {

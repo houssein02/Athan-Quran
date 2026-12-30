@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Nom sous l'icône iPhone et Apple TV : Athan Pro.
+	     CFBundleName aussi, car certains outils de signature
+	     (Signulous) prennent le nom de l'application là. -->
+	<key>CFBundleDisplayName</key>
+	<string>Athan Pro</string>
+	<key>CFBundleName</key>
+	<string>Athan Pro</string>
+	<!-- Lecture du Coran en arrière-plan et écran verrouillé.
+	     Écrit en clair ici, en tableau, pour être certain que
+	     le mode audio arrive dans l'IPA fabriqué. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+</dict>
+</plist>

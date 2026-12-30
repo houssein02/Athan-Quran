@@ -145,7 +145,21 @@ struct Reciter: Identifiable, Hashable {
         Reciter(id: "ar.abdullahbasfar", nameAr: "عبد الله بصفر", bitrate: 192),
         Reciter(id: "ar.hudhaify", nameAr: "علي الحذيفي", bitrate: 128),
         Reciter(id: "ar.ahmedajamy", nameAr: "أحمد بن علي العجمي", bitrate: 128),
-        Reciter(id: "ar.muhammadjibreel", nameAr: "محمد جبريل", bitrate: 128)
+        Reciter(id: "ar.muhammadjibreel", nameAr: "محمد جبريل", bitrate: 128),
+        // Ajoutés en 1.6.0 à la demande de Hosit (« ajoute tout les
+        // lecteur dans la liste »). Chaque audio vérifié réellement
+        // le 2026-12-30 sur cdn.islamic.network (HEAD versets 1, 262
+        // et 6236, HTTP 200 pour les 19 récitateurs). Aucun lecteur
+        // dont l'audio ne répond pas n'est dans la liste.
+        Reciter(id: "ar.abdurrahmaansudais", nameAr: "عبد الرحمن السديس", bitrate: 192),
+        Reciter(id: "ar.saoodshuraym", nameAr: "سعود بن إبراهيم الشريم", bitrate: 64),
+        Reciter(id: "ar.abdulsamad", nameAr: "عبد الباسط عبد الصمد (مجود)", bitrate: 64),
+        Reciter(id: "ar.husarymujawwad", nameAr: "محمود خليل الحصري (مجود)", bitrate: 128),
+        Reciter(id: "ar.hanirifai", nameAr: "هاني الرفاعي", bitrate: 192),
+        Reciter(id: "ar.muhammadayyoub", nameAr: "محمد أيوب", bitrate: 128),
+        Reciter(id: "ar.ibrahimakhbar", nameAr: "إبراهيم الأخضر", bitrate: 32),
+        Reciter(id: "ar.aymanswoaid", nameAr: "أيمن رشدي سويد", bitrate: 64),
+        Reciter(id: "ar.parhizgar", nameAr: "شهريار برهيزكار", bitrate: 48)
     ]
 
     func ayahAudioURL(globalAyahNumber: Int) -> URL? {
@@ -156,7 +170,7 @@ struct Reciter: Identifiable, Hashable {
     /// quand il existe. Testé le 2026-12-30 (HEAD, sourates 1, 2, 36, 114) :
     /// seuls Alafasy, Abdul Basit (murattal) et Abdullah Basfar ont un
     /// fichier audio-surah, en 128 kbps uniquement (192 et 64 refusés).
-    /// Les 7 autres récitateurs renvoient 403 en audio-surah : pour eux,
+    /// Les autres récitateurs renvoient 403 en audio-surah : pour eux,
     /// la sourate complète est lue verset par verset (file d'attente),
     /// ce qui a aussi été testé (HTTP 200 pour les 10 récitateurs).
     var surahAudioBitrate: Int? {

@@ -11,6 +11,8 @@ extension Notification.Name {
 /// muezzin, ville et méthode, horaires de la mosquée, taille du texte.
 /// Tous les choix sont sauvegardés (AppStorage) et appliqués tout de suite.
 struct SettingsView: View {
+    /// iPhone, onglet المزيد : déjà dans une NavigationStack.
+    var embedded = false
     @EnvironmentObject private var audio: AudioPlayerManager
     @EnvironmentObject private var notifications: NotificationManager
 
@@ -41,7 +43,14 @@ struct SettingsView: View {
     @AppStorage("methodId") private var methodId = 12
 
     var body: some View {
-        NavigationStack {
+        if embedded {
+            content
+        } else {
+            NavigationStack { content }
+        }
+    }
+
+    private var content: some View {
             ScrollView {
                 VStack(spacing: Theme.isTV ? 36 : 20) {
                     DomeHeader()
@@ -58,7 +67,6 @@ struct SettingsView: View {
             }
             .islamicScreen()
             .navigationTitle(L.t("الإعدادات", "Réglages"))
-        }
     }
 
     private func settingsChanged() {

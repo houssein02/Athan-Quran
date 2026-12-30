@@ -1,0 +1,90 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    name: Build unsigned IPA (${{ matrix.platform }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            sdk: iphoneos
+            destination: generic/platform=iOS
+            ipa_name: AdhanQuran.ipa
+            artifact_name: AdhanQuran-iOS-IPA
+          - platform: tvOS
+            sdk: appletvos
+            destination: generic/platform=tvOS
+            ipa_name: AdhanQuran-tvOS.ipa
+            artifact_name: AdhanQuran-tvOS-IPA
+
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+
+      - name: Choisir le dernier Xcode stable
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode*.app 2>/dev/null | grep -vi beta | sort -V | tail -n 1)"
+          if [ -z "$XCODE_APP" ]; then
+            echo "Aucun Xcode stable trouvé sur le runner."
+            ls /Applications | grep -i xcode || true
+            exit 1
+          fi
+          echo "Xcode choisi : $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk "${{ matrix.sdk }}" --show-sdk-version
+
+      - name: Compiler sans signature (${{ matrix.platform }})
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project AdhanQuran.xcodeproj \
+            -target AdhanQuran \
+            -configuration Release \
+            -sdk "${{ matrix.sdk }}" \
+            -destination "${{ matrix.destination }}" \
+            -derivedDataPath "build-${{ matrix.platform }}" \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Empaqueter en IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="build-${{ matrix.platform }}/Build/Products/Release-${{ matrix.sdk }}/AdhanQuran.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Application introuvable : $APP_PATH"
+            find "build-${{ matrix.platform }}" -name "*.app" -maxdepth 6 || true
+            exit 1
+          fi
+          rm -rf Payload "${{ matrix.ipa_name }}"
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry "${{ matrix.ipa_name }}" Payload
+          rm -rf Payload
+          ls -lh "${{ matrix.ipa_name }}"
+          unzip -l "${{ matrix.ipa_name }}" | head -n 30
+
+      - name: Publier l'IPA en artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.ipa_name }}
+          if-no-files-found: error

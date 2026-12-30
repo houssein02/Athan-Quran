@@ -77,7 +77,7 @@ AdhanQuran/
 
 ما يفعله هذا التطبيق بدلًا من ذلك:
 
-- **إشعارات محلية مجدولة** لأوقات الصلاة الخمسة القادمة (على iPhone وApple TV إن دعمها النظام)، باسم الصلاة ووقتها ومسجد Guyancourt UMG. تُحدَّث الجدولة كلما حُدّثت المواقيت أو فُتح التطبيق. عند أول تشغيل يطلب التطبيق إذن الإشعارات؛ فعّله.
+- **إشعارات محلية مجدولة** لأوقات الصلاة الخمسة القادمة (على الآيفون فقط، نظام tvOS لا يسمح بها على Apple TV)، باسم الصلاة ووقتها ومسجد Guyancourt UMG. تُحدَّث الجدولة كلما حُدّثت المواقيت أو فُتح التطبيق. عند أول تشغيل يطلب التطبيق إذن الإشعارات؛ فعّله.
 - **عند فتح التطبيق من الإشعار**: تظهر شاشة أذان كاملة ويبدأ صوت الأذان تلقائيًا.
 - **إذا بقي التطبيق مفتوحًا على التلفاز** عند دخول الوقت: تظهر شاشة الأذان الكاملة ويُشغَّل الصوت تلقائيًا دون لمس شيء.
 - صوت الإشعار نفسه هو صوت النظام الافتراضي، لأن صوت أذان مخصص داخل الإشعار يجب أن يكون ملفًا داخل التطبيق وأقصر من 30 ثانية. الأذان الكامل يُسمع عند فتح التطبيق.
@@ -155,6 +155,19 @@ En toute honnêteté :
 - Tous les liens ont été vérifiés le 30 décembre 2026 (réponse réussie, fichiers audio MP3), mais leur disponibilité dépend des hébergeurs (Islamic Network / AlAdhan et Internet Archive), et les droits des enregistrements appartiennent à leurs propriétaires. Usage personnel prévu ; pour une publication commerciale, vérifiez les droits de chaque enregistrement.
 - Le son de la notification elle-même reste le son par défaut du système ; la voix du muezzin choisi s'entend à l'ouverture de l'application (manuellement, depuis la notification, ou si elle est déjà ouverte), car un son de notification personnalisé doit être un fichier intégré à l'application, de moins de 30 secondes.
 
+
+## Correction version 1.3.2 — compilation Apple TV (suite)
+
+- Correction de la compilation tvOS (GitHub Actions run #22, job Apple TV en erreur, le job iPhone avait réussi) : le masquage du fond des listes (`scrollContentBackground`), le style de champ bordé arrondi et le style de sélecteur segmented, qui n'existent pas sur Apple TV, sont maintenant réservés à iPhone ; sur Apple TV, listes, champs ville/pays et choix de langue utilisent les styles système de tvOS.
+- **Notifications : iPhone seulement.** tvOS ne donne pas accès au contenu des notifications (titre, texte, son) : tout le code de notifications est réservé à iOS et ne fait rien sur Apple TV. Sur la télé, laisse l'application ouverte : l'écran d'adhan complet s'affiche et l'adhan sonne à l'heure de la prière. C'est aussi écrit dans l'onglet Réglages.
+- Audit complet du projet pour Apple TV : audio, localisation, lecture Mawaqit, recherche, listes, boutons, onglets, mode clair/sombre et taille du texte vérifiés ; tout ce qui est propre à iPhone est conditionné.
+- Aucun changement de comportement sur iPhone : mêmes écrans, mêmes notifications, mêmes réglages.
+
+## إصلاح النسخة 1.3.2 — بناء Apple TV (تتمة)
+
+- إصلاح بناء tvOS: إخفاء خلفية القوائم ونمط حقل النص المحدود ونمط المحدد المجزأ أصبحت للآيفون فقط، وعلى Apple TV تُستعمل أنماط نظام tvOS.
+- **الإشعارات للآيفون فقط**: نظام tvOS لا يسمح بمحتوى الإشعارات، فكل كود الإشعارات للآيفون ولا يعمل على Apple TV. على التلفاز اترك التطبيق مفتوحًا، فتظهر شاشة الأذان كاملة ويُسمع الأذان عند دخول الوقت.
+- مراجعة كاملة للمشروع من أجل Apple TV، ولا تغيير في سلوك الآيفون.
 
 ## Correction version 1.3.1 — compilation Apple TV
 

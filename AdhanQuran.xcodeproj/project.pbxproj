@@ -26,6 +26,7 @@
 		833D19493CF995F3C67092F0 /* AdhkarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A42032C06BC1F8818AFCB551 /* AdhkarService.swift */; };
 		ACE2B8CE5F0673D8A6BFD663 /* HadithService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B47A77B8C8645318CFBDAB7 /* HadithService.swift */; };
 		2056D49193AC94269FFB7AD9 /* hisn.json in Resources */ = {isa = PBXBuildFile; fileRef = 1AE657D6F9585B6F37110C99 /* hisn.json */; };
+		2DF54D38986693F0C942EAE6 /* NowPlayingPoster.png in Resources */ = {isa = PBXBuildFile; fileRef = 850E12711E17ECBDF5631178 /* NowPlayingPoster.png */; };
 		10A38866DFFE024E96687972 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A353BCBDB2B37F908074B04 /* SettingsView.swift */; };
 		1EFBD54BB2E4BFF6A4BC9649 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAD6EFB911D9C504A42009C5 /* Localization.swift */; };
 		11CA4DC0D8883C8CCB742A9B /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */; };
@@ -66,6 +67,7 @@
 		A42032C06BC1F8818AFCB551 /* AdhkarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhkarService.swift; sourceTree = "<group>"; };
 		1B47A77B8C8645318CFBDAB7 /* HadithService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithService.swift; sourceTree = "<group>"; };
 		1AE657D6F9585B6F37110C99 /* hisn.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = hisn.json; sourceTree = "<group>"; };
+		850E12711E17ECBDF5631178 /* NowPlayingPoster.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = NowPlayingPoster.png; sourceTree = "<group>"; };
 		9A353BCBDB2B37F908074B04 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AAD6EFB911D9C504A42009C5 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -125,6 +127,7 @@
 				A42032C06BC1F8818AFCB551 /* AdhkarService.swift */,
 				1B47A77B8C8645318CFBDAB7 /* HadithService.swift */,
 				1AE657D6F9585B6F37110C99 /* hisn.json */,
+				850E12711E17ECBDF5631178 /* NowPlayingPoster.png */,
 				9A353BCBDB2B37F908074B04 /* SettingsView.swift */,
 				AAD6EFB911D9C504A42009C5 /* Localization.swift */,
 				1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */,
@@ -215,6 +218,7 @@
 			files = (
 				2B4A2C08D382ED0CB67D3F18 /* Assets.xcassets in Resources */,
 				2056D49193AC94269FFB7AD9 /* hisn.json in Resources */,
+				2DF54D38986693F0C942EAE6 /* NowPlayingPoster.png in Resources */,
 				F473BE11E3BD22341E4D2465 /* adhan-notif-12.caf in Resources */,
 				7BC6C973550646847D0AF7CD /* adhan-notif-11.caf in Resources */,
 				42F592E40835C7137BDD866C /* adhan-notif-10.caf in Resources */,
@@ -323,11 +327,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "الأذان والقرآن الكريم";
+				INFOPLIST_KEY_CFBundleDisplayName = "Athan Pro";
+				INFOPLIST_KEY_UIBackgroundModes = audio;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "نستخدم موقعك لحساب مواقيت الصلاة في مدينتك.";
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -337,7 +342,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
@@ -354,11 +359,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "الأذان والقرآن الكريم";
+				INFOPLIST_KEY_CFBundleDisplayName = "Athan Pro";
+				INFOPLIST_KEY_UIBackgroundModes = audio;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "نستخدم موقعك لحساب مواقيت الصلاة في مدينتك.";
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -368,7 +374,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.4.1;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";

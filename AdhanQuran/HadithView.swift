@@ -18,6 +18,7 @@ struct HadithView: View {
                         .font(Theme.isTV ? .system(size: 38, weight: .bold) : .headline)
                         .foregroundStyle(Theme.goldLight)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .tvFocusable()
                     ForEach(HadithCollection.all) { collection in
                         NavigationLink {
                             HadithCollectionView(collection: collection, service: service)
@@ -47,6 +48,7 @@ struct HadithView: View {
                         .font(Theme.isTV ? .system(size: 26) : .footnote)
                         .foregroundStyle(Theme.inkOnGreen.opacity(0.8))
                         .multilineTextAlignment(.center)
+                        .tvFocusable()
                 }
                 .padding(Theme.isTV ? 60 : 20)
             }

@@ -20,6 +20,7 @@ struct PrayerView: View {
     @AppStorage("appLanguage") private var appLanguage = "ar"
 
     @State private var now = Date()
+    @Namespace private var focusNamespace
     @State private var lastAdhanPrayerId: String?
     @State private var adhanScreenPrayer: PrayerTime?
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -47,6 +48,7 @@ struct PrayerView: View {
                         isLoading: service.isLoading && service.prayers.isEmpty,
                         errorMessage: service.errorMessage)
                     adhanButton
+                        .tvDefaultFocus(in: focusNamespace)
                     if service.isLoading && !service.prayers.isEmpty {
                         ProgressView(L.t("جارٍ جلب المواقيت…", "Chargement des horaires…"))
                             .font(Theme.bodyFont)
@@ -70,6 +72,7 @@ struct PrayerView: View {
                 }
                 .padding(.horizontal, Theme.isTV ? 60 : 16)
                 .padding(.vertical, Theme.isTV ? 40 : 16)
+                .tvFocusScope(focusNamespace)
             }
             .islamicScreen()
             .navigationTitle(L.t("مواقيت الصلاة", "Horaires de prière"))
@@ -181,6 +184,7 @@ struct PrayerView: View {
         .clipShape(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18))
         .overlay(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18)
             .stroke(Theme.goldBright, lineWidth: 1.8))
+        .tvFocusable(cornerRadius: Theme.isTV ? 26 : 18)
     }
 
     private func checkAdhanTime(_ date: Date) {

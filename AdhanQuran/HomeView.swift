@@ -18,6 +18,7 @@ struct HomeView: View {
     @AppStorage("methodId") private var methodId = 12
 
     @State private var now = Date()
+    @Namespace private var focusNamespace
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var dailyHadith: Hadith {
@@ -48,12 +49,14 @@ struct HomeView: View {
                         now: now,
                         isLoading: service.isLoading && service.prayers.isEmpty,
                         errorMessage: service.errorMessage)
+                        .tvDefaultFocus(in: focusNamespace)
                     todaySection
                     quickAccess
                     dailyHadithCard
                 }
                 .padding(.horizontal, Theme.isTV ? 60 : 16)
                 .padding(.vertical, Theme.isTV ? 40 : 16)
+                .tvFocusScope(focusNamespace)
             }
             .islamicScreen()
             .navigationTitle(L.t("الرئيسية", "Accueil"))
@@ -122,12 +125,14 @@ struct HomeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18))
                 .overlay(RoundedRectangle(cornerRadius: Theme.isTV ? 26 : 18)
                     .stroke(Theme.goldBright, lineWidth: 1.8))
+                .tvFocusable(cornerRadius: Theme.isTV ? 26 : 18)
             }
             if !service.sourceLabel.isEmpty {
                 Text(service.sourceLabel)
                     .font(Theme.isTV ? .system(size: 28) : .footnote)
                     .foregroundStyle(Theme.inkOnGreen.opacity(0.8))
                     .multilineTextAlignment(.center)
+                    .tvFocusable()
             }
         }
     }
@@ -206,5 +211,6 @@ struct HomeView: View {
         .frame(maxWidth: .infinity)
         .padding(Theme.isTV ? 44 : 22)
         .creamCard(cornerRadius: Theme.isTV ? 36 : 28)
+        .tvFocusable(cornerRadius: Theme.isTV ? 36 : 28)
     }
 }

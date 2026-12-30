@@ -45,6 +45,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(spacing: Theme.isTV ? 36 : 20) {
                     DomeHeader()
+                        .tvFocusable()
                     languageCard
                     notificationsCard
                     displayCard

@@ -370,16 +370,60 @@ struct TVFocusButtonStyle: ButtonStyle {
 }
 
 extension View {
-    /// Rend un bloc de texte focusable sur Apple TV pour que le
-    /// défilement à la télécommande fonctionne dans les écrans
-    /// sans bouton (traduction, détail hadith). Aucun effet iPhone.
+    /// Rend un bloc focusable sur Apple TV, anneau doré visible.
+    /// Indispensable au défilement télécommande : sur tvOS un
+    /// ScrollView ne défile qu'en déplaçant le focus d'un élément
+    /// focusable au suivant. Sans élément focusable en haut de
+    /// l'écran (grande carte, lignes de prière), le focus restait
+    /// bloqué sur la barre d'onglets et rien ne défilait (retour
+    /// réel de Hosit, 30 décembre 2026, Accueil et Horaires).
+    /// Aucun effet iPhone.
+    /// Focus de départ télécommande, Apple TV seulement
+    /// (prefersDefaultFocus/focusScope du moteur de focus tvOS).
     @ViewBuilder
-    func tvFocusable() -> some View {
+    func tvDefaultFocus(in namespace: Namespace.ID) -> some View {
         #if os(tvOS)
-        self.focusable(true)
+        self.prefersDefaultFocus(true, in: namespace)
         #else
         self
         #endif
+    }
+
+    @ViewBuilder
+    func tvFocusScope(_ namespace: Namespace.ID) -> some View {
+        #if os(tvOS)
+        self.focusScope(namespace)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func tvFocusable(cornerRadius: CGFloat = 20) -> some View {
+        #if os(tvOS)
+        self.modifier(TVFocusableCard(cornerRadius: cornerRadius))
+        #else
+        self
+        #endif
+    }
+}
+
+/// Carte focusable télécommande : focusable + anneau doré épais
+/// et léger agrandissement quand elle a le focus.
+struct TVFocusableCard: ViewModifier {
+    var cornerRadius: CGFloat = 20
+    @Environment(\.isFocused) private var isFocused
+    func body(content: Content) -> some View {
+        content
+            .focusable(true)
+            .scaleEffect(isFocused ? 1.02 : 1.0)
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(Theme.goldBright, lineWidth: isFocused ? 5 : 0)
+            )
+            .shadow(color: isFocused ? Theme.goldBright.opacity(0.55) : .clear,
+                    radius: isFocused ? 20 : 0)
+            .animation(.easeInOut(duration: 0.15), value: isFocused)
     }
 }
 
@@ -559,6 +603,7 @@ struct IslamicHeader: View {
             MosqueSkyline(height: Theme.isTV ? 150 : 86)
         }
         .frame(maxWidth: .infinity)
+        .tvFocusable(cornerRadius: 24)
     }
 }
 
@@ -749,6 +794,7 @@ struct NextPrayerHeroCard: View {
         .frame(maxWidth: .infinity)
         .padding(Theme.isTV ? 44 : 22)
         .creamCard(cornerRadius: Theme.isTV ? 36 : 28)
+        .tvFocusable(cornerRadius: Theme.isTV ? 36 : 28)
     }
 }
 
@@ -807,6 +853,7 @@ struct PrayerRowView: View {
                     lineWidth: isNext ? 2.4 : 1.2))
         .shadow(color: isNext ? Theme.goldBright.opacity(0.55) : .black.opacity(0.25),
                 radius: isNext ? 14 : 6, y: 3)
+        .tvFocusable(cornerRadius: Theme.isTV ? 26 : 18)
     }
 
     private var iqamaPill: some View {

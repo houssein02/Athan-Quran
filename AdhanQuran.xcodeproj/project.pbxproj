@@ -59,7 +59,7 @@
 		5CE612333E1CD35785D4E7BA /* HadithView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithView.swift; sourceTree = "<group>"; };
 		51788F0F34AB1ABDBD6A27E4 /* AdhkarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhkarView.swift; sourceTree = "<group>"; };
 		BE471734216310C4D69C4A16 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		7956FE5BC62358262873304A /* AdhanQuran.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AdhanQuran.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7956FE5BC62358262873304A /* Athan Pro.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Athan Pro.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9D34E7D424527EB19115B6DD /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		41608ED0EFD51EC4780478C1 /* AdhanFullScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdhanFullScreenView.swift; sourceTree = "<group>"; };
 		881453AC5C0212F4F3132131 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -72,6 +72,7 @@
 		AAD6EFB911D9C504A42009C5 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		C8F7AF60D2628A938335FB97 /* RecitationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecitationView.swift; sourceTree = "<group>"; };
+		A16000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C4E22E4C4A654A4B68F48D86 /* adhan-notif-0.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-0.caf; sourceTree = "<group>"; };
 		C0156F00BF4C277457736AF2 /* adhan-notif-1.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-1.caf; sourceTree = "<group>"; };
 		EF1440018205E91ADB2ED0C0 /* adhan-notif-2.caf */ = {isa = PBXFileReference; lastKnownFileType = audio; path = adhan-notif-2.caf; sourceTree = "<group>"; };
@@ -132,6 +133,7 @@
 				AAD6EFB911D9C504A42009C5 /* Localization.swift */,
 				1E071C2DFE3B4CAE6019E6D0 /* HomeView.swift */,
 				C8F7AF60D2628A938335FB97 /* RecitationView.swift */,
+				A16000000000000000000001 /* Info.plist */,
 				C4E22E4C4A654A4B68F48D86 /* adhan-notif-0.caf */,
 				C0156F00BF4C277457736AF2 /* adhan-notif-1.caf */,
 				EF1440018205E91ADB2ED0C0 /* adhan-notif-2.caf */,
@@ -153,7 +155,7 @@
 		1BADDC1D73C1A20F347483E1 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7956FE5BC62358262873304A /* AdhanQuran.app */,
+				7956FE5BC62358262873304A /* Athan Pro.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -175,7 +177,7 @@
 			);
 			name = AdhanQuran;
 			productName = AdhanQuran;
-			productReference = 7956FE5BC62358262873304A /* AdhanQuran.app */;
+			productReference = 7956FE5BC62358262873304A /* Athan Pro.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -329,12 +331,11 @@
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletvsimulator*]" = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Athan Pro";
-				INFOPLIST_KEY_UIBackgroundModes = audio;
+				INFOPLIST_FILE = AdhanQuran/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "نستخدم موقعك لحساب مواقيت الصلاة في مدينتك.";
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -344,9 +345,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Athan Pro";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -363,12 +364,11 @@
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletvsimulator*]" = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Athan Pro";
-				INFOPLIST_KEY_UIBackgroundModes = audio;
+				INFOPLIST_FILE = AdhanQuran/Info.plist;
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "نستخدم موقعك لحساب مواقيت الصلاة في مدينتك.";
 				INFOPLIST_KEY_UILaunchStoryboardName = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -378,9 +378,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.2;
+				MARKETING_VERSION = 1.6.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Athan Pro";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

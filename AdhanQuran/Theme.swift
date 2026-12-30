@@ -276,6 +276,18 @@ extension View {
         modifier(CreamCard(cornerRadius: cornerRadius))
     }
 
+    /// focusSection n'existe pas sur iOS (erreur GitHub Actions
+    /// run #29, job iOS, QuranView) : section de focus télécommande
+    /// sur Apple TV seulement, rien sur iPhone.
+    @ViewBuilder
+    func tvFocusSection() -> some View {
+        #if os(tvOS)
+        self.focusSection()
+        #else
+        self
+        #endif
+    }
+
     /// scrollContentBackground n'existe pas sur tvOS (erreur GitHub
     /// Actions run #22, job tvOS) : fond de liste masqué sur iPhone
     /// seulement, liste plain telle quelle sur Apple TV.

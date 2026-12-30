@@ -174,7 +174,7 @@ struct QuranView: View {
                          Color(red: 0.01, green: 0.24, blue: 0.19)],
                 startPoint: .top, endPoint: .bottom)
         )
-        .focusSection()
+        .tvFocusSection()
     }
 
     private var surahPillName: String {
@@ -437,7 +437,7 @@ struct QuranView: View {
         .overlay(alignment: .top) {
             Rectangle().fill(Theme.gold.opacity(0.45)).frame(height: 1)
         }
-        .focusSection()
+        .tvFocusSection()
     }
 
     private func bottomButton(systemImage: String, label: String,
@@ -761,6 +761,16 @@ private struct QuranPagePickerSheet: View {
         Mushaf.clampPage(Int(pageText) ?? currentPage)
     }
 
+    /// Bouton -/+ pour Apple TV (pas de Stepper/Slider sur tvOS).
+    private func pageStepButton(_ label: String, delta: Int) -> some View {
+        Button(label) {
+            let newPage = Mushaf.clampPage(chosenPage + delta)
+            pageText = "\(newPage)"
+            sliderValue = Double(newPage)
+        }
+        .font(Theme.bodyFont)
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: Theme.isTV ? 40 : 24) {
@@ -781,6 +791,11 @@ private struct QuranPagePickerSheet: View {
                                 sliderValue = Double(Mushaf.clampPage(value))
                             }
                         }
+                    // Stepper et Slider n'existent pas sur tvOS
+                    // (erreur GitHub Actions run #29, job tvOS) :
+                    // boutons -/+ pilotables à la télécommande sur
+                    // Apple TV, Stepper/Slider sur iPhone seulement.
+                    #if os(iOS)
                     Stepper("", value: Binding(
                         get: { chosenPage },
                         set: { newValue in
@@ -789,13 +804,23 @@ private struct QuranPagePickerSheet: View {
                         }
                     ), in: 1...Mushaf.totalPages)
                     .labelsHidden()
+                    #endif
                 }
 
+                #if os(iOS)
                 Slider(value: $sliderValue, in: 1...Double(Mushaf.totalPages), step: 1)
                     .tint(Theme.accent)
                     .onChange(of: sliderValue) { newValue in
                         pageText = "\(Int(newValue))"
                     }
+                #else
+                HStack(spacing: 24) {
+                    pageStepButton("-10", delta: -10)
+                    pageStepButton("-1", delta: -1)
+                    pageStepButton("+1", delta: 1)
+                    pageStepButton("+10", delta: 10)
+                }
+                #endif
 
                 Button {
                     onSelect(chosenPage)
@@ -999,11 +1024,25 @@ private struct QuranAutoScrollSheet: View {
                 }
                 .tint(Theme.accent)
 
+                // Stepper n'existe pas sur tvOS (run #29, job tvOS) :
+                // boutons -5/+5 à la télécommande sur Apple TV.
+                #if os(iOS)
                 Stepper(value: $seconds, in: 5...180, step: 5) {
                     Text(L.t("صفحة جديدة كل \(Int(seconds)) ثانية",
                              "Nouvelle page toutes les \(Int(seconds)) secondes"))
                         .font(Theme.bodyFont)
                 }
+                #else
+                HStack(spacing: 32) {
+                    Button("-5") { seconds = max(5, seconds - 5) }
+                        .font(Theme.bodyFont)
+                    Text(L.t("صفحة جديدة كل \(Int(seconds)) ثانية",
+                             "Nouvelle page toutes les \(Int(seconds)) secondes"))
+                        .font(Theme.bodyFont)
+                    Button("+5") { seconds = min(180, seconds + 5) }
+                        .font(Theme.bodyFont)
+                }
+                #endif
 
                 Text(L.t("عند التفعيل، تنتقل الصفحة وحدها بعد الوقت المختار. يتوقف التمرير في الصفحة الأخيرة (604).",
                          "Quand c'est activé, la page avance toute seule après le temps choisi. Le défilement s'arrête à la dernière page (604)."))

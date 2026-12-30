@@ -30,6 +30,24 @@ jobs:
       - name: Récupérer le projet
         uses: actions/checkout@v4
 
+      # Les données hors ligne (1 208 fichiers, ~127 Mo compressées)
+      # sont déposées en 16 morceaux de 8 Mo dans offline-parts/,
+      # car l'envoi web GitHub refuse les gros fichiers. On reconstruit
+      # l'archive exacte, on vérifie son empreinte, puis on l'extrait
+      # dans AdhanQuran/Offline avant compilation.
+      - name: Reconstruire les données hors ligne
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls offline-parts/offline.zip.part-*
+          cat offline-parts/offline.zip.part-* > /tmp/offline.zip
+          echo "8985204d3bcff2ff67c3a5dba36bc03ea2ecc5c9b9803cc8252b013d82c56d68  /tmp/offline.zip" | shasum -a 256 -c -
+          rm -rf AdhanQuran/Offline
+          unzip -q /tmp/offline.zip -d AdhanQuran
+          test -f AdhanQuran/Offline/pages/p604.webp
+          test -f AdhanQuran/Offline/hadith/bukhari.json
+          echo "Fichiers hors ligne : $(find AdhanQuran/Offline -type f | wc -l)"
+
       - name: Choisir le dernier Xcode stable
         shell: bash
         run: |
@@ -75,7 +93,7 @@ jobs:
             exit 1
           fi
           echo "Application : $APP_PATH"
-          # Vérification 1.6.0 : nom Athan Pro sous l'icône et mode
+          # Vérification 1.7.0 : nom Athan Pro sous l'icône et mode
           # audio en arrière-plan présents dans l'Info.plist final.
           PLIST="$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST"
@@ -84,6 +102,21 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST"
           test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST")" = "Athan Pro"
           /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" | grep -q "audio"
+          test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")" = "1.7.0"
+          # Vérification 1.7.0 iPhone : données hors ligne embarquées.
+          if [ "${{ matrix.platform }}" = "iOS" ]; then
+            test -f "$APP_PATH/Offline/pages/p1.webp"
+            test -f "$APP_PATH/Offline/pages/p604.webp"
+            test -f "$APP_PATH/Offline/quran-pages.json"
+            test -f "$APP_PATH/Offline/cities.json"
+            test -f "$APP_PATH/Offline/hadith/bukhari.json"
+            test -f "$APP_PATH/Offline/hadith/muslim.json"
+            test -f "$APP_PATH/Offline/audio/ar.alafasy/1.m4a"
+            test -f "$APP_PATH/Offline/audio/ar.alafasy/6236.m4a"
+            test -f "$APP_PATH/Offline/adhan/adhan0.m4a"
+            test -f "$APP_PATH/Offline/adhan/adhan12.m4a"
+            echo "Pages hors ligne : $(ls "$APP_PATH/Offline/pages" | wc -l)"
+          fi
           rm -rf Payload "${{ matrix.ipa_name }}"
           mkdir Payload
           cp -R "$APP_PATH" Payload/

@@ -11,6 +11,8 @@ struct ContentView: View {
                 .tabItem { Label("الأحاديث", systemImage: "text.book.closed.fill") }
             AdhkarView()
                 .tabItem { Label("الأذكار", systemImage: "hands.sparkles.fill") }
+            SettingsView()
+                .tabItem { Label("الإعدادات", systemImage: "gearshape.fill") }
         }
         .tint(Theme.gold)
     }

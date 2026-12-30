@@ -1,19 +1,46 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// الواجهة 1 التي اختارها Hosit : vert émeraude foncé et doré,
 /// coupole et croissant, cartes crème, ornements islamiques légers.
 /// Contrast: cream text on deep green, dark green text on cream cards.
 enum Theme {
-    static let deepGreen = Color(red: 0.00, green: 0.20, blue: 0.16)   // fond principal
-    static let emerald = Color(red: 0.02, green: 0.35, blue: 0.27)     // boutons, accents
+    /// Couleur qui suit le mode clair / sombre choisi dans les réglages
+    /// (preferredColorScheme) ou le système en mode automatique.
+    static func dynamic(light: Color, dark: Color) -> Color {
+        #if canImport(UIKit)
+        return Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+        })
+        #else
+        return dark
+        #endif
+    }
+
+    static let deepGreen = Color(red: 0.00, green: 0.20, blue: 0.16)   // vert de marque
+    static let cream = Color(red: 0.98, green: 0.96, blue: 0.90)
+    // Palette sombre : fond vert émeraude foncé, cartes vertes, texte crème.
+    // Palette claire : fond crème, cartes blanches crème, texte vert foncé.
+    // Doré et émeraude assombris en clair, éclaircis en sombre, pour le contraste.
+    static let emerald = dynamic(light: Color(red: 0.02, green: 0.35, blue: 0.27),
+                                 dark: Color(red: 0.30, green: 0.78, blue: 0.62))
     static let accent = emerald
-    static let gold = Color(red: 0.83, green: 0.64, blue: 0.28)        // doré
-    static let goldLight = Color(red: 0.95, green: 0.84, blue: 0.55)
-    static let cream = Color(red: 0.98, green: 0.96, blue: 0.90)       // cartes
-    static let card = cream
-    static let background = deepGreen
-    static let inkOnCream = Color(red: 0.05, green: 0.18, blue: 0.14)  // texte sur crème
-    static let inkOnGreen = cream                                      // texte sur vert
+    static let gold = dynamic(light: Color(red: 0.58, green: 0.42, blue: 0.10),
+                              dark: Color(red: 0.83, green: 0.64, blue: 0.28))
+    static let goldLight = dynamic(light: Color(red: 0.82, green: 0.65, blue: 0.30),
+                                   dark: Color(red: 0.95, green: 0.84, blue: 0.55))
+    static let card = dynamic(light: Color(red: 1.00, green: 0.99, blue: 0.95),
+                              dark: Color(red: 0.04, green: 0.26, blue: 0.21))
+    static let background = dynamic(light: Color(red: 0.97, green: 0.95, blue: 0.88),
+                                    dark: deepGreen)
+    static let backgroundAlt = dynamic(light: Color(red: 0.91, green: 0.89, blue: 0.79),
+                                       dark: Color(red: 0.01, green: 0.28, blue: 0.22))
+    static let inkOnCream = dynamic(light: Color(red: 0.05, green: 0.18, blue: 0.14),
+                                    dark: cream)          // texte sur carte
+    static let inkOnGreen = dynamic(light: Color(red: 0.05, green: 0.18, blue: 0.14),
+                                    dark: cream)          // texte sur fond
 
     static var isTV: Bool {
         #if os(tvOS)
@@ -33,9 +60,9 @@ enum Theme {
 struct IslamicBackground: View {
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Theme.deepGreen,
-                                    Color(red: 0.01, green: 0.28, blue: 0.22),
-                                    Theme.deepGreen],
+            LinearGradient(colors: [Theme.background,
+                                    Theme.backgroundAlt,
+                                    Theme.background],
                            startPoint: .top, endPoint: .bottom)
             GeometryReader { geo in
                 let step: CGFloat = Theme.isTV ? 180 : 110
@@ -135,5 +162,48 @@ struct DomeShape: Shape {
                       control2: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.55))
         path.closeSubpath()
         return path
+    }
+}
+
+/// Mode d'affichage choisi dans les réglages : clair, sombre, automatique.
+enum AppearanceMode: String, CaseIterable, Identifiable {
+    case auto, light, dark
+    var id: String { rawValue }
+    var nameAr: String {
+        switch self {
+        case .auto: return "تلقائي (حسب الجهاز)"
+        case .light: return "الوضع الفاتح"
+        case .dark: return "الوضع الداكن"
+        }
+    }
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .auto: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
+/// Taille du texte choisie dans les réglages (Dynamic Type).
+/// Sur Apple TV les tailles restent grandes et fixes pour la télécommande.
+enum TextSizeChoice: String, CaseIterable, Identifiable {
+    case small, normal, large, extraLarge
+    var id: String { rawValue }
+    var nameAr: String {
+        switch self {
+        case .small: return "صغير"
+        case .normal: return "عادي"
+        case .large: return "كبير"
+        case .extraLarge: return "كبير جدًا"
+        }
+    }
+    var dynamicTypeSize: DynamicTypeSize {
+        switch self {
+        case .small: return .small
+        case .normal: return .large
+        case .large: return .xLarge
+        case .extraLarge: return .xxxLarge
+        }
     }
 }

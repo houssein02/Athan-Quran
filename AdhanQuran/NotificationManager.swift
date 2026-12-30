@@ -42,63 +42,122 @@ final class NotificationManager: NSObject, ObservableObject {
         }
     }
 
-    /// Schedule local notifications for the next five prayers.
-    /// Call this every time prayer times are refreshed; previous
-    /// notifications from this app are replaced.
+    /// Réglages notifications lus dans UserDefaults (onglet Réglages) :
+    /// notificationsEnabled, notifFajr/Dhuhr/Asr/Maghrib/Isha (défaut oui),
+    /// reminderMinutes (0, 5, 10, 15, 30), iqamaNotificationsEnabled.
+    private func boolSetting(_ key: String, defaultValue: Bool) -> Bool {
+        UserDefaults.standard.object(forKey: key) == nil
+            ? defaultValue
+            : UserDefaults.standard.bool(forKey: key)
+    }
+
+    /// Schedule local notifications for today and tomorrow: adhan of
+    /// each enabled prayer, optional reminder before the adhan, and
+    /// optional iqama notification when the iqama time is known.
+    /// Call this every time prayer times or notification settings change;
+    /// previous notifications from this app are replaced.
     ///
-    /// `prayers` holds today's times. Prayers still ahead today are
-    /// scheduled today; the remaining ones are scheduled tomorrow at the
-    /// same clock time (tomorrow's real times differ by a minute or two,
-    /// and the schedule is refreshed whenever the app is opened).
+    /// `prayers` holds today's times. Tomorrow uses the same clock
+    /// times (real times differ by a minute or two, and the schedule is
+    /// refreshed whenever the app is opened).
     func scheduleNextPrayers(_ prayers: [PrayerTime], enabled: Bool) {
+        let reminderMinutes = UserDefaults.standard.integer(forKey: "reminderMinutes")
+        let iqamaEnabled = boolSetting("iqamaNotificationsEnabled", defaultValue: false)
+        let perPrayer: [String: Bool] = Dictionary(uniqueKeysWithValues:
+            ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].map {
+                ($0, boolSetting("notif\($0)", defaultValue: true))
+            })
         center.getPendingNotificationRequests { [weak self] requests in
             guard let self else { return }
-            let ours = requests.map(\.identifier).filter { $0.hasPrefix(self.identifierPrefix) }
+            let ours = requests.map(\.identifier).filter {
+                $0.hasPrefix(self.identifierPrefix)
+                    || $0.hasPrefix("reminder-") || $0.hasPrefix("iqama-")
+            }
             self.center.removePendingNotificationRequests(withIdentifiers: ours)
             guard enabled else { return }
 
             let now = Date()
-            let fivePrayers = prayers.filter { $0.id != "Sunrise" }
+            let fivePrayers = prayers.filter {
+                $0.id != "Sunrise" && (perPrayer[$0.id] ?? true)
+            }
             var upcoming: [(prayer: PrayerTime, date: Date)] =
                 fivePrayers.filter { $0.date > now }.map { ($0, $0.date) }
-            if upcoming.count < 5 {
-                for prayer in fivePrayers where upcoming.count < 5 {
-                    if let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: prayer.date),
-                       tomorrow > now {
-                        upcoming.append((prayer, tomorrow))
-                    }
+            for prayer in fivePrayers {
+                if let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: prayer.date),
+                   tomorrow > now {
+                    upcoming.append((prayer, tomorrow))
                 }
             }
 
-            for (prayer, date) in upcoming.prefix(5) {
-                let content = UNMutableNotificationContent()
-                content.title = "حان وقت صلاة \(prayer.nameAr)"
-                content.body = "أذان \(prayer.nameAr) الساعة \(prayer.timeString) — مسجد Guyancourt UMG"
-                // Default system sound only: a custom adhan sound in a
-                // notification must be a file bundled in the app, under
-                // 30 seconds. The full adhan plays when the app opens.
-                content.sound = .default
-                content.userInfo = [
-                    "prayerId": prayer.id,
-                    "prayerNameAr": prayer.nameAr,
-                    "prayerTimeString": prayer.timeString
-                ]
+            for (prayer, date) in upcoming {
+                self.addNotification(
+                    identifier: "\(self.identifierPrefix)\(prayer.id)-\(Int(date.timeIntervalSince1970))",
+                    title: "حان وقت صلاة \(prayer.nameAr)",
+                    body: "أذان \(prayer.nameAr) الساعة \(prayer.timeString) — مسجد Guyancourt UMG",
+                    date: date,
+                    userInfo: [
+                        "kind": "adhan",
+                        "prayerId": prayer.id,
+                        "prayerNameAr": prayer.nameAr,
+                        "prayerTimeString": prayer.timeString
+                    ])
 
-                let components = Calendar.current.dateComponents(
-                    [.year, .month, .day, .hour, .minute], from: date)
-                let trigger = UNCalendarNotificationTrigger(
-                    dateMatching: components, repeats: false)
-                let dayStamp = Int(date.timeIntervalSince1970)
-                let request = UNNotificationRequest(
-                    identifier: "\(self.identifierPrefix)\(prayer.id)-\(dayStamp)",
-                    content: content,
-                    trigger: trigger)
-                self.center.add(request)
+                if reminderMinutes > 0,
+                   let reminderDate = Calendar.current.date(
+                       byAdding: .minute, value: -reminderMinutes, to: date),
+                   reminderDate > now {
+                    self.addNotification(
+                        identifier: "reminder-\(prayer.id)-\(Int(date.timeIntervalSince1970))",
+                        title: "تذكير بصلاة \(prayer.nameAr)",
+                        body: "بقي \(reminderMinutes) دقيقة على أذان \(prayer.nameAr) الساعة \(prayer.timeString)",
+                        date: reminderDate,
+                        userInfo: ["kind": "reminder", "prayerId": prayer.id])
+                }
+
+                if iqamaEnabled, let iqama = prayer.iqamaString,
+                   let iqamaDate = Self.date(on: date, timeString: iqama),
+                   iqamaDate > now, iqamaDate > date {
+                    self.addNotification(
+                        identifier: "iqama-\(prayer.id)-\(Int(date.timeIntervalSince1970))",
+                        title: "إقامة صلاة \(prayer.nameAr)",
+                        body: "إقامة \(prayer.nameAr) الآن الساعة \(iqama) — مسجد Guyancourt UMG",
+                        date: iqamaDate,
+                        userInfo: ["kind": "iqama", "prayerId": prayer.id])
+                }
             }
         }
     }
 
+    private func addNotification(identifier: String, title: String, body: String,
+                                 date: Date, userInfo: [String: String]) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        // Default system sound only: a custom adhan sound in a
+        // notification must be a file bundled in the app, under
+        // 30 seconds. The full adhan plays when the app opens.
+        content.sound = .default
+        content.userInfo = userInfo
+        let components = Calendar.current.dateComponents(
+            [.year, .month, .day, .hour, .minute], from: date)
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: components, repeats: false)
+        center.add(UNNotificationRequest(
+            identifier: identifier, content: content, trigger: trigger))
+    }
+
+    /// Date du jour de `day` à l'heure "HH:MM".
+    private static func date(on day: Date, timeString: String) -> Date? {
+        let parts = timeString.split(separator: ":")
+        guard parts.count == 2, let hour = Int(parts[0]), let minute = Int(parts[1])
+        else { return nil }
+        return Calendar.current.date(
+            bySettingHour: hour, minute: minute, second: 0, of: day)
+    }
+
     private func prayerTime(from userInfo: [AnyHashable: Any]) -> PrayerTime? {
+        // Rappel et iqama ouvrent l'app sans lancer l'écran d'adhan.
+        if let kind = userInfo["kind"] as? String, kind != "adhan" { return nil }
         guard let id = userInfo["prayerId"] as? String,
               let nameAr = userInfo["prayerNameAr"] as? String,
               let timeString = userInfo["prayerTimeString"] as? String

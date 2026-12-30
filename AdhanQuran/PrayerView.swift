@@ -60,7 +60,6 @@ struct PrayerView: View {
                                 .foregroundStyle(Theme.goldLight)
                         }
                     }
-                    settingsCard
                 }
                 .padding(Theme.isTV ? 60 : 20)
             }
@@ -82,6 +81,21 @@ struct PrayerView: View {
         .onChange(of: notificationsEnabled) { enabled in
             if enabled { notifications.requestAuthorization() }
             notifications.scheduleNextPrayers(service.prayers, enabled: enabled)
+        }
+        .onReceive(NotificationCenter.default.publisher(
+            for: .prayerSettingsChanged)) { note in
+            if (note.object as? String) == "currentLocation" {
+                service.loadByCurrentLocation(methodId: methodId)
+            } else {
+                Task {
+                    await service.loadDefault(
+                        city: city, country: country, methodId: methodId)
+                }
+            }
+            // Reprogramme aussi si les horaires ne changent pas
+            // (réglages notifications modifiés dans l'onglet Réglages).
+            notifications.scheduleNextPrayers(
+                service.prayers, enabled: notificationsEnabled)
         }
         .onChange(of: notifications.pendingAdhan) { prayer in
             if let prayer {
@@ -167,109 +181,6 @@ struct PrayerView: View {
                 )
             }
         }
-    }
-
-    private var settingsCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("الإعدادات")
-                .font(Theme.isTV ? .system(size: 38, weight: .bold) : .headline)
-
-            HStack {
-                TextField("المدينة", text: $city)
-                    .textFieldStyle(.roundedBorder)
-                    .font(Theme.bodyFont)
-                TextField("الدولة", text: $country)
-                    .textFieldStyle(.roundedBorder)
-                    .font(Theme.bodyFont)
-            }
-
-            Picker("طريقة الحساب", selection: $methodId) {
-                ForEach(CalculationMethod.all) { method in
-                    Text(method.nameAr).tag(method.id)
-                }
-            }
-            .font(Theme.bodyFont)
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text("اختيار المؤذن")
-                    .font(Theme.bodyFont)
-                    .fontWeight(.semibold)
-                Text("اختر صوت الأذان من المؤذنين المعروفين. يُحفظ اختيارك ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة. اضغط زر التشغيل لسماع المؤذن قبل الاختيار.")
-                    .font(Theme.isTV ? .system(size: 26) : .footnote)
-                    .foregroundStyle(.secondary)
-
-                ForEach(Array(AudioPlayerManager.muezzins.enumerated()), id: \.offset) { index, muezzin in
-                    HStack(spacing: 14) {
-                        Button {
-                            adhanIndex = index
-                        } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: adhanIndex == index ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(adhanIndex == index ? Theme.accent : .secondary)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(muezzin.nameAr)
-                                        .font(Theme.bodyFont)
-                                        .fontWeight(adhanIndex == index ? .bold : .regular)
-                                    Text("المصدر: \(muezzin.sourceAr)")
-                                        .font(Theme.isTV ? .system(size: 24) : .caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-
-                        Spacer()
-
-                        Button {
-                            if audio.isPreviewing(index: index) {
-                                audio.stop()
-                            } else {
-                                audio.previewMuezzin(index: index)
-                            }
-                        } label: {
-                            Label(audio.isPreviewing(index: index) ? "إيقاف" : "سماع",
-                                  systemImage: audio.isPreviewing(index: index) ? "stop.fill" : "play.fill")
-                                .font(Theme.bodyFont)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 6)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(Theme.accent)
-                    }
-                    .padding(Theme.isTV ? 18 : 10)
-                    .background(adhanIndex == index ? Theme.accent.opacity(0.12) : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-            }
-
-            Toggle("تشغيل الأذان عند دخول الوقت (أثناء فتح التطبيق)", isOn: $adhanEnabled)
-                .font(Theme.bodyFont)
-                .tint(Theme.accent)
-
-            Toggle("إشعار عند دخول وقت الصلاة", isOn: $notificationsEnabled)
-                .font(Theme.bodyFont)
-                .tint(Theme.accent)
-
-            Text("تنبيه: على Apple TV لا يستطيع أي تطبيق أن يفتح نفسه فوق فيلم أو تطبيق آخر. يصلك إشعار، وعند فتحه يظهر الأذان كاملًا. لسماع الأذان على التلفاز اترك هذا التطبيق مفتوحًا.")
-                .font(Theme.isTV ? .system(size: 28) : .footnote)
-                .foregroundStyle(.secondary)
-
-            HStack(spacing: 16) {
-                Button("تحديث المواقيت") {
-                    Task { await service.loadDefault(city: city, country: country, methodId: methodId) }
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(Theme.accent)
-
-                Button("استخدام موقعي") {
-                    service.loadByCurrentLocation(methodId: methodId)
-                }
-                .buttonStyle(.bordered)
-            }
-            .font(Theme.bodyFont)
-        }
-        .padding(Theme.isTV ? 40 : 20)
-        .creamCard(cornerRadius: 24)
     }
 
     private func countdown(to prayer: PrayerTime) -> String {

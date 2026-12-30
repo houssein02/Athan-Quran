@@ -410,6 +410,9 @@ extension View {
 
 /// Carte focusable télécommande : focusable + anneau doré épais
 /// et léger agrandissement quand elle a le focus.
+/// tvOS uniquement : .focusable n'existe qu'à partir d'iOS 17
+/// (cible iOS 16), et ce modificateur n'est utilisé que sur Apple TV.
+#if os(tvOS)
 struct TVFocusableCard: ViewModifier {
     var cornerRadius: CGFloat = 20
     @Environment(\.isFocused) private var isFocused
@@ -426,6 +429,7 @@ struct TVFocusableCard: ViewModifier {
             .animation(.easeInOut(duration: 0.15), value: isFocused)
     }
 }
+#endif
 
 /// En-tête coupole et croissant, doré, comme la الواجهة 1.
 struct DomeHeader: View {

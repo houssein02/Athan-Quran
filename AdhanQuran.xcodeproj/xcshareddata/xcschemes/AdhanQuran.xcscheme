@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "42AEFBAE01D2DFD981F7DA7D"
-               BuildableName = "AdhanQuran.app"
+               BuildableName = "Athan Pro.app"
                BlueprintName = "AdhanQuran"
                ReferencedContainer = "container:AdhanQuran.xcodeproj">
             </BuildableReference>
@@ -33,7 +33,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "42AEFBAE01D2DFD981F7DA7D"
-            BuildableName = "AdhanQuran.app"
+            BuildableName = "Athan Pro.app"
             BlueprintName = "AdhanQuran"
             ReferencedContainer = "container:AdhanQuran.xcodeproj">
          </BuildableReference>
@@ -56,7 +56,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "42AEFBAE01D2DFD981F7DA7D"
-            BuildableName = "AdhanQuran.app"
+            BuildableName = "Athan Pro.app"
             BlueprintName = "AdhanQuran"
             ReferencedContainer = "container:AdhanQuran.xcodeproj">
          </BuildableReference>
@@ -73,7 +73,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "42AEFBAE01D2DFD981F7DA7D"
-            BuildableName = "AdhanQuran.app"
+            BuildableName = "Athan Pro.app"
             BlueprintName = "AdhanQuran"
             ReferencedContainer = "container:AdhanQuran.xcodeproj">
          </BuildableReference>

@@ -156,6 +156,18 @@ En toute honnêteté :
 - Le son de la notification elle-même reste le son par défaut du système ; la voix du muezzin choisi s'entend à l'ouverture de l'application (manuellement, depuis la notification, ou si elle est déjà ouverte), car un son de notification personnalisé doit être un fichier intégré à l'application, de moins de 30 secondes.
 
 
+## Correction version 1.3.1 — compilation Apple TV
+
+- Correction de la compilation tvOS (GitHub Actions, job Apple TV en erreur) : la session audio `AVAudioSession` et ses réglages, qui n'existent que sur iPhone, sont maintenant réservés à iOS. Sur Apple TV, la lecture de l'adhan et de la récitation se fait avec le lecteur audio du système, sans session audio à régler.
+- L'autorisation de localisation sur Apple TV ne demande que « pendant l'utilisation », la seule que tvOS connaît.
+- Aucun changement sur iPhone : mêmes écrans, mêmes réglages, même son.
+
+## إصلاح النسخة 1.3.1 — بناء Apple TV
+
+- إصلاح بناء tvOS: إعدادات جلسة الصوت الخاصة بالآيفون أصبحت للآيفون فقط. على Apple TV يعمل صوت الأذان والتلاوة بمشغل النظام مباشرة.
+- إذن الموقع على Apple TV يطلب «أثناء الاستخدام» فقط، وهو الوحيد المعروف في tvOS.
+- لا تغيير على الآيفون: نفس الشاشات والإعدادات والصوت.
+
 ## Nouveautés version 1.3 — page d'accueil et langue français/arabe
 
 - **Onglet Accueil / الرئيسية** en premier en bas de l'écran, sur iPhone et Apple TV : nom de l'application, date hijri et date grégorienne, mosquée Guyancourt, prochaine prière avec compte à rebours et iqama, horaires du jour en résumé avec le vendredi, accès rapides (Coran et récitations, hadiths, adhkar, réglages), et hadith du jour.

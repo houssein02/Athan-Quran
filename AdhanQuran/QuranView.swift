@@ -1426,6 +1426,7 @@ private struct QuranPlusSheet: View {
                     }
                 }
                 Section(L.t("المصادر", "Sources")) {
+                    Group {
                     #if os(iOS)
                     Text(L.t("كل شيء داخل التطبيق ويعمل بدون إنترنت: صفحات المصحف المدني (604 صفحة) بالتجويد الملون، نص القرآن والترجمة الفرنسية (محمد حميد الله)، البحث، الفاتحة وجزء عم بصوت العفاسي، والأذان الكامل للمؤذنين. بقية المقرئين تُنزّل مرة واحدة بالإنترنت من تبويب التلاوة ثم تعمل بدون إنترنت.",
                              "Tout est dans l'application et marche sans internet : pages du mushaf Madani (604 pages) en tajwid coloré, texte du Coran et traduction française (Muhammad Hamidullah), recherche, Al-Fatiha et Juz Amma voix العفاسي, adhan complet des muezzins. Le reste des lecteurs se télécharge une fois avec internet dans l'onglet Écoute, puis marche sans internet."))
@@ -1433,6 +1434,7 @@ private struct QuranPlusSheet: View {
                     Text(L.t("صفحات المصحف المدني (604 صفحة) بالتجويد الملون: صور KFGQPC V4 عبر jsDelivr (SakinaDevGroup/mushaf-tajweed-cdn)، مع مرآة GitHub عند الحاجة. أسماء السور وصفحاتها والترجمة الفرنسية (محمد حميد الله): quran.com. الصوت: cdn.islamic.network. كل ذلك يحتاج اتصال إنترنت.",
                              "Pages du mushaf Madani (604 pages) en tajwid coloré : images KFGQPC V4 via jsDelivr (SakinaDevGroup/mushaf-tajweed-cdn), miroir GitHub en repli. Noms et pages des sourates, traduction française (Muhammad Hamidullah) : quran.com. Audio : cdn.islamic.network. Connexion internet nécessaire."))
                     #endif
+                    }
                         .font(Theme.isTV ? .system(size: 27) : .footnote)
                         .foregroundStyle(Theme.listSecondary)
                         .iosReadableListRow()

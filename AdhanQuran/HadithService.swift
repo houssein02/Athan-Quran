@@ -164,7 +164,7 @@ final class HadithService: ObservableObject {
     }
 
     /// Recherche arabe tolérante : sans diacritiques, ة/ه et ي/ى unifiées.
-    static func normalize(_ text: String) -> String {
+    nonisolated static func normalize(_ text: String) -> String {
         var result = ""
         for scalar in text.unicodeScalars {
             switch scalar.value {

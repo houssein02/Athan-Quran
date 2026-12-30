@@ -1,0 +1,196 @@
+# الأذان والقرآن الكريم — مشروع Xcode
+
+تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
+
+## ماذا يحتوي التطبيق؟
+
+- **مواقيت الصلاة**: الفجر، الشروق، الظهر، العصر، المغرب، العشاء، مع التاريخ الهجري والعد التنازلي للصلاة القادمة. المواقيت من Aladhan API العامة (api.aladhan.com) بدون مفتاح. يمكنك اختيار المدينة والدولة يدويًا، أو زر «استخدام موقعي»، واختيار طريقة الحساب (الافتراضية: فرنسا).
+- **الأذان**: زر تشغيل يدوي، وشاشة أذان كاملة مع الصوت تلقائيًا عند دخول الوقت **أثناء فتح التطبيق** أو عند فتحه من إشعار. **إشعارات محلية** للصلوات الخمس القادمة باسم الصلاة ووقتها ومسجد Guyancourt UMG.
+- **اختيار المؤذن**: 13 صوت أذان لمؤذنين معروفين ومساجد مشهورة، مع زر «سماع» تجريبي لكل مؤذن في الإعدادات. يُحفظ اختيارك في الجهاز ويُستعمل في الأذان اليدوي والتلقائي وشاشة الأذان الكاملة (انظر قسم «اختيار المؤذن» أدناه).
+- **القرآن الكريم**: السور الـ114 كاملة مع الآيات بالعربية من AlQuran Cloud API العامة (api.alquran.cloud)، بحث بالاسم أو الرقم.
+- **التلاوة الصوتية**: اختيار المقرئ (مشاري العفاسي، عبد الباسط، الحصري، المنشاوي، ماهر المعيقلي، الشاطري، عبد الله بصفر، الحذيفي، العجمي، محمد جبريل)، تلاوة سورة كاملة أو آية واحدة.
+- **الأحاديث النبوية**: حديث اليوم + 20 حديثًا صحيحًا مشهورًا مع الراوي والمصدر (بيانات محلية).
+- **الأذكار**: الصباح، المساء، بعد الصلاة، النوم، مع عداد تكرار وشريط تقدم (بيانات محلية).
+- واجهة عربية RTL، خط كبير على Apple TV وتنقل بالريموت.
+
+لا مفاتيح API، لا حسابات، لا تتبع. يحتاج التطبيق اتصال إنترنت للمواقيت والقرآن والتلاوة والأذان.
+
+## كيف تفتح المشروع وتشغّله (على Mac)
+
+1. فك ضغط ملف zip.
+2. افتح ملف **AdhanQuran.xcodeproj** بالنقر المزدوج (يلزم Xcode 15 أو أحدث من Mac App Store، مجانًا).
+3. في Xcode، اختر المشروع من القائمة اليسرى، ثم تبويب **Signing & Capabilities**:
+   - فعّل **Automatically manage signing**.
+   - اختر **Team**: حساب Apple ID الخاص بك (أضفه من Xcode ← Settings ← Accounts إن لم يكن موجودًا). الحساب المجاني يكفي للتشغيل على أجهزتك.
+   - إن ظهر خطأ في Bundle Identifier، غيّره لأي اسم فريد مثل `com.اسمك.adhanquran`.
+4. **التشغيل على iPhone**: وصّل الآيفون بالكابل (أو Wi-Fi)، اختره من قائمة الأجهزة أعلى Xcode، ثم اضغط زر التشغيل ▶. أول مرة: على الآيفون اذهب إلى الإعدادات ← عام ← VPN وإدارة الجهاز، ووثّق شهادة المطور الخاصة بك.
+5. **التشغيل على Apple TV**: في Apple TV اذهب إلى الإعدادات ← الريموت والأجهزة ← تطبيق Remote والبلوتوث، واترك الشاشة مفتوحة. في Xcode اذهب إلى Window ← Devices and Simulators، اختر Apple TV من الشبكة وأدخل الرمز الظاهر على التلفاز. بعدها اختر Apple TV من قائمة الأجهزة واضغط ▶.
+6. يمكنك أيضًا التشغيل على المحاكي (Simulator) لآيفون أو Apple TV بدون أي جهاز.
+
+ملاحظة: بحساب Apple ID المجاني، التطبيق المثبت على جهازك يتوقف بعد **7 أيام** ويحتاج إعادة تشغيل من Xcode. حساب مطور Apple المدفوع (99 دولار/سنة) يجعل المدة سنة كاملة ويسمح بالنشر على App Store.
+
+## كيف تصنع ملف IPA؟
+
+ملف IPA لا يُصنع إلا بتوقيع حسابك على Mac:
+
+1. اختر وجهة **Any iOS Device (arm64)** من قائمة الأجهزة أعلى Xcode.
+2. من القائمة: **Product ← Archive**.
+3. عند انتهاء الأرشفة تفتح نافذة Organizer: اختر الأرشيف ثم **Distribute App**.
+4. اختر **Custom** ثم **Development** (للتثبيت على أجهزتك المسجلة) أو **Ad Hoc**، وتابع الخطوات ووقّع بحسابك.
+5. سيُحفظ ملف **.ipa** في المجلد الذي تختاره.
+
+لـ Apple TV لا يوجد IPA بالمعنى نفسه؛ التثبيت يكون مباشرة من Xcode على الجهاز أو عبر TestFlight بحساب مطور مدفوع.
+
+## بنية المشروع
+
+```
+AdhanQuran.xcodeproj/     ملف المشروع (target واحد متعدد المنصات iOS + tvOS)
+AdhanQuran/
+  AdhanQuranApp.swift     نقطة البداية، عربي RTL
+  ContentView.swift       التبويبات والألوان والخطوط
+  PrayerView.swift        شاشة المواقيت والأذان والإعدادات
+  NotificationManager.swift إشعارات محلية مجدولة لأوقات الصلاة
+  AdhanFullScreenView.swift شاشة الأذان الكاملة
+  PrayerService.swift     Aladhan API + الموقع
+  QuranView.swift         قائمة السور وشاشة السورة والتلاوة
+  QuranService.swift      AlQuran Cloud API
+  AudioPlayerManager.swift تشغيل الأذان والتلاوة
+  HadithView.swift        الأحاديث وحديث اليوم
+  AdhkarView.swift        الأذكار مع العداد
+  LocalData.swift         بيانات الأحاديث والأذكار المحلية
+  Models.swift            النماذج وقائمة المقرئين وطرق الحساب
+  Assets.xcassets/        الأيقونة ولون التمييز
+```
+
+## حدود صادقة
+
+- هذا المشروع كُتب بدون Mac، فلم يُبنَ ولم يُختبر فعليًا في Xcode. البنية قياسية (SwiftUI، target متعدد المنصات) لكن قد تظهر أخطاء صغيرة عند أول بناء تحتاج إصلاحًا بسيطًا.
+- أيقونة التطبيق فارغة (أماكن محجوزة بدون صور)؛ أضف صورك في Assets.xcassets ← AppIcon إن أردت، أو اتركها وسيستخدم النظام أيقونة افتراضية عند التشغيل على جهازك. للنشر على App Store الأيقونة إلزامية.
+- الأذان التلقائي بصوت كامل يعمل أثناء فتح التطبيق فقط. عند إغلاقه تصلك إشعارات محلية مجدولة للصلوات الخمس القادمة؛ وعلى Apple TV لا يستطيع أي تطبيق أن يفتح نفسه فوق فيلم أو تطبيق آخر (انظر قسم «الأذان على Apple TV» أعلاه).
+- أصوات الأذان والتلاوة تُبث من خوادم Islamic Network / AlAdhan العامة؛ تحتاج إنترنت، وحقوق التسجيلات لأصحابها.
+
+## الأذان على Apple TV — ما يمكن وما لا يمكن
+
+**بصراحة: Apple TV لا يسمح لأي تطبيق أن يفتح نفسه تلقائيًا فوق فيلم أو تطبيق آخر، ولا أن يشغّل صوت الأذان في الخلفية عند دخول وقت الصلاة.** هذا منع من نظام tvOS نفسه، وينطبق على كل التطبيقات، ولا توجد طريقة قانونية لتجاوزه.
+
+ما يفعله هذا التطبيق بدلًا من ذلك:
+
+- **إشعارات محلية مجدولة** لأوقات الصلاة الخمسة القادمة (على iPhone وApple TV إن دعمها النظام)، باسم الصلاة ووقتها ومسجد Guyancourt UMG. تُحدَّث الجدولة كلما حُدّثت المواقيت أو فُتح التطبيق. عند أول تشغيل يطلب التطبيق إذن الإشعارات؛ فعّله.
+- **عند فتح التطبيق من الإشعار**: تظهر شاشة أذان كاملة ويبدأ صوت الأذان تلقائيًا.
+- **إذا بقي التطبيق مفتوحًا على التلفاز** عند دخول الوقت: تظهر شاشة الأذان الكاملة ويُشغَّل الصوت تلقائيًا دون لمس شيء.
+- صوت الإشعار نفسه هو صوت النظام الافتراضي، لأن صوت أذان مخصص داخل الإشعار يجب أن يكون ملفًا داخل التطبيق وأقصر من 30 ثانية. الأذان الكامل يُسمع عند فتح التطبيق.
+
+بدائل عملية لسماع الأذان في البيت:
+
+1. **اترك التطبيق مفتوحًا على Apple TV** على شاشة المواقيت، فينطلق الأذان وحده عند كل وقت.
+2. **إشعارات الآيفون**: ثبّت التطبيق على iPhone أيضًا وفعّل الإشعارات، فيصلك التنبيه حتى لو كنت تشاهد فيلمًا على التلفاز.
+3. **HomePod**: أنشئ أتمتة في تطبيق المنزل (Home) تشغّل صوتًا أو قائمة تشغيل فيها الأذان في أوقات تقريبية، وحدّثها كل فترة لأن المواقيت تتغير.
+4. **أتمتة HomeKit**: مصباح أو مكبر صوت متوافق يعمل عند وقت الصلاة كتنبيه بصري أو صوتي.
+
+## L'adhan sur Apple TV — ce qui est possible et ce qui ne l'est pas
+
+**En toute honnêteté : Apple TV ne permet à aucune application de se lancer toute seule par-dessus un film ou une autre application, ni de jouer l'adhan en arrière-plan à l'heure de la prière.** C'est une limite du système tvOS lui-même, valable pour toutes les applications, sans contournement légal.
+
+Ce que fait cette application à la place :
+
+- **Notifications locales programmées** pour les cinq prochaines prières (sur iPhone et Apple TV si le système les affiche), avec le nom de la prière, son heure et la mosquée Guyancourt UMG. La programmation est mise à jour à chaque actualisation des horaires et à chaque ouverture. Autorisez les notifications au premier lancement.
+- **En ouvrant l'application depuis la notification** : l'écran d'adhan plein écran s'affiche et le son démarre automatiquement.
+- **Si l'application reste ouverte sur la TV** à l'heure de la prière : l'écran d'adhan plein écran apparaît et le son démarre tout seul, sans rien toucher.
+- Le son de la notification elle-même est le son par défaut du système : un son d'adhan personnalisé dans une notification doit être un fichier intégré à l'application, de moins de 30 secondes. L'adhan complet s'entend à l'ouverture de l'application.
+
+Alternatives pratiques pour entendre l'adhan à la maison :
+
+1. **Laissez l'application ouverte sur l'Apple TV** sur l'écran des horaires : l'adhan part tout seul à chaque prière.
+2. **Notifications iPhone** : installez aussi l'application sur l'iPhone et activez les notifications ; vous serez prévenu même pendant un film sur la TV.
+3. **HomePod** : créez une automatisation dans l'app Maison qui lance un son ou une playlist contenant l'adhan à des heures approximatives, à ajuster régulièrement car les horaires changent.
+4. **Automatisation HomeKit** : une lampe ou une enceinte compatible qui s'active à l'heure de la prière, en signal visuel ou sonore.
+
+## اختيار المؤذن
+
+في شاشة المواقيت، قسم **الإعدادات ← اختيار المؤذن**، تجد قائمة بأصوات أذان مؤذنين معروفين. اضغط اسم المؤذن لاختياره (تظهر علامة ✓)، واضغط زر **«سماع»** بجانبه لتشغيل أذانه تجريبيًا قبل الاختيار، و«إيقاف» لإيقافه. يُحفظ اختيارك في الجهاز (UserDefaults) ويُستعمل تلقائيًا في:
+
+- زر «تشغيل الأذان» اليدوي،
+- الأذان التلقائي عند دخول الوقت أثناء فتح التطبيق،
+- شاشة الأذان الكاملة عند فتح التطبيق من إشعار، ويظهر فيها اسم المؤذن المختار.
+
+المؤذنون المتوفرون (13):
+
+| المؤذن | المصدر |
+|---|---|
+| مشاري راشد العفاسي | AlAdhan (cdn.aladhan.com) |
+| أحمد النفيس | AlAdhan |
+| حافظ مصطفى أوزجان — تركيا | AlAdhan |
+| مشاري راشد العفاسي — قناة دبي | AlAdhan |
+| مشاري راشد العفاسي — تسجيل آخر | AlAdhan |
+| منصور الزهراني | AlAdhan |
+| أذان الحرم المكي 1 | Internet Archive (مجموعة adhan_201709) |
+| أذان الحرم المكي 2 | Internet Archive |
+| أذان المدينة المنورة | Internet Archive |
+| ناصر القطامي | Internet Archive |
+| محمد رفعت | Internet Archive |
+| أذان المسجد الأقصى | Internet Archive |
+| عبد المجيد السريحي | Internet Archive |
+
+ملاحظات بصراحة:
+
+- الأصوات تُبث من الإنترنت عند التشغيل، فهي تحتاج اتصالًا؛ لا توجد ملفات أذان داخل التطبيق.
+- تحققنا من كل الروابط في 30 ديسمبر 2026 (ردّت بنجاح كملفات صوت MP3)، لكن بقاءها متاحة بيد أصحاب الخوادم (Islamic Network / AlAdhan وInternet Archive)، وحقوق التسجيلات لأصحابها. الاستعمال الشخصي هو المقصود؛ للنشر التجاري راجع حقوق كل تسجيل.
+- صوت الإشعار نفسه يبقى صوت النظام الافتراضي؛ صوت المؤذن المختار يُسمع عند فتح التطبيق (يدويًا أو من الإشعار أو وهو مفتوح)، لأن صوت إشعار مخصص يجب أن يكون ملفًا داخل التطبيق وأقصر من 30 ثانية.
+
+## Choisir le muezzin
+
+Dans l'écran des horaires, section **Réglages ← Choisir le muezzin** (اختيار المؤذن), vous trouverez une liste d'adhans de muezzins connus. Touchez le nom d'un muezzin pour le choisir (une coche ✓ apparaît), et le bouton **« سماع » (Écouter)** à côté de son nom pour entendre son adhan en aperçu avant de choisir ; « إيقاف » arrête l'écoute. Votre choix est enregistré sur l'appareil (UserDefaults) et utilisé automatiquement pour :
+
+- le bouton manuel « تشغيل الأذان » (Lancer l'adhan),
+- l'adhan automatique à l'heure de la prière quand l'application est ouverte,
+- l'écran d'adhan plein écran à l'ouverture depuis une notification, où le nom du muezzin choisi s'affiche.
+
+Muezzins disponibles (13) : Mishary Rashid Alafasy (trois enregistrements, dont celui de la chaîne Dubaï One TV), Ahmad al-Nafees, Hafiz Mustafa Özcan (Turquie) et Mansour Al-Zahrani, depuis le CDN AlAdhan / Islamic Network (cdn.aladhan.com) ; adhan du Haram de La Mecque (deux enregistrements), adhan de Médine, Nasser Al-Qatami, Mohamed Refat, adhan de la mosquée Al-Aqsa et Abdul Majid Al-Surehi, depuis la collection publique Internet Archive « adhan_201709 » (archive.org/details/adhan_201709).
+
+En toute honnêteté :
+
+- Les sons sont diffusés depuis Internet à la lecture : une connexion est nécessaire, aucun fichier d'adhan n'est intégré à l'application.
+- Tous les liens ont été vérifiés le 30 décembre 2026 (réponse réussie, fichiers audio MP3), mais leur disponibilité dépend des hébergeurs (Islamic Network / AlAdhan et Internet Archive), et les droits des enregistrements appartiennent à leurs propriétaires. Usage personnel prévu ; pour une publication commerciale, vérifiez les droits de chaque enregistrement.
+- Le son de la notification elle-même reste le son par défaut du système ; la voix du muezzin choisi s'entend à l'ouverture de l'application (manuellement, depuis la notification, ou si elle est déjà ouverte), car un son de notification personnalisé doit être un fichier intégré à l'application, de moins de 30 secondes.
+
+## Fabriquer l'IPA gratuitement sur GitHub (sans Mac)
+
+Tu n'as pas de Mac ? GitHub peut fabriquer le fichier IPA pour toi, gratuitement, sur un Mac de GitHub. Le fichier prêt à l'emploi est déjà dans le projet : `.github/workflows/build-ipa.yml`. Il fabrique deux fichiers : `AdhanQuran.ipa` pour iPhone et `AdhanQuran-tvOS.ipa` pour Apple TV. Ces IPA ne sont pas signés : c'est Signulous (ou ton compte Apple) qui les signera ensuite.
+
+### Pas à pas, doucement
+
+1. **Crée un compte GitHub gratuit** : va sur github.com, bouton « Sign up », mets ton e-mail et un mot de passe. C'est gratuit.
+2. **Crée un dépôt** (un dossier en ligne) : bouton vert « New repository ». Nom par exemple `adhan-quran`. Laisse « Public » ou choisis « Private », les deux marchent. Clique « Create repository ».
+3. **Envoie les fichiers du projet** : décompresse le fichier zip du projet sur ton ordinateur. Sur la page du dépôt, clique « uploading an existing file », puis glisse **tout le contenu** du dossier du projet : `AdhanQuran.xcodeproj`, le dossier `AdhanQuran`, `README.md` et le dossier `.github`. Attention : le dossier `.github` est très important, c'est lui qui contient la recette de fabrication. Sur certains ordinateurs, les dossiers qui commencent par un point sont cachés : affiche les fichiers cachés pour le voir. Clique ensuite « Commit changes ».
+4. **Lance la fabrication** : en haut du dépôt, clique l'onglet « Actions ». Si GitHub demande d'activer les workflows, clique le bouton vert pour les activer. À gauche, clique « Build IPA », puis à droite le bouton « Run workflow », puis encore « Run workflow » en vert.
+5. **Attends** : la fabrication prend quelques minutes. Un rond jaune qui tourne = en cours. Une coche verte = réussi. Une croix rouge = erreur (voir plus bas).
+6. **Télécharge l'IPA** : clique sur la fabrication terminée (la ligne avec la coche verte). En bas de la page, section « Artifacts », télécharge `AdhanQuran-iOS-IPA` pour iPhone et `AdhanQuran-tvOS-IPA` pour Apple TV. GitHub te donne un fichier zip : décompresse-le, dedans il y a le fichier `.ipa`.
+7. **Donne l'IPA à Signulous** : envoie le fichier `.ipa` dans ton compte Signulous comme ils l'expliquent, puis installe l'application sur ton iPhone ou ton Apple TV depuis Signulous.
+
+### Avertissements honnêtes
+
+- **Signulous peut s'arrêter d'un coup** : Signulous utilise des certificats d'entreprise. Apple peut révoquer le certificat à tout moment, et l'application arrête de marcher jusqu'à ce que Signulous en donne un nouveau. C'est le risque connu de ce genre de service payant.
+- **Ne donne jamais ton mot de passe Apple** à Signulous ni à personne. Ils n'en ont pas besoin pour signer ton IPA.
+- **Ce build n'a pas été testé sur un Mac ici** : le projet a été préparé sans Xcode. Au premier lancement sur GitHub, il peut y avoir des erreurs de compilation.
+- **Si tu vois une croix rouge** : clique sur la fabrication en erreur, puis sur l'étape en rouge, copie tout le journal d'erreur (le texte, surtout les lignes avec « error: ») et envoie-le-moi dans la conversation. Je corrigerai le projet et je te renverrai les fichiers corrigés.
+
+## صنع ملف IPA مجانًا على GitHub (بدون Mac)
+
+ليس عندك Mac؟ يستطيع GitHub صنع ملف IPA لك مجانًا على جهاز Mac تابع له. الملف الجاهز موجود أصلًا في المشروع: `.github/workflows/build-ipa.yml`. وهو يصنع ملفين: `AdhanQuran.ipa` للآيفون و`AdhanQuran-tvOS.ipa` لجهاز Apple TV. هذان الملفان غير موقّعين: Signulous (أو حساب Apple الخاص بك) هو من سيوقّعهما بعد ذلك.
+
+### خطوة بخطوة، على مهل
+
+1. **أنشئ حساب GitHub مجانيًا**: اذهب إلى github.com واضغط «Sign up» وضع بريدك وكلمة سر. الحساب مجاني.
+2. **أنشئ مستودعًا** (مجلدًا على الإنترنت): الزر الأخضر «New repository». سمّه مثلًا `adhan-quran`. اترك «Public» أو اختر «Private»، كلاهما يعمل. اضغط «Create repository».
+3. **أرسل ملفات المشروع**: فك ضغط ملف zip الخاص بالمشروع على حاسوبك. في صفحة المستودع اضغط «uploading an existing file» ثم اسحب **كل محتويات** مجلد المشروع: `AdhanQuran.xcodeproj` ومجلد `AdhanQuran` و`README.md` ومجلد `.github`. انتبه: مجلد `.github` مهم جدًا، ففيه وصفة الصنع. في بعض الحواسيب تكون المجلدات التي تبدأ بنقطة مخفية: أظهر الملفات المخفية لتراه. ثم اضغط «Commit changes».
+4. **شغّل الصنع**: في أعلى المستودع اضغط تبويب «Actions». إذا طلب GitHub تفعيل workflows فاضغط الزر الأخضر لتفعيلها. على اليسار اضغط «Build IPA»، ثم على اليمين زر «Run workflow»، ثم «Run workflow» الأخضر مرة أخرى.
+5. **انتظر**: الصنع يأخذ بضع دقائق. دائرة صفراء تدور = جارٍ العمل. علامة صح خضراء = نجح. علامة × حمراء = خطأ (انظر الأسفل).
+6. **نزّل ملف IPA**: اضغط على عملية الصنع المنتهية (السطر ذو العلامة الخضراء). في أسفل الصفحة، قسم «Artifacts»، نزّل `AdhanQuran-iOS-IPA` للآيفون و`AdhanQuran-tvOS-IPA` لجهاز Apple TV. يعطيك GitHub ملف zip: فك ضغطه، وبداخله ملف `.ipa`.
+7. **أعطِ ملف IPA إلى Signulous**: أرسل ملف `.ipa` إلى حسابك في Signulous كما يشرحون، ثم ثبّت التطبيق على آيفونك أو Apple TV من Signulous.
+
+### تحذيرات بصراحة
+
+- **قد يتوقف Signulous فجأة**: يستعمل Signulous شهادات شركات. تستطيع Apple إلغاء الشهادة في أي وقت، فيتوقف التطبيق عن العمل حتى يعطيك Signulous شهادة جديدة. هذا هو الخطر المعروف لهذا النوع من الخدمات المدفوعة.
+- **لا تعطِ كلمة سر Apple الخاصة بك أبدًا** إلى Signulous ولا إلى أي أحد. هم لا يحتاجونها لتوقيع ملف IPA.
+- **لم يُختبر هذا البناء على Mac هنا**: أُعدّ المشروع بدون Xcode. عند أول تشغيل على GitHub قد تظهر أخطاء تجميع.
+- **إذا رأيت علامة × حمراء**: اضغط على عملية الصنع الخاطئة، ثم على الخطوة الحمراء، وانسخ سجل الخطأ كاملًا (النص، خصوصًا الأسطر التي فيها «error:») وأرسله لي في المحادثة. سأصلح المشروع وأعيد إليك الملفات المصححة.

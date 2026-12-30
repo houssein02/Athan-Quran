@@ -1,5 +1,9 @@
 import Foundation
 import AVFoundation
+import MediaPlayer
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Plays adhan and Quran recitation from public CDN links.
 @MainActor
@@ -22,6 +26,21 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     /// sourate complète. L'onglet التلاوة s'en sert pour enchaîner
     /// la sourate suivante ; l'adhan et la lecture de page passent nil.
     var onPlaybackEnded: ((Int?) -> Void)?
+
+    /// Commandes suivant/précédent de l'écran verrouillé.
+    /// Sourate complète : posées par l'onglet التلاوة.
+    /// Page du mushaf : posées par le lecteur Coran.
+    var onNextSurah: (() -> Void)?
+    var onPreviousSurah: (() -> Void)?
+    var onNextPage: (() -> Void)?
+    var onPreviousPage: (() -> Void)?
+
+    /// Page du mushaf en cours de lecture, sinon nil.
+    private(set) var currentPageNumber: Int? = nil
+    private var lockTitle = ""
+    private var lockArtist = "Athan Pro"
+    private var timeObserver: Any?
+    private var remoteCommandsReady = false
 
     private var queuePlayer: AVQueuePlayer?
     private var endObserver: NSObjectProtocol?
@@ -97,7 +116,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     func playAdhan(index: Int = 0) {
         let muezzin = Self.muezzin(at: index)
         guard let url = URL(string: muezzin.url) else { return }
-        play(urls: [url], title: L.t("أذان \(muezzin.name)", "Adhan - \(muezzin.name)"))
+        play(urls: [url], title: L.t("أذان \(muezzin.name)", "Adhan - \(muezzin.name)"), artist: muezzin.nameAr)
     }
 
     /// Preview one muezzin's adhan from the settings list.
@@ -113,7 +132,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         guard let url = reciter.ayahAudioURL(globalAyahNumber: ayah.number) else { return }
         play(urls: [url],
              title: L.t("\(surahName) - الآية \(ayah.numberInSurah) - \(reciter.name)", "\(surahName) - verset \(ayah.numberInSurah) - \(reciter.name)"),
-             reciterId: reciter.id)
+             artist: reciter.name, reciterId: reciter.id)
     }
 
     /// Sourate complète lue verset par verset (file d'attente).
@@ -122,6 +141,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         let urls = ayahs.compactMap { reciter.ayahAudioURL(globalAyahNumber: $0.number) }
         guard !urls.isEmpty else { return }
         play(urls: urls, title: "\(surahName) - \(reciter.name)",
+             artist: reciter.name, lockTitle: surahName,
              surahNumber: surahNumber, reciterId: reciter.id)
     }
 
@@ -130,6 +150,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     func playSurahFile(surah: SurahInfo, reciter: Reciter) {
         guard let url = reciter.surahAudioURL(surahNumber: surah.number) else { return }
         play(urls: [url], title: "\(surah.name) - \(reciter.name)",
+             artist: reciter.name, lockTitle: surah.name,
              surahNumber: surah.number, reciterId: reciter.id)
     }
 
@@ -139,7 +160,9 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         guard !urls.isEmpty else { return }
         play(urls: urls,
              title: L.t("الصفحة \(page) - \(reciter.name)", "Page \(page) - \(reciter.name)"),
-             reciterId: reciter.id)
+             artist: reciter.name,
+             lockTitle: L.t("الصفحة \(page)", "Page \(page)"),
+             pageNumber: page, reciterId: reciter.id)
     }
 
     func pause() {
@@ -147,6 +170,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         queuePlayer?.pause()
         isPlaying = false
         isPaused = true
+        updateNowPlaying()
     }
 
     func resume() {
@@ -155,6 +179,7 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         queuePlayer?.play()
         isPaused = false
         isPlaying = true
+        updateNowPlaying()
     }
 
     func togglePause() {
@@ -162,8 +187,15 @@ final class AudioPlayerManager: NSObject, ObservableObject {
     }
 
     func stop() {
+        if let timeObserver, let queuePlayer {
+            queuePlayer.removeTimeObserver(timeObserver)
+        }
+        timeObserver = nil
         queuePlayer?.pause()
         queuePlayer = nil
+        currentPageNumber = nil
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
         isPlaying = false
         isPaused = false
         nowPlayingTitle = ""
@@ -188,14 +220,17 @@ final class AudioPlayerManager: NSObject, ObservableObject {
         #endif
     }
 
-    private func play(urls: [URL], title: String, surahNumber: Int? = nil, reciterId: String? = nil) {
+    private func play(urls: [URL], title: String, artist: String = "Athan Pro", lockTitle: String? = nil, surahNumber: Int? = nil, pageNumber: Int? = nil, reciterId: String? = nil) {
         stop()
         configureAudioSession()
         let items = urls.map { AVPlayerItem(url: $0) }
         let player = AVQueuePlayer(items: items)
         queuePlayer = player
         nowPlayingTitle = title
+        self.lockTitle = lockTitle ?? title
+        lockArtist = artist
         currentSurahNumber = surahNumber
+        currentPageNumber = pageNumber
         currentReciterId = reciterId
         isPaused = false
         isPlaying = true
@@ -213,6 +248,104 @@ final class AudioPlayerManager: NSObject, ObservableObject {
                 }
             }
         }
+        setupRemoteCommands()
+        timeObserver = player.addPeriodicTimeObserver(
+            forInterval: CMTime(seconds: 1, preferredTimescale: 1),
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.updateNowPlaying() }
+        }
         player.play()
+        updateNowPlaying()
+    }
+
+    // MARK: - Écran verrouillé (iPhone) et télécommande (Apple TV)
+
+    /// Lecteur de l'écran verrouillé : poster Athan Pro, titre
+    /// (sourate ou page), récitateur, position et durée du fichier
+    /// en cours. En lecture verset par verset, position et durée
+    /// sont celles du verset en cours, pas de la sourate entière.
+    private func updateNowPlaying() {
+        guard hasActivePlayback, let player = queuePlayer else { return }
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: lockTitle,
+            MPMediaItemPropertyArtist: lockArtist,
+            MPMediaItemPropertyAlbumTitle: "Athan Pro",
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0
+        ]
+        if let artwork = Self.posterArtwork {
+            info[MPMediaItemPropertyArtwork] = artwork
+        }
+        if let item = player.currentItem {
+            let elapsed = CMTimeGetSeconds(player.currentTime())
+            if elapsed.isFinite, elapsed >= 0 {
+                info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed
+            }
+            let duration = CMTimeGetSeconds(item.duration)
+            if duration.isFinite, duration > 0 {
+                info[MPMediaItemPropertyPlaybackDuration] = duration
+            }
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
+    }
+
+    private static var posterArtwork: MPMediaItemArtwork? = {
+        #if canImport(UIKit)
+        guard let url = Bundle.main.url(forResource: "NowPlayingPoster", withExtension: "png"),
+              let image = UIImage(contentsOfFile: url.path) else { return nil }
+        return MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+        #else
+        return nil
+        #endif
+    }()
+
+    /// Commandes lecture, pause, suivant, précédent et position,
+    /// pour l'écran verrouillé, le centre de contrôle, les écouteurs
+    /// et la télécommande Apple TV.
+    private func setupRemoteCommands() {
+        guard !remoteCommandsReady else { return }
+        remoteCommandsReady = true
+        let center = MPRemoteCommandCenter.shared()
+        center.playCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.resume() }
+            return .success
+        }
+        center.pauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.pause() }
+            return .success
+        }
+        center.togglePlayPauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.togglePause() }
+            return .success
+        }
+        center.nextTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.currentSurahNumber != nil { self.onNextSurah?() }
+                else if self.currentPageNumber != nil { self.onNextPage?() }
+            }
+            return .success
+        }
+        center.previousTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.currentSurahNumber != nil { self.onPreviousSurah?() }
+                else if self.currentPageNumber != nil { self.onPreviousPage?() }
+            }
+            return .success
+        }
+        center.changePlaybackPositionCommand.addTarget { [weak self] event in
+            guard let event = event as? MPChangePlaybackPositionCommandEvent else {
+                return .commandFailed
+            }
+            let seconds = event.positionTime
+            Task { @MainActor in
+                guard let self, let player = self.queuePlayer else { return }
+                await player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600))
+                self.updateNowPlaying()
+            }
+            return .success
+        }
     }
 }

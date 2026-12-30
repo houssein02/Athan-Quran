@@ -36,8 +36,8 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Theme.isTV ? 36 : 20) {
-                    IslamicHeader(titleAr: "الأذان والقرآن الكريم",
-                                  titleFr: "L'Adhan et le Saint Coran")
+                    IslamicHeader(titleAr: "Athan Pro",
+                                  titleFr: "Athan Pro")
                     NextPrayerHeroCard(
                         placeName: service.placeName.isEmpty
                             ? L.t("مسجد Guyancourt UMG", "Mosquée Guyancourt UMG")

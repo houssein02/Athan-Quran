@@ -60,6 +60,9 @@ struct RecitationView: View {
             // Enchaînement automatique de la sourate suivante.
             // Ne réagit qu'à la fin naturelle d'une sourate complète
             // (l'adhan et la lecture de page passent nil).
+            // Écran verrouillé / télécommande : suivant et précédent.
+            audio.onNextSurah = { stepSurah(by: 1) }
+            audio.onPreviousSurah = { stepSurah(by: -1) }
             audio.onPlaybackEnded = { endedSurah in
                 guard let endedSurah, endedSurah < 114 else { return }
                 Task { @MainActor in

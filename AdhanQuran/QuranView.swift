@@ -88,6 +88,9 @@ struct QuranView: View {
         }
         .task {
             page = Mushaf.clampPage(page)
+            // Écran verrouillé / télécommande : page suivante/précédente.
+            audio.onNextPage = { stepPageAudio(by: 1) }
+            audio.onPreviousPage = { stepPageAudio(by: -1) }
             await service.loadSurahList()
         }
         .task(id: page) {
@@ -527,18 +530,31 @@ struct QuranView: View {
             audio.togglePause()
             return
         }
+        playPageAudio(page)
+    }
+
+    /// Suivant/précédent depuis l'écran verrouillé ou la télécommande.
+    private func stepPageAudio(by delta: Int) {
+        let current = audio.currentPageNumber ?? playingPage ?? page
+        let target = current + delta
+        guard (1...Mushaf.totalPages).contains(target) else { return }
+        goTo(page: target)
+        playPageAudio(target)
+    }
+
+    private func playPageAudio(_ targetPage: Int) {
         isLoadingAudio = true
         message = nil
         Task {
-            let info = await service.loadPage(page)
+            let info = await service.loadPage(targetPage)
             isLoadingAudio = false
             guard let info else {
                 message = L.t("تعذر تحميل صوت الصفحة. تحقق من اتصال الإنترنت.",
                               "Impossible de charger l'audio de la page. Vérifie ta connexion internet.")
                 return
             }
-            playingPage = page
-            audio.playPageAyahs(info.ayahs, page: page, reciter: reciter)
+            playingPage = targetPage
+            audio.playPageAyahs(info.ayahs, page: targetPage, reciter: reciter)
         }
     }
 

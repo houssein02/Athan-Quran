@@ -81,6 +81,7 @@ final class PrayerService: NSObject, ObservableObject {
             setPrayers(from: times,
                        timeZone: TimeZone(identifier: "Europe/Paris") ?? .current)
             applyGuyancourtUMGAdjustments()
+            WidgetSettingsSync.sync(city: city, country: country, methodId: methodId)
             sourceLabel = L.t("مواقيت حسب إعدادات مسجد Guyancourt في Mawaqit، محسوبة في التطبيق بدون إنترنت",
                               "Horaires selon les réglages de la mosquée Guyancourt (Mawaqit), calculés dans l'application sans internet")
             // Bonus Mawaqit si internet : remplace par les horaires
@@ -127,6 +128,7 @@ final class PrayerService: NSObject, ObservableObject {
         // Les heures sont celles de la ville ; les dates servent au
         // compte à rebours et aux notifications sur cet iPhone.
         setPrayers(from: times, timeZone: timeZone)
+        WidgetSettingsSync.sync(city: city, country: country, methodId: methodId)
         placeName = "\(city), \(country)"
         isMosqueTimes = false
         jumuaTimes = []
@@ -308,6 +310,10 @@ final class PrayerService: NSObject, ObservableObject {
             date: Date(), latitude: latitude, longitude: longitude,
             timeZone: .current, methodId: methodId)
         setPrayers(from: times)
+        WidgetSettingsSync.sync(city: UserDefaults.standard.string(forKey: "city") ?? "Guyancourt",
+                                country: UserDefaults.standard.string(forKey: "country") ?? "France",
+                                methodId: methodId,
+                                gpsLatitude: latitude, gpsLongitude: longitude)
         placeName = L.t("موقعي الحالي", "Ma position actuelle")
         isMosqueTimes = false
         jumuaTimes = []

@@ -2,6 +2,10 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.8.3 — iPhone uniquement : noms des prières à droite
+
+Correction demandée par Hosit (photo du 31 décembre 2026) : dans l'onglet Horaires et sur l'Accueil, les lignes de prière sont de droite vers la gauche, icône et nom de la prière à droite, iqama et heure à gauche, heure toujours en 24 h de gauche vers la droite (07:24). Ligne du vendredi et prochaine prière de la grande carte aussi. Compte à rebours inchangé (Heure : Minute : Seconde). Calendrier 1.8.2 gardé. iPhone : version 1.8.3 build 17, Bundle ID inchangé `com.hosit.adhanquran`, widget gardé, tout le reste gardé. Apple TV inchangée (1.7.0 build 13, déjà de droite vers la gauche), pack hors ligne en 16 morceaux inchangé. Le workflow vérifie version 1.8.3 build 17 et widget présent côté iPhone, 1.7.0 build 13 sans widget côté Apple TV.
+
 ## Version 1.8.2 — iPhone uniquement : petit calendrier dans l'onglet Horaires
 
 Comme Android : dans l'onglet Horaires de prière, petit calendrier avec flèches < > pour changer de mois, bouton اليوم / Aujourd'hui, jours lundi à dimanche, chiffres normaux. Choisir une date affiche les horaires de cette date calculés hors ligne, avec sa date hijri et grégorienne ; compte à rebours seulement aujourd'hui. Guyancourt UMG gardé (réglages mosquée, iqama, Isha fixe d'hiver selon le mois choisi), vendredi 12:20 et 13:15 les vendredis. Notifications, adhan et widget toujours sur aujourd'hui. iPhone : version 1.8.2 build 16, Bundle ID inchangé `com.hosit.adhanquran`, widget 1.8.1 corrigé gardé, tout le reste gardé. Apple TV inchangée (1.7.0 build 13, aucun calendrier, aucun widget), pack hors ligne en 16 morceaux inchangé. Le workflow vérifie version 1.8.2 build 16 et widget présent côté iPhone, 1.7.0 build 13 sans widget côté Apple TV.

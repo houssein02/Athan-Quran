@@ -2,6 +2,17 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.8.0 — iPhone uniquement : widgets écran d'accueil et écran verrouillé
+
+Apple TV inchangée (version 1.7.0 build 13 côté tvOS, aucun widget, mêmes écrans). iPhone : version 1.8.0 build 14, Bundle ID inchangé `com.hosit.adhanquran`, extension widget séparée `com.hosit.adhanquran.widget` embarquée dans l'application iPhone seulement.
+
+- **Widget écran d'accueil, 3 tailles** : petit (prochaine prière, heure, compte à rebours vivant, date hijri), moyen (prochaine prière + horaires du jour), grand (prochaine prière en grand, horaires du jour avec iqama, vendredi 12:20 et 13:15 à Guyancourt). Design vert émeraude et doré comme l'application, heures en 24 h de gauche vers la droite.
+- **Widget écran verrouillé** : rectangulaire (prochaine prière, heure, compte à rebours), circulaire (heure et nom), en ligne (nom et heure).
+- **Mise à jour à chaque prière** : timeline avec une entrée à chaque prière et à minuit sur 3 jours, compte à rebours défilant tout seul entre les entrées, rechargement demandé à chaque ouverture de l'application et à chaque changement de réglage.
+- **Calcul sans internet dans le widget** : même méthode que l'application (17 méthodes), Guyancourt UMG prioritaire selon les réglages de la mosquée comme Mawaqit (Fajr -4, Dhuhr +5, Maghrib +3, Isha fixe 19:30 en hiver, iqama, vendredi). L'application écrit un instantané de la ville choisie (coordonnées, fuseau, méthode, langue) pour le widget ; tout le reste de la 1.7.0 est gardé, pack hors ligne en 16 morceaux inchangé.
+- **Limite honnête** : aucun droit (entitlement) de groupe d'applications n'est déclaré, exprès, pour ne pas risquer l'installation avec Signulous. Le widget affiche donc Guyancourt UMG ; la ville choisie dans l'application n'arrivera au widget que si l'application est un jour signée avec un compte développeur et le groupe `group.com.hosit.adhanquran` activé des deux côtés, sans changer le code. Ajout du widget : appui long sur l'écran d'accueil, +, Athan Pro ; écran verrouillé : appui long, Personnaliser, ajouter Athan Pro.
+- Le workflow Build IPA vérifie : version 1.8.0 build 14 et widget WidgetKit présent dans l'IPA iPhone, version 1.7.0 build 13 et aucun widget dans l'IPA Apple TV, pack hors ligne reconstruit et vérifié comme avant.
+
 ## Version 1.7.0 — iPhone uniquement : tout sans internet, comme Android 1.2
 
 L'iPhone fonctionne entièrement sans internet. Apple TV inchangée (mêmes écrans, mêmes sources en ligne, dossier Offline exclu de la fabrication tvOS).

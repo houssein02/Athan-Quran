@@ -102,17 +102,17 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST"
           test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST")" = "Athan Pro"
           /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" | grep -q "audio"
-          # Version 1.8.2 iPhone (calendrier Horaires), Apple TV inchangée 1.7.0.
+          # Version 1.8.3 iPhone (noms des prières à droite), Apple TV inchangée 1.7.0.
           if [ "${{ matrix.platform }}" = "iOS" ]; then
-            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")" = "1.8.2"
-            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")" = "16"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")" = "1.8.3"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")" = "17"
             # Widget iPhone embarqué : extension WidgetKit présente,
             # bon identifiant, même version que l'application.
             WIDGET_PLIST="$APP_PATH/PlugIns/AthanWidget.appex/Info.plist"
             test -f "$WIDGET_PLIST"
             test "$(/usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "$WIDGET_PLIST")" = "com.apple.widgetkit-extension"
             test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$WIDGET_PLIST")" = "com.hosit.adhanquran.widget"
-            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$WIDGET_PLIST")" = "1.8.2"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$WIDGET_PLIST")" = "1.8.3"
             echo "Widget AthanWidget.appex présent dans l'IPA iPhone"
           else
             test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")" = "1.7.0"

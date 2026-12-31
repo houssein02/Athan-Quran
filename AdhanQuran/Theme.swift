@@ -779,6 +779,15 @@ extension View {
         return environment(\.layoutDirection, .rightToLeft)
         #endif
     }
+
+    /// Ligne de prière de droite vers la gauche (demandé par Hosit,
+    /// Accueil et Horaires, iPhone aussi) : icône et nom de la
+    /// prière à droite, iqama et heure à gauche. L'heure elle-même
+    /// reste en 24 h de gauche vers la droite (07:24). Apple TV
+    /// était déjà en RTL, donc inchangée.
+    func prayerRowLayoutDirection() -> some View {
+        environment(\.layoutDirection, .rightToLeft)
+    }
 }
 
 /// Compte à rebours en 3 boîtes vertes, chiffres crème (photo) :
@@ -906,8 +915,9 @@ struct NextPrayerHeroCard: View {
                                       design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(Theme.inkOnCream)
+                        .environment(\.layoutDirection, .leftToRight)
                 }
-                .timeLayoutDirection()
+                .prayerRowLayoutDirection()
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
                 CountdownBoxes(seconds: remainingSeconds)
@@ -941,9 +951,10 @@ struct NextPrayerHeroCard: View {
     }
 }
 
-/// Ligne de prière de la photo : fond vert foncé bord doré fin, icône
-/// dorée en cercle à droite (RTL forcé), nom arabe + translittération,
-/// iqama en pastille bord doré, heure à gauche ; prochaine prière
+/// Ligne de prière : fond vert foncé bord doré fin, de droite vers
+/// la gauche (iPhone aussi, demandé par Hosit) : icône dorée en
+/// cercle et nom arabe + translittération à droite, iqama en
+/// pastille bord doré et heure 24 h à gauche ; prochaine prière
 /// surlignée doré lumineux avec pastille الأذان.
 struct PrayerRowView: View {
     let prayer: PrayerTime
@@ -970,6 +981,7 @@ struct PrayerRowView: View {
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
                     .foregroundStyle(isNext ? Theme.goldPale : Theme.inkOnRow)
+                    .environment(\.layoutDirection, .leftToRight)
                 if isNext {
                     HStack(spacing: 6) {
                         Image(systemName: "speaker.wave.2.fill")
@@ -986,7 +998,7 @@ struct PrayerRowView: View {
                 }
             }
         }
-        .timeLayoutDirection()
+        .prayerRowLayoutDirection()
         .padding(.horizontal, Theme.isTV ? 30 : 16)
         .padding(.vertical, Theme.isTV ? 22 : 12)
         .background(LinearGradient(
@@ -1017,6 +1029,7 @@ struct PrayerRowView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
+                .environment(\.layoutDirection, .leftToRight)
         }
         .foregroundStyle(isNext && prayer.iqamaString != nil
                          ? Theme.inkDeep : Theme.inkOnRow)

@@ -118,8 +118,9 @@ struct HomeView: View {
                                       design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(Theme.inkOnRow)
+                        .environment(\.layoutDirection, .leftToRight)
                 }
-                .timeLayoutDirection()
+                .prayerRowLayoutDirection()
                 .padding(.horizontal, Theme.isTV ? 30 : 16)
                 .padding(.vertical, Theme.isTV ? 22 : 12)
                 .background(Theme.rowBackgroundAlt)

@@ -1,7 +1,7 @@
 import WidgetKit
 import SwiftUI
 
-/// Widgets Athan Pro (iPhone uniquement, version 1.8.0) :
+/// Widgets Athan Pro (iPhone uniquement, version 1.8.1) :
 /// écran d'accueil petit / moyen / grand (prochaine prière, heure,
 /// compte à rebours, horaires du jour) et écran verrouillé
 /// (prochaine prière et heure). Design vert émeraude et doré comme
@@ -127,31 +127,35 @@ struct AthanWidgetView: View {
             .environment(\.layoutDirection, .leftToRight)
     }
 
-    private var header: some View {
-        HStack(spacing: 6) {
+    private func header(short: Bool = false) -> some View {
+        HStack(spacing: 5) {
             Image(systemName: "moon.stars.fill")
+                .font(.caption2)
                 .foregroundStyle(WidgetTheme.goldBright)
-            Text(entry.settings.placeLabel)
-                .font(.caption.weight(.semibold))
+            Text(short && entry.settings.isGuyancourt
+                 ? "Guyancourt UMG" : entry.settings.placeLabel)
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(WidgetTheme.cream)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Spacer(minLength: 0)
         }
     }
 
     private var smallView: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            header
+        VStack(alignment: .leading, spacing: 3) {
+            header(short: true)
             Spacer(minLength: 0)
             Text(nextLabel)
                 .font(.caption2)
                 .foregroundStyle(WidgetTheme.creamDim)
             Text(nextName)
-                .font(.title2.weight(.bold))
+                .font(.title3.weight(.bold))
                 .foregroundStyle(WidgetTheme.goldPale)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             Text(entry.next.timeString)
-                .font(.title.weight(.bold))
+                .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(WidgetTheme.cream)
                 .monospacedDigit()
                 .environment(\.layoutDirection, .leftToRight)
@@ -167,11 +171,13 @@ struct AthanWidgetView: View {
         .athanWidgetBackground()
     }
 
-    private func prayerRow(_ prayer: WidgetPrayer, showIqama: Bool) -> some View {
+    private func prayerRow(_ prayer: WidgetPrayer, showIqama: Bool,
+                           compact: Bool = false) -> some View {
         let isNext = prayer.id == entry.next.id && prayer.date == entry.next.date
         return HStack(spacing: 8) {
             Text(prayer.name(french: french))
-                .font(.subheadline.weight(isNext ? .bold : .regular))
+                .font(.system(size: compact ? 13 : 15,
+                              weight: isNext ? .bold : .regular))
                 .foregroundStyle(isNext ? WidgetTheme.goldPale : WidgetTheme.cream)
                 .lineLimit(1)
             Spacer(minLength: 4)
@@ -183,31 +189,33 @@ struct AthanWidgetView: View {
                     .environment(\.layoutDirection, .leftToRight)
             }
             Text(prayer.timeString)
-                .font(.subheadline.weight(isNext ? .bold : .semibold))
+                .font(.system(size: compact ? 13 : 15,
+                              weight: isNext ? .bold : .semibold))
                 .foregroundStyle(isNext ? WidgetTheme.goldBright : WidgetTheme.cream)
                 .monospacedDigit()
                 .environment(\.layoutDirection, .leftToRight)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
+        .padding(.horizontal, compact ? 6 : 8)
+        .padding(.vertical, compact ? 1 : 3)
         .background(isNext ? WidgetTheme.emeraldRow : Color.clear)
         .clipShape(RoundedRectangle(cornerRadius: 8))
     }
 
     private var mediumView: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                header
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                header(short: true)
                 Spacer(minLength: 0)
                 Text(nextLabel)
                     .font(.caption2)
                     .foregroundStyle(WidgetTheme.creamDim)
                 Text(nextName)
-                    .font(.title3.weight(.bold))
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(WidgetTheme.goldPale)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Text(entry.next.timeString)
-                    .font(.title2.weight(.bold))
+                    .font(.system(size: 26, weight: .bold))
                     .foregroundStyle(WidgetTheme.cream)
                     .monospacedDigit()
                     .environment(\.layoutDirection, .leftToRight)
@@ -215,9 +223,9 @@ struct AthanWidgetView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(WidgetTheme.goldBright)
             }
-            VStack(spacing: 2) {
+            VStack(spacing: 1) {
                 ForEach(entry.today) { prayer in
-                    prayerRow(prayer, showIqama: false)
+                    prayerRow(prayer, showIqama: false, compact: true)
                 }
             }
         }
@@ -226,22 +234,22 @@ struct AthanWidgetView: View {
     }
 
     private var largeView: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            header
+        VStack(alignment: .leading, spacing: 6) {
+            header()
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(nextLabel)
                         .font(.caption)
                         .foregroundStyle(WidgetTheme.creamDim)
                     Text(nextName)
-                        .font(.largeTitle.weight(.bold))
+                        .font(.system(size: 32, weight: .bold))
                         .foregroundStyle(WidgetTheme.goldPale)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(entry.next.timeString)
-                        .font(.largeTitle.weight(.bold))
+                        .font(.system(size: 32, weight: .bold))
                         .foregroundStyle(WidgetTheme.cream)
                         .monospacedDigit()
                         .environment(\.layoutDirection, .leftToRight)
@@ -254,7 +262,7 @@ struct AthanWidgetView: View {
                 .font(.caption)
                 .foregroundStyle(WidgetTheme.creamDim)
             Divider().overlay(WidgetTheme.goldBright.opacity(0.5))
-            VStack(spacing: 4) {
+            VStack(spacing: 3) {
                 ForEach(entry.today) { prayer in
                     prayerRow(prayer, showIqama: true)
                 }
@@ -288,6 +296,7 @@ struct AthanWidgetView: View {
                 Text(nextName)
                     .font(.headline)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             HStack(spacing: 6) {
                 Text(entry.next.timeString)
@@ -314,6 +323,7 @@ struct AthanWidgetView: View {
                 Text(nextName)
                     .font(.caption2)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
         }
     }

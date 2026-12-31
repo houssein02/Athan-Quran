@@ -93,7 +93,7 @@ jobs:
             exit 1
           fi
           echo "Application : $APP_PATH"
-          # Vérification 1.7.0 : nom Athan Pro sous l'icône et mode
+          # Vérification : nom Athan Pro sous l'icône et mode
           # audio en arrière-plan présents dans l'Info.plist final.
           PLIST="$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST"
@@ -102,7 +102,24 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST"
           test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST")" = "Athan Pro"
           /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$PLIST" | grep -q "audio"
-          test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")" = "1.7.0"
+          # Version 1.8.0 iPhone (widgets), Apple TV inchangée 1.7.0.
+          if [ "${{ matrix.platform }}" = "iOS" ]; then
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")" = "1.8.0"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")" = "14"
+            # Widget iPhone embarqué : extension WidgetKit présente,
+            # bon identifiant, même version que l'application.
+            WIDGET_PLIST="$APP_PATH/PlugIns/AthanWidget.appex/Info.plist"
+            test -f "$WIDGET_PLIST"
+            test "$(/usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "$WIDGET_PLIST")" = "com.apple.widgetkit-extension"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$WIDGET_PLIST")" = "com.hosit.adhanquran.widget"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$WIDGET_PLIST")" = "1.8.0"
+            echo "Widget AthanWidget.appex présent dans l'IPA iPhone"
+          else
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PLIST")" = "1.7.0"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PLIST")" = "13"
+            # Apple TV inchangée : aucun widget dans l'application tvOS.
+            test ! -d "$APP_PATH/PlugIns/AthanWidget.appex"
+          fi
           # Vérification 1.7.0 iPhone : données hors ligne embarquées.
           if [ "${{ matrix.platform }}" = "iOS" ]; then
             test -f "$APP_PATH/Offline/pages/p1.webp"

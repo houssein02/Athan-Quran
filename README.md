@@ -2,6 +2,10 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.8.1 — iPhone uniquement : widgets refaits à la bonne taille
+
+Correction de la 1.8.0 : sur le widget moyen, les 6 lignes d'horaires étaient trop hautes et le haut et le bas étaient coupés (الفجر et العشاء coupés, lieu et compte à rebours coupés). Les 3 tailles écran d'accueil sont refaites en compact, rien de coupé : moyen (prochaine prière, heure, compte à rebours, 6 horaires visibles, lieu court « Guyancourt UMG »), petit et grand vérifiés, écran verrouillé vérifié. iPhone : version 1.8.1 build 15, Bundle ID inchangé, widget Guyancourt UMG, design vert émeraude et doré, tout le reste gardé. Apple TV inchangée (1.7.0 build 13, aucun widget), pack hors ligne en 16 morceaux inchangé. Le workflow vérifie version 1.8.1 build 15 et widget présent côté iPhone, 1.7.0 build 13 sans widget côté Apple TV.
+
 ## Version 1.8.0 — iPhone uniquement : widgets écran d'accueil et écran verrouillé
 
 Apple TV inchangée (version 1.7.0 build 13 côté tvOS, aucun widget, mêmes écrans). iPhone : version 1.8.0 build 14, Bundle ID inchangé `com.hosit.adhanquran`, extension widget séparée `com.hosit.adhanquran.widget` embarquée dans l'application iPhone seulement.

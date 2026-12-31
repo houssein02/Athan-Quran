@@ -449,7 +449,7 @@
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletvsimulator*]" = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				"CURRENT_PROJECT_VERSION[sdk=appletvos*]" = 13;
 				"CURRENT_PROJECT_VERSION[sdk=appletvsimulator*]" = 13;
 				DEVELOPMENT_TEAM = "";
@@ -467,7 +467,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.2;
+				MARKETING_VERSION = 1.8.3;
 				"MARKETING_VERSION[sdk=appletvos*]" = 1.7.0;
 				"MARKETING_VERSION[sdk=appletvsimulator*]" = 1.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
@@ -488,7 +488,7 @@
 				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletvsimulator*]" = "App Icon & Top Shelf Image";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				"CURRENT_PROJECT_VERSION[sdk=appletvos*]" = 13;
 				"CURRENT_PROJECT_VERSION[sdk=appletvsimulator*]" = 13;
 				DEVELOPMENT_TEAM = "";
@@ -506,7 +506,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.2;
+				MARKETING_VERSION = 1.8.3;
 				"MARKETING_VERSION[sdk=appletvos*]" = 1.7.0;
 				"MARKETING_VERSION[sdk=appletvsimulator*]" = 1.7.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran;
@@ -523,7 +523,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AthanWidget/Info.plist;
@@ -533,7 +533,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.8.2;
+				MARKETING_VERSION = 1.8.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran.widget;
 				PRODUCT_NAME = AthanWidget;
 				SKIP_INSTALL = YES;
@@ -547,7 +547,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = AthanWidget/Info.plist;
@@ -557,7 +557,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.8.2;
+				MARKETING_VERSION = 1.8.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.hosit.adhanquran.widget;
 				PRODUCT_NAME = AthanWidget;
 				SKIP_INSTALL = YES;

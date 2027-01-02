@@ -2,6 +2,10 @@
 
 تطبيق SwiftUI واحد يعمل على **iPhone** و **Apple TV** (tvOS 16 / iOS 16 أو أحدث).
 
+## Version 1.8.4 — iPhone uniquement : lecteur audio Liquid Glass
+
+Demandé par Hosit le 2 janvier 2027 : les barres de lecture en cours (Coran et Écoute/récitation) passent en Liquid Glass natif iOS 26+ (verre teinté émeraude interactif, bord doré fin, coins arrondis), repli matériau translucide système sur iOS plus ancien, lisible en clair et en sombre. Boutons lecture/pause/reprise, précédent/suivant et arrêt inchangés ; lecture arrière-plan et écran verrouillé inchangés (AudioPlayerManager non touché). iPhone : version 1.8.4 build 18, Bundle ID inchangé `com.hosit.adhanquran`, widget gardé. Apple TV inchangée (1.7.0 build 13, fond carte gardé), Android non touché, pack hors ligne inchangé. Le workflow vérifie version 1.8.4 build 18 côté iPhone, 1.7.0 build 13 côté Apple TV.
+
 ## Version 1.8.3 — iPhone uniquement : noms des prières à droite
 
 Correction demandée par Hosit (photo du 31 décembre 2026) : dans l'onglet Horaires et sur l'Accueil, les lignes de prière sont de droite vers la gauche, icône et nom de la prière à droite, iqama et heure à gauche, heure toujours en 24 h de gauche vers la droite (07:24). Ligne du vendredi et prochaine prière de la grande carte aussi. Compte à rebours inchangé (Heure : Minute : Seconde). Calendrier 1.8.2 gardé. iPhone : version 1.8.3 build 17, Bundle ID inchangé `com.hosit.adhanquran`, widget gardé, tout le reste gardé. Apple TV inchangée (1.7.0 build 13, déjà de droite vers la gauche), pack hors ligne en 16 morceaux inchangé. Le workflow vérifie version 1.8.3 build 17 et widget présent côté iPhone, 1.7.0 build 13 sans widget côté Apple TV.

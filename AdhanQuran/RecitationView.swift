@@ -405,7 +405,7 @@ struct RecitationView: View {
                     Text(L.t("سورة \(currentSurah.number) من 114",
                              "Sourate \(currentSurah.number) sur 114"))
                         .font(Theme.isTV ? .system(size: 26) : .footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.isTV ? Color.secondary : Theme.inkOnCream.opacity(0.72))
                 }
             }
             Spacer()
@@ -432,13 +432,12 @@ struct RecitationView: View {
                 audio.stop()
             }
         }
-        .foregroundStyle(Theme.accent)
+        .foregroundStyle(Theme.isTV ? Theme.accent : Theme.inkOnCream)
         .padding(.horizontal, Theme.isTV ? 48 : 18)
-        .padding(.vertical, Theme.isTV ? 26 : 12)
-        .background(Theme.card)
-        .overlay(alignment: .top) {
-            Rectangle().fill(Theme.gold.opacity(0.55)).frame(height: 1.5)
-        }
+        .padding(.vertical, Theme.isTV ? 26 : 14)
+        .liquidGlassPlayer()
+        .padding(.horizontal, Theme.isTV ? 0 : 12)
+        .padding(.vertical, Theme.isTV ? 0 : 6)
     }
 
     private func controlButton(systemImage: String, label: String,

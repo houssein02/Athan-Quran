@@ -1106,3 +1106,51 @@ enum TextSizeChoice: String, CaseIterable, Identifiable {
         }
     }
 }
+
+/// Lecteur audio Liquid Glass (iPhone uniquement, demandé par Hosit).
+/// iOS 26+ : verre natif Apple, teinté émeraude, interactif.
+/// iOS plus ancien : matériau translucide système + bord doré fin,
+/// lisible en clair comme en sombre. Apple TV : fond carte inchangé.
+struct LiquidGlassPlayerModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        #if os(tvOS)
+        content.background(Theme.card)
+        #else
+        if #available(iOS 26.0, *) {
+            content
+                .background {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(Theme.card.opacity(colorScheme == .dark ? 0.22 : 0.30))
+                }
+                .glassEffect(
+                    .regular.tint(Theme.emerald.opacity(0.28)).interactive(),
+                    in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(Theme.gold.opacity(0.45), lineWidth: 1)
+                }
+                .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.16),
+                        radius: 14, y: 5)
+        } else {
+            content
+                .background(.ultraThinMaterial,
+                            in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(Theme.gold.opacity(0.45), lineWidth: 1)
+                }
+                .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.16),
+                        radius: 14, y: 5)
+        }
+        #endif
+    }
+}
+
+extension View {
+    /// Applique le fond Liquid Glass du lecteur audio (iPhone).
+    func liquidGlassPlayer() -> some View {
+        modifier(LiquidGlassPlayerModifier())
+    }
+}

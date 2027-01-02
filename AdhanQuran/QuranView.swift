@@ -535,10 +535,12 @@ struct QuranView: View {
             }
             .accessibilityLabel(L.t("إيقاف", "Arrêter"))
         }
-        .foregroundStyle(Theme.accent)
+        .foregroundStyle(Theme.isTV ? Theme.accent : Theme.inkOnCream)
         .padding(.horizontal, Theme.isTV ? 48 : 18)
-        .padding(.vertical, Theme.isTV ? 18 : 9)
-        .background(Theme.card)
+        .padding(.vertical, Theme.isTV ? 18 : 12)
+        .liquidGlassPlayer()
+        .padding(.horizontal, Theme.isTV ? 0 : 12)
+        .padding(.vertical, Theme.isTV ? 0 : 6)
     }
 
     private var bottomBar: some View {
